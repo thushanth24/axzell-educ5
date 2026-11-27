@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@math/*": ["../shared/daily-math/*"]
     }
   },
   "include": [

@@ -4,6 +4,8 @@ A native Tamil scholarship practice app for Sri Lankan Grade 4 and Grade 5 stude
 
 ## Start developing
 
+**Daily Mathematics** is available under **கணிதம்**. It uses the same Supabase account, grade assignment, Colombo schedule, and submitted history as the website. Configure the public Supabase URL and key even when the separate scholarship quiz is running in mock mode. See the [backend setup and publication steps](../web/README.md#daily-mathematics).
+
 Use Node.js 24 LTS and npm. From the repository root, run
 
 ```sh

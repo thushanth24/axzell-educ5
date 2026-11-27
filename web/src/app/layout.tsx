@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { SectionMotion } from "@/components/layout/section-motion";
 import { academy } from "@/constants/academy";
 import { ta } from "@/constants/tamil";
 import "./globals.css";
+import "../styles/motion.css";
 
 export const metadata: Metadata = {
   title: { default: `${academy.name} · ${ta.tagline}`, template: `%s · ${academy.name}` },
@@ -19,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header name={academy.name} logo={academy.logo} />
         <main id="main-content">{children}</main>
         <Footer name={academy.name} logo={academy.logo} />
+        <SectionMotion />
       </body>
     </html>
   );

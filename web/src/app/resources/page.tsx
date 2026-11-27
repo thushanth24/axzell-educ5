@@ -11,7 +11,7 @@ export default function ResourceLibrary() {
     <PortalHero title={ta.resources} intro={ta.resourceIntro} />
     <PageContainer className="portal-content">
       <section aria-labelledby="resource-topics">
-        <div className="section-heading"><h2 id="resource-topics">{ta.resourceTopics}</h2></div>
+        <div className="section-heading" data-reveal=""><h2 id="resource-topics">{ta.resourceTopics}</h2></div>
         <TopicGrid />
       </section>
     </PageContainer>

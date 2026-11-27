@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, GraduationCap, Lightbulb } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, GraduationCap, Lightbulb } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -24,34 +24,63 @@ export function GradeDashboard({ grade }: { grade: GradeLevel }) {
   const local = useLocalAttempts(grade, quiz?.id);
   const completed = local.state === "ready" ? local.completed.filter((attempt) => attempt.quiz.id !== quiz?.id) : [];
 
-  return <PageContainer className={`subpage dashboard-page dashboard-grade-${grade}`}>
-    <PageHeading title={ta.grade(grade)} className="grade-banner" leading={
-      <span className="grade-banner-icon">{grade === 4 ? <BookOpen aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}</span>
-    }><p>{gradeDescription(grade)}</p></PageHeading>
-    <div className="dashboard-grid">
-      <div>
-        {data.state === "error" ? <ErrorState retry={retry} />
-          : local.state === "error" ? <ErrorState message={ta.storageError} />
-          : data.state === "ready" && local.state === "ready"
-            ? <DailyQuizCard grade={grade} date={data.date} quiz={data.quiz} attempt={local.current} />
-            : <LoadingState />}
-        {completed.length > 0 && <section className="panel past-results">
-          <h2>{ta.pastResults}</h2>
-          <ul>{completed.map((attempt) => <li key={attempt.quiz.id}>
-            <Link href={resultPath(attempt)}>
-              <time dateTime={attempt.quiz.quizDate}>{formatQuizDate(attempt.quiz.quizDate)}</time>
-              <span>{ta.viewResult}</span>
-            </Link>
-          </li>)}</ul>
-        </section>}
+  return (
+    <PageContainer className={`subpage dashboard-page dashboard-grade-${grade}`}>
+      <PageHeading
+        title={ta.grade(grade)}
+        className="grade-banner"
+        leading={
+          <span className="grade-banner-icon">
+            {grade === 4 ? <BookOpen aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}
+          </span>
+        }
+      >
+        <p>{gradeDescription(grade)}</p>
+      </PageHeading>
+      <div className="dashboard-grid" data-reveal-items="">
+        <div>
+          {data.state === "error" ? (
+            <ErrorState retry={retry} />
+          ) : local.state === "error" ? (
+            <ErrorState message={ta.storageError} />
+          ) : data.state === "ready" && local.state === "ready" ? (
+            <DailyQuizCard grade={grade} date={data.date} quiz={data.quiz} attempt={local.current} />
+          ) : (
+            <LoadingState />
+          )}
+          {completed.length > 0 && (
+            <section className="panel past-results">
+              <h2>{ta.pastResults}</h2>
+              <ul>
+                {completed.map((attempt) => (
+                  <li key={attempt.quiz.id}>
+                    <Link href={resultPath(attempt)}>
+                      <time dateTime={attempt.quiz.quizDate}>{formatQuizDate(attempt.quiz.quizDate)}</time>
+                      <span>{ta.viewResult}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+        <aside className="panel dashboard-guide">
+          <span className="step-icon tint-1">
+            <Lightbulb size={23} aria-hidden="true" />
+          </span>
+          <h2>{ta.practiceGuide}</h2>
+          <ul>
+            {ta.practiceNotes.map((note) => (
+              <li key={note}>
+                <Check size={17} aria-hidden="true" />
+                <span>{note}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
-      <aside className="panel dashboard-guide">
-        <span className="step-icon tint-1"><Lightbulb size={23} aria-hidden="true" /></span>
-        <h2>{ta.practiceGuide}</h2>
-        <ul>{ta.practiceNotes.map((note) => <li key={note}><Check size={17} aria-hidden="true" /><span>{note}</span></li>)}</ul>
-      </aside>
-    </div>
-  </PageContainer>;
+    </PageContainer>
+  );
 }
 
 export function QuizExperience({ grade }: { grade: GradeLevel }) {
@@ -59,17 +88,41 @@ export function QuizExperience({ grade }: { grade: GradeLevel }) {
   const quiz = data.state === "ready" ? data.quiz : null;
   const local = useLocalAttempts(grade, quiz?.id);
 
-  return <PageContainer className="subpage quiz-page">
-    <PageHeading title={ta.today} className="quiz-heading" leading={<Link className="section-link" href={gradePath(grade)}>{ta.grade(grade)}</Link>} />
-    {data.state === "error" ? <ErrorState retry={retry} />
-      : local.state === "error" ? <ErrorState message={ta.storageError} />
-      : data.state !== "ready" || local.state !== "ready" ? <LoadingState />
-      : !quiz ? <EmptyState message={ta.unavailable}><Link className="button secondary" href={gradePath(grade)}>{ta.dashboard}</Link></EmptyState>
-      : local.current?.result ? <EmptyState message={ta.completed}>
-        <Link className="button primary" href={resultPath(local.current)}>{ta.viewResult}</Link>
-      </EmptyState>
-      : <QuizForm key={quiz.id} attempt={local.current ?? newAttempt(quiz)} />}
-  </PageContainer>;
+  return (
+    <PageContainer className="subpage quiz-page">
+      <PageHeading
+        title={ta.today}
+        className="quiz-heading"
+        leading={
+          <Link className="section-link" href={gradePath(grade)}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            {ta.grade(grade)}
+          </Link>
+        }
+      />
+      {data.state === "error" ? (
+        <ErrorState retry={retry} />
+      ) : local.state === "error" ? (
+        <ErrorState message={ta.storageError} />
+      ) : data.state !== "ready" || local.state !== "ready" ? (
+        <LoadingState />
+      ) : !quiz ? (
+        <EmptyState message={ta.unavailable}>
+          <Link className="button secondary" href={gradePath(grade)}>
+            {ta.dashboard}
+          </Link>
+        </EmptyState>
+      ) : local.current?.result ? (
+        <EmptyState message={ta.completed}>
+          <Link className="button primary" href={resultPath(local.current)}>
+            {ta.viewResult}
+          </Link>
+        </EmptyState>
+      ) : (
+        <QuizForm key={quiz.id} attempt={local.current ?? newAttempt(quiz)} />
+      )}
+    </PageContainer>
+  );
 }
 
 function QuizForm({ attempt }: { attempt: Attempt }) {
@@ -117,24 +170,65 @@ function QuizForm({ attempt }: { attempt: Attempt }) {
     }
   }
 
-  return <>
-    {quiz.demo && <p className="demo-notice">{ta.demo}</p>}
-    <div className="quiz-grid">
-      <div className="panel quiz-panel">
-        <div className="quiz-progress">
-          <div><span>{ta.answered}</span><strong>{answered} / {total}</strong></div>
-          <ProgressBar value={answered} total={total} />
+  return (
+    <>
+      {quiz.demo && <p className="demo-notice">{ta.demo}</p>}
+      <div className="quiz-grid">
+        <div className="panel quiz-panel" data-enter="">
+          <div className="quiz-progress">
+            <div>
+              <span>{ta.answered}</span>
+              <strong>
+                {answered} / {total}
+              </strong>
+            </div>
+            <ProgressBar value={answered} total={total} />
+          </div>
+          <QuestionCard
+            question={question}
+            selected={answers[question.id]}
+            number={index + 1}
+            total={total}
+            onSelect={(id) => void update({ answers: { [question.id]: id } }, true)}
+          />
+          <QuizNavigation
+            index={index}
+            total={total}
+            go={(next) => void update({ index: next })}
+            finish={() => {
+              setOpen(true);
+              setError("");
+            }}
+            disabled={waiting}
+          />
+          <p className="sr-only" role="status">
+            {notice}
+          </p>
+          {!open && error && (
+            <p className="inline-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
-        <QuestionCard question={question} selected={answers[question.id]} number={index + 1} total={total}
-          onSelect={(id) => void update({ answers: { [question.id]: id } }, true)} />
-        <QuizNavigation index={index} total={total} go={(next) => void update({ index: next })}
-          finish={() => { setOpen(true); setError(""); }} disabled={waiting} />
-        <p className="sr-only" role="status">{notice}</p>
-        {!open && error && <p className="inline-error" role="alert">{error}</p>}
+        <QuestionNavigator
+          questions={quiz.questions}
+          answers={answers}
+          index={index}
+          go={(next) => void update({ index: next })}
+          disabled={waiting}
+        />
       </div>
-      <QuestionNavigator questions={quiz.questions} answers={answers} index={index} go={(next) => void update({ index: next })} disabled={waiting} />
-    </div>
-    <SubmitConfirmationDialog open={open} waiting={waiting} unanswered={total - answered} error={error}
-      onCancel={() => { setOpen(false); setError(""); }} onSubmit={() => void submit()} />
-  </>;
+      <SubmitConfirmationDialog
+        open={open}
+        waiting={waiting}
+        unanswered={total - answered}
+        error={error}
+        onCancel={() => {
+          setOpen(false);
+          setError("");
+        }}
+        onSubmit={() => void submit()}
+      />
+    </>
+  );
 }

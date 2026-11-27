@@ -19,7 +19,7 @@ export function ResourceCheck({ exercise }: { exercise: Exercise }) {
     <fieldset disabled={checked}>
       <legend>{exercise.question}</legend>
       <div className="resource-options">
-        {exercise.options.map((option, index) => <label className="answer-option" key={option}>
+        {exercise.options.map((option, index) => <label className={selected === index ? "answer-option is-selected" : "answer-option"} key={option}>
           <input type="radio" name={group} value={index} checked={selected === index}
             onChange={() => setSelected(index)} />
           <span className="option-letter" aria-hidden="true">{ta.optionLetters[index]}</span>

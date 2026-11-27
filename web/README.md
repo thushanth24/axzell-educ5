@@ -1,6 +1,6 @@
 # Axzell Education
 
-A free, public-access Tamil-medium Grade 4 and Grade 5 scholarship practice website for Sri Lankan students. The Next.js App Router application lives in `web` and uses Tamil UI copy, the `ta-LK` document language, and self-hosted Noto Sans Tamil fonts. It requires no account or payment. Supabase is the only production data backend.
+A free Tamil-medium Grade 4 and Grade 5 scholarship practice website for Sri Lankan students. The Next.js App Router application lives in `web` and uses Tamil UI copy, the `ta-LK` document language, and self-hosted Noto Sans Tamil fonts. Scholarship practice is open access. Daily Mathematics uses a student sign-in for official submissions and synced history. Supabase is the production data backend.
 
 ## Local setup
 
@@ -65,6 +65,17 @@ The browser calls the same-origin Next.js quiz handlers. Those handlers use eith
 The resource library includes eight short lessons and sixteen self-check questions. Students can retry these exercises immediately. Daily quiz scoring and saved attempts continue to use the existing quiz provider and repository.
 
 ## Supabase setup and content publication
+
+### Daily Mathematics
+
+Web students open **தினசரிக் கணிதப் பயிற்சி** from the practice page. In the Expo app, they use the **கணிதம்** tab. The same school-issued Supabase email/password account works on either platform. Keep the same Supabase project URL and publishable key in both app configurations.
+
+1. Apply [the Daily Mathematics migration](supabase/migrations/20261127000200_daily_mathematics.sql).
+2. From `web`, run `node supabase/import-mathematics.mjs <grade-4.json> <grade-5.json> <private-output.sql>`. Execute the generated SQL through a privileged database connection. It imports all ten sets as drafts and can be rerun against the same content. Keep the source files and generated SQL outside source control, public assets, and client bundles.
+3. In Supabase Auth, provision each confirmed student account. As a privileged user, insert its Auth UUID and assigned grade into `math_private.students (user_id, grade)`. Students sign in with the issued credentials. They can view only the official exercise assigned to their grade and their own history.
+4. Once a grade’s five sets have been reviewed, schedule them in one transaction. Update `math_private.sets.exercise_date` for the grade to the chosen Day 1 date plus `(day_number - 1)`. For example, the value expression `date '2026-12-01' + (day_number - 1)` schedules five consecutive Colombo dates. Run it only for the intended grade and its unscheduled sets. A scheduled set is immutable.
+
+The mathematics API uses authenticated RPCs for the dashboard, incremental answer saves, official submission, and result review. Submitted attempts use a database key on student and Colombo date. The server awards four marks per correct answer and returns saved review data after submission. Keep the existing scholarship quiz workflow below for the separate 20-question quizzes.
 
 The migration is [20261127000100_daily_quizzes.sql](supabase/migrations/20261127000100_daily_quizzes.sql). It includes the six normalized tables, reference and uniqueness constraints, indexes, default-deny RLS, and two public scoring/read RPCs with explicit grants and fixed search paths.
 

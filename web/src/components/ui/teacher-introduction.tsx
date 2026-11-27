@@ -8,7 +8,7 @@ export function TeacherIntroduction() {
   const { name, bio, photo } = academy.teacher;
 
   return (
-    <section className="teacher-section panel">
+    <section className="teacher-section panel" data-reveal="feature">
       {photo ? <Image src={photo} alt="" width={128} height={128} unoptimized /> : <span className="state-icon"><School aria-hidden="true" /></span>}
       <div><h2>{ta.teacher}</h2><h3>{name}</h3><p>{bio}</p></div>
     </section>

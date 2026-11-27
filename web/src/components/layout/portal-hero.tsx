@@ -8,11 +8,11 @@ export function PortalHero({ title, intro, children, icon: Icon = BookOpenText }
   icon?: LucideIcon;
 }) {
   return <section className="shell portal-hero">
-    <div className="portal-hero-copy">
+    <div className="portal-hero-copy" data-enter="">
       {children}
       <h1>{title}</h1>
       <p>{intro}</p>
     </div>
-    <div className="portal-hero-emblem" aria-hidden="true"><Icon strokeWidth={1.25} /></div>
+    <div className="portal-hero-emblem" aria-hidden="true" data-enter="emblem"><Icon strokeWidth={1.25} /></div>
   </section>;
 }

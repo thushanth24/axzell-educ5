@@ -41,7 +41,8 @@
         "image": "./assets/images/splash-icon.png",
         "imageWidth": 124,
         "resizeMode": "contain"
-      }]
+      }],
+      "expo-secure-store"
     ],
     "extra": {
       "academy": {

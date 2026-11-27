@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Icon, type IconName } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
 import { colors, radius } from '@/constants/theme';
+import { math } from '@math/tamil';
 
 function tab(title: string, icon: IconName) {
   return {
@@ -27,6 +28,7 @@ export default function TabsLayout() {
   }}>
     <Tabs.Screen name="index" options={tab(ta.home, 'home-outline')} />
     <Tabs.Screen name="practice" options={tab(ta.practiceTab, 'clipboard-outline')} />
+    <Tabs.Screen name="math" options={tab(math.tab, 'calculator-outline')} />
     <Tabs.Screen name="about" options={tab(ta.aboutTab, 'information-circle-outline')} />
   </Tabs>;
 }

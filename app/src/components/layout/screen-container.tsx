@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router';
-import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
+import type { ComponentProps, ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, contentWidth } from '@/constants/theme';
@@ -19,9 +19,13 @@ export function ScreenFrame({ children, title, subtitle, back, tab, footer }: Fr
   </SafeAreaView>;
 }
 
-export function ScreenContainer({ children, scrollRef, ...frame }: FrameProps & { scrollRef?: Ref<ComponentRef<typeof ScrollView>> }) {
+export function ScreenContainer({ children, scrollRef, keyboardShouldPersistTaps, ...frame }: FrameProps & {
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
+  keyboardShouldPersistTaps?: ComponentProps<typeof ScrollView>['keyboardShouldPersistTaps'];
+}) {
   return <ScreenFrame {...frame}>
-    <ScrollView ref={scrollRef} style={styles.main} contentContainerStyle={styles.content}>
+    <ScrollView ref={scrollRef} style={styles.main} contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
       {children}
     </ScrollView>
   </ScreenFrame>;
