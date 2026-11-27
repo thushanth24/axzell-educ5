@@ -8,22 +8,48 @@ import type { GradeLevel } from '@/types/education';
 import { quizRoute, resultRoute, useBack } from '@/utils/routes';
 import { ResultSummary } from './result-summary';
 
-export type SavedScreenProps = { grade: GradeLevel; id?: string; date?: string };
+export type SavedScreenProps = {
+  grade: GradeLevel;
+  id?: string;
+  date?: string;
+  initialFilter?: 'all' | 'needs-review';
+};
 
 export function ResultsScreen({ grade, id, date }: SavedScreenProps) {
   const router = useRouter();
   const back = useBack();
   const state = useSavedResult(grade, id, date);
-  return <ScreenContainer title={ta.grade(grade)} back={back}>
-    {state.state === 'loading' ? <LoadingState /> : state.state === 'error'
-      ? <ErrorState message={ta.localStorageError} />
-      : state.state === 'empty'
-        ? <EmptyState message={ta.noLocalResult} label={ta.today} action={() => router.replace(quizRoute(grade))} />
-        : <>
+  const result = state.state === 'ready' ? state.attempt.result : null;
+  const needsReviewCount = result ? result.incorrect + result.unanswered : 0;
+
+  return (
+    <ScreenContainer title={ta.grade(grade)} back={back}>
+      {state.state === 'loading' ? (
+        <LoadingState />
+      ) : state.state === 'error' ? (
+        <ErrorState message={ta.localStorageError} />
+      ) : state.state === 'empty' ? (
+        <EmptyState message={ta.noLocalResult} label={ta.today} action={() => router.replace(quizRoute(grade))} />
+      ) : (
+        <>
           <ResultSummary attempt={state.attempt} />
-          {state.attempt.quiz.demo && <DemoNotice />}
-          <Button label={ta.showAnswers} icon="book-outline" onPress={() => router.push(resultRoute(state.attempt, 'review'))} />
-          <Button label={ta.backHome} variant="secondary" onPress={() => router.dismissTo('/')} />
-        </>}
-  </ScreenContainer>;
+          <Button
+            label={ta.showAnswers}
+            icon="book-outline"
+            onPress={() => router.push(resultRoute(state.attempt, 'review'))}
+          />
+          {needsReviewCount > 0 ? (
+            <Button
+              label={`${ta.needsReviewAction} (${needsReviewCount})`}
+              variant="secondary"
+              icon="alert-circle-outline"
+              onPress={() => router.push(resultRoute(state.attempt, 'review', 'needs-review'))}
+            />
+          ) : null}
+          {state.attempt.quiz.demo ? <DemoNotice /> : null}
+          <Button label={ta.backHome} variant="plain" onPress={() => router.dismissTo('/')} />
+        </>
+      )}
+    </ScreenContainer>
+  );
 }

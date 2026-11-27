@@ -1,22 +1,131 @@
+import { Image, StyleSheet, View } from 'react-native';
+import { BrandSurface } from '@/components/layout/brand-surface';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { SectionBanner } from '@/components/layout/section-banner';
-import { AppText, Panel } from '@/components/ui/primitives';
+import { AppText, Icon, ui } from '@/components/ui/primitives';
 import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
+
+const mark: number = require('../../../assets/images/axzell-mark.webp');
 
 export function AboutScreen() {
-  return <ScreenContainer tab>
-    <SectionBanner title={ta.about} intro={ta.aboutIntro} icon="school-outline" />
-    <Panel>
-      <AppText variant="title" accessibilityRole="header">{academy.name}</AppText>
-      <AppText color={colors.muted}>{ta.aboutFree}</AppText>
-      <AppText color={colors.muted}>{ta.offlineAccess}</AppText>
-    </Panel>
-    <TeacherIntroduction />
-    {academy.contact && <Panel><AppText variant="heading">{ta.contact}</AppText><AppText>{academy.contact}</AppText></Panel>}
-    {academy.privacy && <Panel><AppText variant="heading">{ta.privacy}</AppText><AppText>{academy.privacy}</AppText></Panel>}
-    <AppText variant="small" color={colors.muted}>{ta.version} {academy.version}</AppText>
-  </ScreenContainer>;
+  return (
+    <ScreenContainer tab title={ta.aboutTab}>
+      <BrandSurface style={styles.identity}>
+        <View style={styles.logoFrame}>
+          <Image
+            source={academy.logo ? { uri: academy.logo } : mark}
+            style={styles.logo}
+            resizeMode="contain"
+            accessible={false}
+          />
+        </View>
+        <AppText variant="hero" accessibilityRole="header" color={colors.white} style={ui.centerText}>
+          {academy.name}
+        </AppText>
+        <AppText color={colors.onForest} style={ui.centerText}>
+          {ta.tagline}
+        </AppText>
+      </BrandSurface>
+
+      <View style={styles.section}>
+        <AppText variant="heading" accessibilityRole="header" color={colors.textStrong}>
+          {ta.about}
+        </AppText>
+        <View style={styles.grouped}>
+          <InfoRow icon="book-outline" text={ta.aboutFree} />
+          <InfoRow icon="phone-portrait-outline" text={ta.offlineAccess} divider />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.grouped}>
+          {academy.contact ? <InfoRow icon="mail-outline" title={ta.contact} text={academy.contact} /> : null}
+          {academy.privacy ? (
+            <InfoRow icon="shield-checkmark-outline" title={ta.privacy} text={academy.privacy} divider={!!academy.contact} />
+          ) : null}
+          <InfoRow
+            icon="information-circle-outline"
+            title={ta.version}
+            text={academy.version}
+            divider={!!academy.contact || !!academy.privacy}
+          />
+        </View>
+      </View>
+
+      <TeacherIntroduction />
+    </ScreenContainer>
+  );
 }
+
+function InfoRow({
+  icon,
+  title,
+  text,
+  divider = false,
+}: {
+  icon: 'book-outline' | 'phone-portrait-outline' | 'mail-outline' | 'shield-checkmark-outline' | 'information-circle-outline';
+  title?: string;
+  text: string;
+  divider?: boolean;
+}) {
+  return (
+    <View>
+      {divider ? <View style={styles.insetDivider} /> : null}
+      <View style={styles.row}>
+        <View style={styles.iconBox}>
+          <Icon name={icon} size={18} color={colors.primary} />
+        </View>
+        <View style={ui.grow}>
+          {title ? (
+            <AppText variant="label" color={colors.textStrong}>
+              {title}
+            </AppText>
+          ) : null}
+          <AppText variant="small" color={colors.muted}>
+            {text}
+          </AppText>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  identity: { alignItems: 'center', paddingVertical: 24, gap: 5 },
+  logoFrame: {
+    width: 70,
+    height: 70,
+    borderRadius: 20,
+    backgroundColor: colors.paper,
+    borderWidth: 2,
+    borderColor: colors.goldLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 9,
+    marginBottom: 7,
+  },
+  logo: { width: '100%', height: '100%' },
+  section: { gap: 9 },
+  grouped: {
+    borderRadius: radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.paper,
+    overflow: 'hidden',
+  },
+  insetDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.line,
+    marginStart: 52,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  iconBox: { width: 24, alignItems: 'center', paddingTop: 1 },
+});

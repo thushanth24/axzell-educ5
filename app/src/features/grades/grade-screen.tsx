@@ -24,7 +24,7 @@ export function GradeScreen({ grade }: { grade: GradeLevel }) {
   return <ScreenContainer title={ta.grade(grade)} back={back}>
     {state.state === 'loading' ? <LoadingState /> : state.state === 'error'
       ? <ErrorState message={errorMessage(state.error)} retry={retry} />
-      : <DailyQuizCard date={state.date} attempt={state.attempt}
+      : <DailyQuizCard date={state.date} attempt={state.attempt} retry={retry}
           open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />}
   </ScreenContainer>;
 }

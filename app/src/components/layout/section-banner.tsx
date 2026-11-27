@@ -1,25 +1,26 @@
 import { StyleSheet, View } from 'react-native';
 import { AppText, Icon, ui, type IconName } from '@/components/ui/primitives';
 import { colors, radius } from '@/constants/theme';
+import { BrandSurface } from './brand-surface';
 
-export function SectionBanner({ title, intro, icon }: { title: string; intro: string; icon: IconName }) {
-  return <View style={styles.banner}>
-    <View style={styles.emblem}><Icon name={icon} color={colors.gold} size={26} /></View>
+export function SectionBanner({ title, intro, icon, tone }: {
+  title: string; intro: string; icon: IconName; tone?: 'forest' | 'teal';
+}) {
+  return <BrandSurface style={styles.banner} tone={tone}>
+    <View style={styles.emblem}><Icon name={icon} color={colors.goldLight} size={24} /></View>
     <View style={[ui.grow, ui.stackSmall]}>
-      <AppText accessibilityRole="header" variant="title" color={colors.white}>{title}</AppText>
+      <AppText accessibilityRole="header" variant="hero" color={colors.white}>{title}</AppText>
       <AppText color={colors.onForest}>{intro}</AppText>
     </View>
-  </View>;
+  </BrandSurface>;
 }
 
 const styles = StyleSheet.create({
   banner: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 18,
-    backgroundColor: colors.forest, borderRadius: radius.card, borderBottomWidth: 3, borderBottomColor: colors.goldLine,
+    flexDirection: 'row', alignItems: 'flex-start', gap: 14,
   },
   emblem: {
-    width: 49, height: 57, alignItems: 'center', justifyContent: 'center',
-    borderTopLeftRadius: 30, borderTopRightRadius: 30, borderBottomLeftRadius: 12, borderBottomRightRadius: 12,
+    width: 46, height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: radius.icon,
     borderWidth: 1, borderColor: '#d4b77588', backgroundColor: '#ffffff13',
   },
 });
