@@ -62,7 +62,7 @@ function AppNavigator() {
         )}
       </View>}
       {showLaunch && <LaunchAnimation ready={ready} fontsLoaded={loaded} onFinish={finishLaunch} />}
-      <StatusBar style={showLaunch || (session.status === 'ready' && !session.profile) ? 'light' : 'dark'} />
+      <StatusBar style={showLaunch ? 'light' : 'dark'} />
     </View>
   </SafeAreaProvider>;
 }

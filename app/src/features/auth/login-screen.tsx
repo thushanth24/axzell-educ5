@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText, Button, IconButton, Notice, ui } from '@/components/ui/primitives';
+import { AppText, Button, Notice, ui } from '@/components/ui/primitives';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
 import { colors, font, radius } from '@/constants/theme';
@@ -21,6 +21,7 @@ export function LoginScreen() {
   const [grade, setGrade] = useState<GradeLevel>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [focused, setFocused] = useState(false);
   const pending = useRef(false);
   const phoneNumber = normalizePhone(phone);
   const fullName = name.trim().replace(/\s+/g, ' ');
@@ -28,6 +29,7 @@ export function LoginScreen() {
   function back() {
     if (pending.current) return;
     Keyboard.dismiss();
+    setFocused(false);
     setError(undefined);
     setStep(step === 'profile' ? 'code' : 'phone');
   }
@@ -37,6 +39,7 @@ export function LoginScreen() {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!pending.current) {
         setError(undefined);
+        setFocused(false);
         setStep(step === 'profile' ? 'code' : 'phone');
       }
       return true;
@@ -50,6 +53,7 @@ export function LoginScreen() {
     if (!phoneNumber) { setError(ta.invalidPhone); return; }
     if (step === 'phone') {
       Keyboard.dismiss();
+      setFocused(false);
       setCode('');
       setName('');
       setGrade(undefined);
@@ -60,6 +64,7 @@ export function LoginScreen() {
     if (step === 'profile' && (!fullName || !grade)) return;
 
     Keyboard.dismiss();
+    setFocused(false);
     pending.current = true;
     setBusy(true);
     try {
@@ -77,9 +82,14 @@ export function LoginScreen() {
   }
 
   const disabled = step === 'phone' ? !phone.trim() : step === 'code' ? !code : !fullName || !grade;
+  const field = {
+    style: [styles.input, focused && styles.inputFocused],
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
+    selectionColor: colors.primary,
+  };
   return (
     <SafeAreaView style={styles.screen}>
-      <View pointerEvents="none" style={styles.orbit}><View style={styles.orbitInner} /></View>
       <KeyboardAvoidingView style={styles.frame} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerStyle={styles.scroll}
@@ -87,75 +97,64 @@ export function LoginScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.brand, step !== 'phone' && styles.compactBrand]}>
-            <View style={[styles.markTile, step !== 'phone' && styles.compactTile]}>
+          <View style={styles.brand}>
+            <View style={styles.markTile}>
               <Image
                 source={academy.logo ? { uri: academy.logo } : mark}
                 accessible={false}
                 resizeMode="contain"
-                style={[styles.mark, step !== 'phone' && styles.compactMark]}
+                style={styles.mark}
               />
             </View>
-            <AppText variant="hero" color={colors.white} style={[styles.brandName, step !== 'phone' && styles.compactName]}>
+            <AppText variant="label" color={colors.forest} style={styles.brandName}>
               {academy.name}
             </AppText>
-            {step === 'phone' ? <AppText variant="small" color={colors.onForest} style={ui.centerText}>{ta.tagline}</AppText> : null}
           </View>
           <View style={styles.content}>
-            <View style={styles.heading}>
-              {step !== 'phone' ? <IconButton label={ta.back} icon="chevron-back" disabled={busy} onPress={back} /> : null}
-              <AppText variant={step === 'phone' ? 'hero' : 'title'} accessibilityRole="header" color={colors.textStrong} style={ui.grow}>
-                {step === 'phone' ? ta.signIn : step === 'code' ? ta.otpTitle : ta.profileSetup}
-              </AppText>
-            </View>
+            <AppText variant="hero" accessibilityRole="header" color={colors.textStrong}>
+              {step === 'phone' ? ta.signIn : step === 'code' ? ta.otpCode : ta.profileSetup}
+            </AppText>
 
             {step === 'phone' ? (
-              <>
-                <AppText color={colors.muted}>{ta.phoneIntro}</AppText>
-                <View style={ui.stackSmall}>
-                  <AppText variant="label">{ta.phoneNumber}</AppText>
-                  <TextInput
-                    accessibilityLabel={ta.phoneNumber}
-                    style={styles.input}
-                    placeholder="077 123 4567"
-                    placeholderTextColor={colors.muted}
-                    autoComplete="tel"
-                    keyboardType="phone-pad"
-                    maxLength={26}
-                    value={phone}
-                    onChangeText={setPhone}
-                    onSubmitEditing={() => void submit()}
-                  />
-                </View>
-              </>
+              <View style={ui.stackSmall}>
+                <AppText variant="label">{ta.phoneNumber}</AppText>
+                <TextInput
+                  {...field}
+                  accessibilityLabel={ta.phoneNumber}
+                  placeholder="077 123 4567"
+                  placeholderTextColor={colors.muted}
+                  autoComplete="tel"
+                  keyboardType="phone-pad"
+                  maxLength={26}
+                  value={phone}
+                  onChangeText={setPhone}
+                  onSubmitEditing={() => void submit()}
+                />
+              </View>
             ) : step === 'code' ? (
               <>
-                <AppText color={colors.muted} style={styles.number}>{phoneNumber}</AppText>
-                <Notice>{ta.otpDemo}</Notice>
-                <View style={ui.stackSmall}>
-                  <AppText variant="label">{ta.otpCode}</AppText>
-                  <TextInput
-                    accessibilityLabel={ta.otpCode}
-                    style={[styles.input, styles.codeInput]}
-                    placeholder="000000"
-                    placeholderTextColor={colors.muted}
-                    autoComplete="off"
-                    keyboardType="number-pad"
-                    maxLength={12}
-                    editable={!busy}
-                    value={code}
-                    onChangeText={(value) => setCode(value.replace(/\D/g, ''))}
-                    onSubmitEditing={() => void submit()}
-                  />
-                </View>
+                <AppText variant="small" color={colors.muted} style={styles.number}>{phoneNumber}</AppText>
+                <TextInput
+                  {...field}
+                  accessibilityLabel={ta.otpCode}
+                  style={[field.style, styles.codeInput]}
+                  autoComplete="off"
+                  keyboardType="number-pad"
+                  maxLength={12}
+                  editable={!busy}
+                  value={code}
+                  onChangeText={(value) => setCode(value.replace(/\D/g, ''))}
+                  onSubmitEditing={() => void submit()}
+                />
+                <AppText variant="small" color={colors.muted}>{ta.otpDemo}</AppText>
               </>
             ) : (
               <>
                 <View style={ui.stackSmall}>
                   <AppText variant="label">{ta.studentName}</AppText>
                   <TextInput
+                    {...field}
                     accessibilityLabel={ta.studentName}
-                    style={styles.input}
                     autoComplete="name"
                     autoCapitalize="words"
                     maxLength={80}
@@ -170,13 +169,20 @@ export function LoginScreen() {
             {error ? <Notice alert>{error}</Notice> : null}
             <Button
               label={step === 'phone' ? ta.continueLabel : step === 'code' ? ta.confirmCode : ta.createProfile}
-              icon="arrow-forward"
-              iconPosition="end"
               style={styles.action}
               disabled={disabled}
               busy={busy}
               onPress={() => void submit()}
             />
+            {step !== 'phone' ? (
+              <Button
+                label={step === 'code' ? ta.editPhone : ta.back}
+                variant="plain"
+                style={styles.secondaryAction}
+                disabled={busy}
+                onPress={back}
+              />
+            ) : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -185,36 +191,27 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.forest, overflow: 'hidden' },
+  screen: { flex: 1, backgroundColor: colors.paper },
   frame: { flex: 1 },
   scroll: {
-    flexGrow: 1, width: '100%', maxWidth: 490, alignSelf: 'center', justifyContent: 'center',
-    paddingHorizontal: 20, paddingVertical: 26, gap: 24,
+    flexGrow: 1, width: '100%', maxWidth: 430, alignSelf: 'center', justifyContent: 'center',
+    paddingHorizontal: 24, paddingTop: 24, paddingBottom: 56, gap: 23,
   },
-  orbit: {
-    position: 'absolute', end: -156, top: -150, width: 496, height: 496, borderRadius: 248,
-    backgroundColor: colors.forestLight, borderColor: '#f8dc9145', borderWidth: 1,
-    justifyContent: 'center', alignItems: 'center',
-  },
-  orbitInner: { width: 438, height: 438, borderRadius: 219, borderColor: '#f8dc912d', borderWidth: 1 },
-  brand: { alignItems: 'center', gap: 4 },
-  compactBrand: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
-  brandName: { textAlign: 'center', fontSize: 27, lineHeight: 37 },
+  brand: { alignItems: 'center', gap: 10 },
+  brandName: { fontSize: 17, lineHeight: 24, textAlign: 'center' },
   markTile: {
-    width: 66, height: 66, borderRadius: 20, backgroundColor: colors.white, borderColor: colors.goldLight,
-    borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 7,
+    width: 88, height: 88, borderRadius: 22, backgroundColor: colors.paper, borderColor: colors.lineStrong,
+    borderWidth: 1, alignItems: 'center', justifyContent: 'center',
   },
-  mark: { width: 44, height: 44 },
-  compactTile: { width: 44, height: 44, borderRadius: 13, marginBottom: 0 },
-  compactMark: { width: 28, height: 28 },
-  compactName: { fontSize: 21, lineHeight: 29, flexShrink: 1 },
-  content: { gap: 15, padding: 19, borderRadius: radius.hero, backgroundColor: colors.paper },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  mark: { width: 64, height: 64 },
+  content: { gap: 12 },
   input: {
-    minHeight: 52, paddingHorizontal: 14, paddingVertical: 9, fontFamily: font.medium, fontSize: 16,
-    color: colors.textStrong, backgroundColor: colors.page, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.control,
+    minHeight: 50, paddingHorizontal: 13, paddingVertical: 9, fontFamily: font.medium, fontSize: 16,
+    color: colors.textStrong, backgroundColor: colors.page, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.icon,
   },
-  codeInput: { letterSpacing: 4, fontVariant: ['tabular-nums'] },
-  action: { minHeight: 54, marginTop: 3 },
+  inputFocused: { borderColor: colors.primary, backgroundColor: colors.paper },
+  codeInput: { letterSpacing: 2, fontVariant: ['tabular-nums'] },
+  action: { marginTop: 2 },
+  secondaryAction: { alignSelf: 'center', minHeight: 44, marginTop: -5 },
   number: { fontVariant: ['tabular-nums'] },
 });
