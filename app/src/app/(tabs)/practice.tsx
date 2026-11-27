@@ -1,10 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { SectionBanner } from '@/components/layout/section-banner';
 import { AppText, IconTile, Panel, ui, type IconName } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
 import { colors } from '@/constants/theme';
-import { MathEntryCard } from '@/features/daily-math/math-entry-card';
 import { GradeSelection } from '@/features/grades/grade-selection';
 
 const stepIcons: readonly IconName[] = ['school-outline', 'create-outline', 'trophy-outline', 'bulb-outline'];
@@ -12,9 +10,7 @@ const stepIcons: readonly IconName[] = ['school-outline', 'create-outline', 'tro
 export default function PracticeScreen() {
   return (
     <ScreenContainer tab title={ta.practiceTab}>
-      <SectionBanner title={ta.today} intro={ta.practiceIntro} icon="clipboard-outline" />
       <GradeSelection />
-      <MathEntryCard />
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">{ta.how}</AppText>
         <Panel style={styles.steps}>

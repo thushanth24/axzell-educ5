@@ -1,20 +1,12 @@
 import { StyleSheet, View } from 'react-native';
-import { SectionBanner } from '@/components/layout/section-banner';
-import { MotivationalMessage } from '@/components/ui/motivational-message';
-import { AppText, Button, DemoNotice, Icon, Panel, ui } from '@/components/ui/primitives';
+import { AppText, Button, DemoNotice, Icon, IconTile, Panel, ui } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors } from '@/constants/theme';
 import type { Attempt } from '@/types/education';
 import { formatQuizDate } from '@/utils/date';
-import { QUESTION_COUNT } from '@/utils/validation';
 
-export function DailyQuizCard({
-  date,
-  attempt,
-  open,
-  retry,
-}: {
+export function DailyQuizCard({ date, attempt, open, retry }: {
   date: string;
   attempt: Attempt | null;
   open: () => void;
@@ -23,76 +15,50 @@ export function DailyQuizCard({
   const completed = attempt?.status === 'completed';
   const inProgress = attempt?.status === 'in-progress';
   const answered = attempt ? Object.keys(attempt.answers).length : 0;
+  const total = attempt?.quiz.questions.length ?? 0;
   const status = !attempt ? ta.unavailable : completed ? ta.completed : inProgress ? ta.inProgress : ta.available;
 
   return (
     <>
-      <SectionBanner title={ta.today} intro={status} icon={completed ? 'trophy-outline' : 'calendar-outline'} />
-      <Panel>
-        <View style={styles.details}>
-          <Field icon="calendar-outline" label={ta.todayDate} value={formatQuizDate(date)} />
-          {attempt ? <Field icon="list-outline" label={ta.total} value={String(QUESTION_COUNT)} /> : null}
-        </View>
-
+      <View style={styles.date}>
+        <Icon name="calendar-outline" size={16} color={colors.primaryDark} />
+        <AppText variant="small" color={colors.muted} style={ui.grow}>{formatQuizDate(date)}</AppText>
+      </View>
+      <Panel style={styles.card}>
+        <IconTile name={completed ? 'trophy-outline' : 'book-outline'} tone={completed ? 'yellow' : 'mint'} />
+        <AppText accessibilityRole="header" variant="title" color={colors.textStrong}>{status}</AppText>
         {inProgress ? (
           <View style={ui.stackSmall}>
             <View style={styles.progressRow}>
-              <AppText variant="small" color={colors.primaryDark}>
-                {ta.answered}
-              </AppText>
-              <AppText variant="label" color={colors.primaryDark}>
-                {answered} / {QUESTION_COUNT}
-              </AppText>
+              <AppText variant="small" color={colors.muted}>{ta.answered}</AppText>
+              <AppText variant="label" color={colors.primaryDark}>{answered} / {total}</AppText>
             </View>
-            <ProgressBar value={answered} total={QUESTION_COUNT} />
+            <ProgressBar value={answered} total={total} label={ta.answered} />
           </View>
+        ) : completed && attempt.result ? (
+          <AppText variant="heading" color={colors.primaryDark}>{ta.points} · {attempt.result.correct} / {total}</AppText>
+        ) : attempt ? (
+          <AppText color={colors.muted}>{ta.total} · {total}</AppText>
         ) : null}
-
-        {attempt?.quiz.demo ? <DemoNotice /> : null}
 
         {attempt ? (
           <Button
             onPress={open}
-            icon={completed ? 'trophy-outline' : 'play'}
+            icon={completed ? 'arrow-forward' : 'play'}
+            iconPosition={completed ? 'end' : 'start'}
             label={completed ? ta.viewResult : inProgress ? ta.resume : ta.start}
           />
         ) : retry ? (
           <Button variant="secondary" onPress={retry} icon="refresh-outline" label={ta.retry} />
         ) : null}
       </Panel>
-      <MotivationalMessage date={date} />
+      {attempt?.quiz.demo ? <DemoNotice /> : null}
     </>
   );
 }
 
-function Field({ icon, label, value }: { icon: 'calendar-outline' | 'list-outline'; label: string; value: string }) {
-  return (
-    <View style={styles.field}>
-      <Icon name={icon} size={17} color={colors.primary} />
-      <View style={ui.grow}>
-        <AppText variant="small" color={colors.muted}>
-          {label}
-        </AppText>
-        <AppText variant="label" color={colors.textStrong}>
-          {value}
-        </AppText>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  details: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    backgroundColor: colors.page,
-    borderRadius: radius.control,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
-  },
-  field: { flex: 1, minWidth: 130, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  date: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 3 },
+  card: { gap: 14, padding: 18 },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
 });

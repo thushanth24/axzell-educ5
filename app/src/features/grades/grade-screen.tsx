@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/layout/screen-container';
+import { MotivationalMessage } from '@/components/ui/motivational-message';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
@@ -24,7 +25,10 @@ export function GradeScreen({ grade }: { grade: GradeLevel }) {
   return <ScreenContainer title={ta.grade(grade)} back={back}>
     {state.state === 'loading' ? <LoadingState /> : state.state === 'error'
       ? <ErrorState message={errorMessage(state.error)} retry={retry} />
-      : <DailyQuizCard date={state.date} attempt={state.attempt} retry={retry}
-          open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />}
+      : <>
+        <DailyQuizCard date={state.date} attempt={state.attempt} retry={retry}
+          open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />
+        <MotivationalMessage date={state.date} />
+      </>}
   </ScreenContainer>;
 }

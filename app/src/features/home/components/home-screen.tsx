@@ -1,59 +1,122 @@
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { BrandSurface } from '@/components/layout/brand-surface';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, Icon, ui } from '@/components/ui/primitives';
-import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
+import { Overlay } from '@/components/ui/overlay';
+import { AppText, Button, IconTile, Notice } from '@/components/ui/primitives';
+import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
-import { MathEntryCard } from '@/features/daily-math/math-entry-card';
+import { colors } from '@/constants/theme';
+import { DailyQuizCard } from '@/features/grades/daily-quiz-card';
 import { GradeSelection } from '@/features/grades/grade-selection';
-
-const studyRoom: number = require('../../../../assets/images/axzell-study-room.webp');
+import { errorMessage } from '@/features/grades/grade-screen';
+import { useDailyAttempt } from '@/hooks/use-daily-attempt';
+import { readPreferredGrade, savePreferredGrade } from '@/storage/preferred-grade';
+import type { GradeLevel } from '@/types/education';
+import { quizRoute, resultRoute } from '@/utils/routes';
 
 export function HomeScreen() {
-  const { width, fontScale } = useWindowDimensions();
-  const showPhoto = width / fontScale >= 360;
+  const [grade, setGrade] = useState<GradeLevel | null>();
+  const [choosing, setChoosing] = useState(false);
+  const [error, setError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const writePending = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    void readPreferredGrade().then((stored) => {
+      if (active) setGrade(stored);
+    }).catch(() => {
+      if (!active) return;
+      setGrade(null);
+      setError(ta.gradeReadError);
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function choose(next: GradeLevel) {
+    if (writePending.current) return;
+    if (grade === next) {
+      setChoosing(false);
+      return;
+    }
+
+    writePending.current = true;
+    setSaving(true);
+    setError(undefined);
+    try {
+      await savePreferredGrade(next);
+      setGrade(next);
+      setChoosing(false);
+    } catch {
+      setError(ta.gradeSaveError);
+    } finally {
+      writePending.current = false;
+      setSaving(false);
+    }
+  }
 
   return (
-    <ScreenContainer tab subtitle={ta.tagline}>
-      <BrandSurface style={styles.welcome}>
-        <View style={styles.heroRow}>
-          <View style={[ui.grow, styles.heroCopy]}>
-            <View style={styles.kicker}>
-              <Icon name="school-outline" color={colors.goldLight} size={17} />
-              <AppText variant="small" color={colors.goldLight} style={styles.kickerText}>{ta.heroLabel}</AppText>
-            </View>
-            <AppText accessibilityRole="header" variant="hero" color={colors.white} style={styles.headline}>
-              {ta.heroLead}{'\n'}<AppText variant="hero" color={colors.goldLight} style={styles.headline}>{ta.heroEnd}</AppText>
-            </AppText>
+    <>
+      <ScreenContainer
+        tab
+        title={grade ? ta.today : undefined}
+        headerRight={grade ? (
+          <Button
+            label={ta.grade(grade)}
+            accessibilityLabel={`${ta.changeGrade} · ${ta.grade(grade)}`}
+            variant="secondary"
+            icon="chevron-down"
+            iconPosition="end"
+            style={styles.gradeButton}
+            onPress={() => { setError(undefined); setChoosing(true); }}
+          />
+        ) : undefined}
+      >
+        {grade === undefined ? <LoadingState /> : grade === null ? (
+          <View style={styles.setup}>
+            <IconTile name="school-outline" tone="yellow" />
+            <AppText variant="hero" accessibilityRole="header" color={colors.textStrong}>{ta.pickGrade}</AppText>
+            <AppText color={colors.muted}>{ta.rememberGrade}</AppText>
+            {error ? <Notice alert>{error}</Notice> : null}
+            <GradeSelection selectGrade={(value) => void choose(value)} disabled={saving} showHeading={false} />
           </View>
-          {showPhoto && (
-            <View style={styles.photoFrame}>
-              <Image source={studyRoom} accessible accessibilityLabel={ta.illustration} resizeMode="cover" style={styles.photo} />
-            </View>
-          )}
-        </View>
-        <AppText variant="small" color={colors.onForest} style={styles.offer}>{ta.offerLine}</AppText>
-      </BrandSurface>
+        ) : <TodayPractice key={grade} grade={grade} />}
+      </ScreenContainer>
+      {choosing && grade ? (
+        <Overlay title={ta.changeGrade} close={() => setChoosing(false)} dismissible={!saving} sheet>
+          {error ? <Notice alert>{error}</Notice> : null}
+          <GradeSelection
+            selectedGrade={grade}
+            selectGrade={(value) => void choose(value)}
+            disabled={saving}
+            showHeading={false}
+          />
+        </Overlay>
+      ) : null}
+    </>
+  );
+}
 
-      <GradeSelection />
-      <MathEntryCard />
-      <TeacherIntroduction />
-    </ScreenContainer>
+function TodayPractice({ grade }: { grade: GradeLevel }) {
+  const router = useRouter();
+  const { state, retry } = useDailyAttempt(grade);
+
+  if (state.state === 'loading') return <LoadingState />;
+  if (state.state === 'error') return <ErrorState message={errorMessage(state.error)} retry={retry} />;
+
+  const { date, attempt } = state;
+  return (
+    <DailyQuizCard
+      date={date}
+      attempt={attempt}
+      retry={retry}
+      open={() => router.push(attempt?.result ? resultRoute(attempt) : quizRoute(grade))}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  welcome: { padding: 18, gap: 13 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  heroCopy: { gap: 12 },
-  kicker: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  kickerText: { flexShrink: 1 },
-  headline: { fontSize: 25, lineHeight: 35 },
-  photoFrame: {
-    width: '35%', maxWidth: 164, aspectRatio: 0.83, borderRadius: radius.card,
-    borderWidth: 1, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.forestLight,
-  },
-  photo: { width: '100%', height: '100%' },
-  offer: { paddingTop: 10, borderTopColor: colors.forestLine, borderTopWidth: StyleSheet.hairlineWidth },
+  setup: { gap: 14, paddingHorizontal: 4, paddingTop: 20 },
+  gradeButton: { minHeight: 44, paddingHorizontal: 10 },
 });
