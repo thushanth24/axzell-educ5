@@ -14,7 +14,7 @@ type State =
 
 export function useDailyAttempt(grade: GradeLevel) {
   const [state, setState] = useState<State>({ state: 'loading' });
-  const reload = useRef<(() => void) | null>(null);
+  const reload = useRef<(() => Promise<void>) | null>(null);
 
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -22,8 +22,9 @@ export function useDailyAttempt(grade: GradeLevel) {
     let rollover: ReturnType<typeof setTimeout>;
     function run() {
       clearTimeout(rollover);
-      void load();
+      const request = load();
       rollover = setTimeout(run, Math.max(nextColomboMidnight() - Date.now() + 300, 500));
+      return request;
     }
 
     async function load() {
@@ -52,10 +53,14 @@ export function useDailyAttempt(grade: GradeLevel) {
     }
 
     reload.current = run;
-    run();
-    const subscription = AppState.addEventListener('change', (value) => { if (value === 'active') run(); });
+    void run();
+    const subscription = AppState.addEventListener('change', (value) => { if (value === 'active') void run(); });
     return () => { active = false; reload.current = null; clearTimeout(rollover); subscription.remove(); };
   }, [grade]));
 
-  return { state, retry: () => { setState({ state: 'loading' }); reload.current?.(); } };
+  return {
+    state,
+    refresh: () => reload.current?.(),
+    retry: () => { setState({ state: 'loading' }); void reload.current?.(); },
+  };
 }

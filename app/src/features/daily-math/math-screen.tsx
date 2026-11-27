@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { AppState, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
-import { ScreenContainer } from '@/components/layout/screen-container';
+import { ScreenContainer, screenStyles } from '@/components/layout/screen-container';
 import { SectionBanner } from '@/components/layout/section-banner';
 import { AnswerOption } from '@/components/ui/answer-option';
 import { Overlay } from '@/components/ui/overlay';
@@ -60,6 +60,11 @@ export function MathScreen() {
             <IconButton label={math.questionList} icon="grid-outline" disabled={state.busy} onPress={() => setModal('navigator')} />
             <IconButton label={math.submit} icon="flag-outline" tone="tint" disabled={state.busy} onPress={() => setModal('submit')} />
           </>
+        ) : null}
+        topBar={inExercise ? (
+          <View style={screenStyles.toolbarProgress}>
+            <ProgressBar label={math.answered} value={answered} total={exercise.questions.length} />
+          </View>
         ) : null}
         scrollRef={scroll}
         keyboardShouldPersistTaps="handled"
@@ -228,7 +233,6 @@ export function MathScreen() {
 
         {inExercise ? (
           <Panel>
-            <ProgressBar label={math.answered} value={answered} total={exercise.questions.length} />
             <AppText accessibilityRole="header" variant="heading" color={colors.textStrong}>
               {question.text}
             </AppText>

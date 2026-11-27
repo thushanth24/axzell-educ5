@@ -124,7 +124,6 @@ export function ReviewScreen({ grade, id, date, initialFilter = 'all' }: SavedSc
 const styles = StyleSheet.create({
   filterSurface: {
     width: '100%', maxWidth: contentWidth, alignSelf: 'center',
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong,
   },
   filterRow: { gap: 7, paddingVertical: 8, paddingHorizontal: 16 },
   filter: {

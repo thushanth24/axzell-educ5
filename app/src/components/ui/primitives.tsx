@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: radius.pill,
     backgroundColor: colors.page,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.lineStrong,

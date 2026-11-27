@@ -37,7 +37,7 @@ export default function RootLayout() {
         accessibilityElementsHidden={showLaunch}
         importantForAccessibility={showLaunch ? 'no-hide-descendants' : 'auto'}
       >
-        <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', animationDuration: 240, gestureEnabled: true, contentStyle: { backgroundColor: colors.page } }}>
+        <Stack screenOptions={{ headerShown: false, gestureEnabled: true, contentStyle: { backgroundColor: colors.page } }}>
           <Stack.Screen name="(tabs)" options={{ title: ta.home }} />
           <Stack.Screen name="grade/[grade]" options={{ title: ta.practiceTab }} />
           <Stack.Screen name="quiz/[grade]" options={{ title: ta.gradeFour }} />

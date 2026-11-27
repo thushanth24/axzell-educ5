@@ -1,13 +1,13 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Platform, StyleSheet, View, type ScrollView } from 'react-native';
-import { ScreenContainer } from '@/components/layout/screen-container';
+import { ScreenContainer, screenStyles } from '@/components/layout/screen-container';
 import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, DemoNotice, Icon, IconButton, Notice, ui } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, contentWidth } from '@/constants/theme';
+import { colors } from '@/constants/theme';
 import { errorMessage } from '@/features/grades/grade-screen';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
@@ -174,7 +174,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
             <IconButton label={ta.finish} icon="flag-outline" tone="tint" disabled={saving || submitting} onPress={() => open('submit')} />
           </>
         }
-        topBar={<View style={styles.progress}><ProgressBar value={answered} total={total} label={ta.answered} /></View>}
+        topBar={<View style={screenStyles.toolbarProgress}><ProgressBar value={answered} total={total} label={ta.answered} /></View>}
         footer={
           <QuizNavigation
             index={index}
@@ -249,6 +249,5 @@ function QuizRun({ initial }: { initial: Attempt }) {
 }
 
 const styles = StyleSheet.create({
-  progress: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.paper },
   statusLine: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
 });

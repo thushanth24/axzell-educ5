@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, contentWidth } from '@/constants/theme';
 import { AppHeader } from './app-header';
+import { NativeTabInsets } from './native-tab-insets';
 
 type FrameProps = PropsWithChildren<{
   title?: string;
@@ -17,7 +18,7 @@ type FrameProps = PropsWithChildren<{
 
 export function ScreenFrame({ children, title, subtitle, back, headerRight, topBar, tab, footer }: FrameProps) {
   const focused = useIsFocused();
-  return (
+  const screen = (
     <SafeAreaView
       style={styles.safe}
       edges={tab ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
@@ -25,8 +26,10 @@ export function ScreenFrame({ children, title, subtitle, back, headerRight, topB
       accessibilityElementsHidden={!focused}
       importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
     >
-      <AppHeader title={title} subtitle={subtitle} back={back} right={headerRight} />
-      {topBar}
+      <View style={styles.toolbar}>
+        <AppHeader title={title} subtitle={subtitle} back={back} right={headerRight} tabTitle={Boolean(tab && !back)} />
+        {topBar}
+      </View>
       <View style={styles.main}>{children}</View>
       {footer ? (
         <View style={styles.footer}>
@@ -35,16 +38,19 @@ export function ScreenFrame({ children, title, subtitle, back, headerRight, topB
       ) : null}
     </SafeAreaView>
   );
+  return tab ? <NativeTabInsets>{screen}</NativeTabInsets> : screen;
 }
 
 export function ScreenContainer({
   children,
   scrollRef,
   keyboardShouldPersistTaps,
+  refreshControl,
   ...frame
 }: FrameProps & {
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   keyboardShouldPersistTaps?: ComponentProps<typeof ScrollView>['keyboardShouldPersistTaps'];
+  refreshControl?: ComponentProps<typeof ScrollView>['refreshControl'];
 }) {
   return (
     <ScreenFrame {...frame}>
@@ -55,6 +61,7 @@ export function ScreenContainer({
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+        refreshControl={refreshControl}
       >
         {children}
       </ScrollView>
@@ -64,10 +71,12 @@ export function ScreenContainer({
 
 export const screenStyles = StyleSheet.create({
   content: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', padding: 16, gap: 16 },
+  toolbarProgress: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 2, paddingBottom: 7 },
 });
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
+  toolbar: { backgroundColor: colors.paper, borderBottomWidth: 1, borderBottomColor: colors.lineStrong },
   main: { flex: 1, backgroundColor: colors.page },
   content: { ...screenStyles.content, paddingBottom: 24 },
   footer: {
