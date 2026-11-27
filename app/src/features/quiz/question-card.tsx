@@ -33,9 +33,9 @@ export function QuestionCard({ question, number, total, selected, choose }: {
 const styles = StyleSheet.create({
   option: {
     minHeight: 54, padding: 8, gap: 9, alignItems: 'center', flexDirection: 'row',
-    backgroundColor: '#fcfbff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.control,
+    backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control,
   },
-  selected: { backgroundColor: colors.purple, borderColor: '#a58adf' },
+  selected: { backgroundColor: colors.sage, borderColor: colors.activeLine },
   pressed: { opacity: 0.76 },
-  letter: { minWidth: 34, minHeight: 34, padding: 3, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: colors.purple },
+  letter: { minWidth: 34, minHeight: 34, padding: 3, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: colors.sage },
 });

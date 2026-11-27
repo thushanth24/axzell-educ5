@@ -5,9 +5,9 @@ import { colors, font, radius } from '@/constants/theme';
 import { ta } from '@/constants/tamil';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
-type Tone = 'purple' | 'mint' | 'yellow' | 'rose';
+type Tone = 'sage' | 'mint' | 'yellow' | 'rose';
 const tones = {
-  purple: [colors.purple, colors.primaryDark], mint: [colors.mint, colors.green],
+  sage: [colors.sage, colors.primaryDark], mint: [colors.mint, colors.green],
   yellow: [colors.yellow, colors.yellowText], rose: [colors.rose, colors.red],
 } as const;
 
@@ -15,7 +15,7 @@ export function Icon({ name, size = 22, color = colors.primaryDark }: { name: Ic
   return <Ionicons accessible={false} aria-hidden name={name} size={size} color={color} />;
 }
 
-export function IconTile({ name, tone = 'purple', compact = false }: { name: IconName; tone?: Tone; compact?: boolean }) {
+export function IconTile({ name, tone = 'sage', compact = false }: { name: IconName; tone?: Tone; compact?: boolean }) {
   const [backgroundColor, color] = tones[tone];
   return <View style={[styles.iconTile, compact && styles.iconCompact, { backgroundColor }]}><Icon name={name} color={color} size={compact ? 20 : 25} /></View>;
 }
@@ -88,21 +88,21 @@ const styles = StyleSheet.create({
   },
   iconCompact: { width: 42, height: 42, borderRadius: 12 },
   button: {
-    minHeight: 49, borderRadius: radius.control, paddingHorizontal: 13, paddingVertical: 10,
+    minHeight: 49, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10,
     borderWidth: 1, borderColor: 'transparent', flexDirection: 'row', alignItems: 'center',
     justifyContent: 'center', gap: 7,
   },
   primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.white, borderColor: '#d9ccef' },
+  secondary: { backgroundColor: colors.white, borderColor: colors.line },
   buttonLabel: { textAlign: 'center', flexShrink: 1 },
   pressed: { opacity: 0.77 },
   disabled: { opacity: 0.54 },
   iconButton: {
     minWidth: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.control, backgroundColor: colors.purple,
+    borderRadius: radius.control, backgroundColor: colors.sage,
   },
   panel: {
-    borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.white,
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.paper,
     padding: 16, gap: 12,
   },
   notice: {

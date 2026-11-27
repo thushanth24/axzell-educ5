@@ -1,5 +1,6 @@
 import { videoIdPattern } from '../../utils/validation';
 import { ta } from '../../constants/tamil';
+import { colors } from '../../constants/theme';
 
 const embedOrigin = 'https://www.youtube-nocookie.com';
 export function isVideoId(id: string | null): id is string {
@@ -31,7 +32,7 @@ export function playerPage(id: string, origin: string) {
   return `<!doctype html><html lang="ta"><head><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube-nocookie.com; style-src 'unsafe-inline'">
-    <style>html,body,iframe{width:100%;height:100%;margin:0;background:#201833;border:0;display:block}</style>
+    <style>html,body,iframe{width:100%;height:100%;margin:0;background:${colors.forest};border:0;display:block}</style>
     </head><body>
     <iframe id="video" title="${ta.video}" src="${url.replaceAll('&', '&amp;')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
     <script>

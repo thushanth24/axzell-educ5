@@ -31,9 +31,9 @@ export const screenStyles = StyleSheet.create({
   content: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', padding: 16, gap: 14 },
 });
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.white },
+  safe: { flex: 1, backgroundColor: colors.paper },
   main: { flex: 1, backgroundColor: colors.page },
   content: { ...screenStyles.content, paddingBottom: 24 },
-  footer: { backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.line },
+  footer: { backgroundColor: colors.paper, borderTopWidth: 1, borderColor: colors.line },
   footerInner: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8 },
 });

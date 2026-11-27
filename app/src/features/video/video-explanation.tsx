@@ -34,5 +34,5 @@ export function VideoModal({ id, close }: { id: string; close: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  frame: { width: '100%', aspectRatio: 16 / 9, minHeight: 200, backgroundColor: '#201833', borderRadius: radius.control, overflow: 'hidden' },
+  frame: { width: '100%', aspectRatio: 16 / 9, minHeight: 200, backgroundColor: colors.forest, borderRadius: radius.control, overflow: 'hidden' },
 });

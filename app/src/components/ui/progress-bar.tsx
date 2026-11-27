@@ -11,6 +11,6 @@ export function ProgressBar({ value, total, label = ta.progress }: { value: numb
 }
 
 const styles = StyleSheet.create({
-  track: { height: 9, borderRadius: 5, backgroundColor: '#e4daf8', overflow: 'hidden' },
+  track: { height: 9, borderRadius: 5, backgroundColor: colors.sage, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5, backgroundColor: colors.primary },
 });

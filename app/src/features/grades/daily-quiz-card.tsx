@@ -14,7 +14,7 @@ export function DailyQuizCard({ date, attempt, open }: { date: string; attempt: 
 
   return <Panel>
     <View style={ui.row}>
-      <IconTile name={completed ? 'checkmark-circle-outline' : 'calendar-outline'} tone={completed ? 'mint' : 'purple'} />
+      <IconTile name={completed ? 'checkmark-circle-outline' : 'calendar-outline'} tone={completed ? 'mint' : 'sage'} />
       <View style={ui.grow}>
         <AppText accessibilityRole="header" variant="heading">{ta.today}</AppText>
         <AppText color={colors.muted} variant="small">{status}</AppText>

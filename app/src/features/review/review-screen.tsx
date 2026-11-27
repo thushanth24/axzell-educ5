@@ -72,5 +72,5 @@ const styles = StyleSheet.create({
     minHeight: 44, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.control,
     backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, maxWidth: '100%',
   },
-  active: { backgroundColor: colors.purple, borderColor: '#a58adf' },
+  active: { backgroundColor: colors.sage, borderColor: colors.activeLine },
 });

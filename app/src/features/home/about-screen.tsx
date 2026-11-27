@@ -1,16 +1,16 @@
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, IconTile, Panel } from '@/components/ui/primitives';
+import { SectionBanner } from '@/components/layout/section-banner';
+import { AppText, Panel } from '@/components/ui/primitives';
 import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
 import { colors } from '@/constants/theme';
 
 export function AboutScreen() {
-  return <ScreenContainer title={ta.about} tab>
+  return <ScreenContainer tab>
+    <SectionBanner title={ta.about} intro={ta.aboutIntro} icon="school-outline" />
     <Panel>
-      <IconTile name="heart-outline" tone="rose" />
       <AppText variant="title" accessibilityRole="header">{academy.name}</AppText>
-      <AppText color={colors.muted}>{ta.aboutIntro}</AppText>
       <AppText color={colors.muted}>{ta.aboutFree}</AppText>
       <AppText color={colors.muted}>{ta.offlineAccess}</AppText>
     </Panel>

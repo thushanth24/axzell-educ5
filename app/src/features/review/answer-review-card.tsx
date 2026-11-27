@@ -48,5 +48,5 @@ export const AnswerReviewCard = memo(function AnswerReviewCard({ question, marke
 
 const styles = StyleSheet.create({
   box: { padding: 8, borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.page },
-  explanation: { padding: 10, borderRadius: radius.control, backgroundColor: colors.purple },
+  explanation: { padding: 10, borderRadius: radius.control, backgroundColor: colors.sage },
 });

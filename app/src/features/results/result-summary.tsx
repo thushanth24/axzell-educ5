@@ -9,7 +9,7 @@ import { formatQuizDate } from '@/utils/date';
 export const answerStates = {
   correct: { label: ta.correct, status: ta.selectedCorrect, icon: 'checkmark-circle-outline', color: colors.green, tint: colors.mint, border: colors.greenLine },
   incorrect: { label: ta.incorrect, status: ta.selectedIncorrect, icon: 'close-circle-outline', color: colors.red, tint: colors.rose, border: colors.redLine },
-  unanswered: { label: ta.unanswered, status: ta.selectedNone, icon: 'ellipse-outline', color: colors.primaryDark, tint: colors.purple, border: colors.line },
+  unanswered: { label: ta.unanswered, status: ta.selectedNone, icon: 'ellipse-outline', color: colors.primaryDark, tint: colors.sage, border: colors.line },
 } satisfies Record<AnswerStatus, { label: string; status: string; icon: IconName; color: string; tint: string; border: string }>;
 export const statuses = ['correct', 'incorrect', 'unanswered'] as const;
 
@@ -45,6 +45,6 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
 }
 
 const styles = StyleSheet.create({
-  score: { gap: 4, backgroundColor: colors.purple, borderRadius: radius.card, padding: 14 },
+  score: { gap: 4, backgroundColor: colors.sage, borderRadius: radius.card, padding: 14 },
   stat: { padding: 8, borderRadius: radius.control, borderWidth: 1 },
 });

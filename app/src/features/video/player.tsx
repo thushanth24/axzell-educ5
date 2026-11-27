@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { Platform, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ta } from '@/constants/tamil';
+import { colors } from '@/constants/theme';
 import { canNavigate, playerPage, type PlayerProps } from './player-config';
 
 const appId = Platform.OS === 'ios' ? Constants.expoConfig?.ios?.bundleIdentifier : Constants.expoConfig?.android?.package;
@@ -26,4 +27,4 @@ export function Player({ id, onReady, onFailed }: PlayerProps) {
   />;
 }
 
-const styles = StyleSheet.create({ player: { flex: 1, backgroundColor: '#201833' } });
+const styles = StyleSheet.create({ player: { flex: 1, backgroundColor: colors.forest } });

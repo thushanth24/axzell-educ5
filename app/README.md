@@ -1,4 +1,4 @@
-# Arivuchittu mobile
+# Axzell Education mobile
 
 A native Tamil scholarship practice app for Sri Lankan Grade 4 and Grade 5 students. It uses the website's visual identity, sample questions, and shared Supabase quiz operations. Android and iOS students can practice for free without creating an account.
 
@@ -58,7 +58,7 @@ AsyncStorage restricts a completed quiz to one attempt per installation while it
 - Set the academy’s display name through `expo.extra.academy.name` in `app.json`. Update `expo.name` if the approved launcher name changes.
 - Supply approved HTTPS logo and photo URLs through `logo` and `teacherPhoto`. The teacher card appears after `teacherName` and `teacherBio` are supplied.
 - Supply approved Tamil contact and privacy copy through `contact` and `privacy`. Missing details stay hidden.
-- The app bundles 400, 500, and 700 Noto Sans Tamil fonts and the website illustration. The font license is in `assets/fonts/OFL.txt`.
+- The app bundles 400, 500, and 700 Noto Sans Tamil fonts, the Axzell logo, and the website's study photo. The font license is in `assets/fonts/OFL.txt`.
 
 ```text
 assets/images, assets/fonts   Launcher artwork, splash, illustration, and Tamil type

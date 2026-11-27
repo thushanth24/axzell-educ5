@@ -12,5 +12,5 @@ export function MotivationalMessage({ date = colomboDate() }: { date?: string })
 }
 
 const styles = StyleSheet.create({
-  message: { padding: 11, borderRadius: radius.control, backgroundColor: colors.purple },
+  message: { padding: 11, borderRadius: radius.control, backgroundColor: colors.sage },
 });
