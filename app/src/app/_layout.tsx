@@ -10,6 +10,7 @@ import { LaunchAnimation } from '@/components/layout/launch-animation';
 import { ErrorState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { colors, font } from '@/constants/theme';
+import { StudentSessionProvider, useStudentSession } from '@/features/auth/student-session-provider';
 
 if (Platform.OS !== 'web') void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -20,6 +21,11 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
+  return <StudentSessionProvider><AppNavigator /></StudentSessionProvider>;
+}
+
+function AppNavigator() {
+  const session = useStudentSession();
   const [loaded, fontError] = useFonts({
     [font.regular]: require('../../assets/fonts/NotoSansTamil_400Regular.ttf'),
     [font.medium]: require('../../assets/fonts/NotoSansTamil_500Medium.ttf'),
@@ -27,7 +33,7 @@ export default function RootLayout() {
     ...Ionicons.font,
   });
   const [showLaunch, setShowLaunch] = useState(true);
-  const ready = loaded || Boolean(fontError);
+  const ready = (loaded || Boolean(fontError)) && session.status !== 'loading';
   const finishLaunch = useCallback(() => setShowLaunch(false), []);
 
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
@@ -37,17 +43,26 @@ export default function RootLayout() {
         accessibilityElementsHidden={showLaunch}
         importantForAccessibility={showLaunch ? 'no-hide-descendants' : 'auto'}
       >
-        <Stack screenOptions={{ headerShown: false, gestureEnabled: true, contentStyle: { backgroundColor: colors.page } }}>
-          <Stack.Screen name="(tabs)" options={{ title: ta.home }} />
-          <Stack.Screen name="grade/[grade]" options={{ title: ta.practiceTab }} />
-          <Stack.Screen name="quiz/[grade]" options={{ title: ta.gradeFour }} />
-          <Stack.Screen name="results/[grade]" options={{ title: ta.results }} />
-          <Stack.Screen name="review/[grade]" options={{ title: ta.review }} />
-          <Stack.Screen name="+not-found" options={{ title: ta.notFound }} />
-        </Stack>
+        {session.status === 'error' ? (
+          <View style={styles.fallback}><ErrorState message={ta.profileStorageError} retry={session.restore} /></View>
+        ) : (
+          <Stack screenOptions={{ headerShown: false, gestureEnabled: true, contentStyle: { backgroundColor: colors.page } }}>
+            <Stack.Protected guard={session.profile === null}>
+              <Stack.Screen name="login" options={{ title: ta.signIn }} />
+            </Stack.Protected>
+            <Stack.Protected guard={session.profile !== null}>
+              <Stack.Screen name="(tabs)" options={{ title: ta.home }} />
+              <Stack.Screen name="grade/[grade]" options={{ title: ta.practiceTab }} />
+              <Stack.Screen name="quiz/[grade]" options={{ title: ta.gradeFour }} />
+              <Stack.Screen name="results/[grade]" options={{ title: ta.results }} />
+              <Stack.Screen name="review/[grade]" options={{ title: ta.review }} />
+              <Stack.Screen name="+not-found" options={{ title: ta.notFound }} />
+            </Stack.Protected>
+          </Stack>
+        )}
       </View>}
       {showLaunch && <LaunchAnimation ready={ready} fontsLoaded={loaded} onFinish={finishLaunch} />}
-      <StatusBar style={showLaunch ? 'light' : 'dark'} />
+      <StatusBar style={showLaunch || (session.status === 'ready' && !session.profile) ? 'light' : 'dark'} />
     </View>
   </SafeAreaProvider>;
 }

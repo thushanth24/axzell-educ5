@@ -6,52 +6,57 @@ import { AppState, Platform } from 'react-native';
 import { createMathApi, isPublicKey, readDraft } from '@math/api';
 import { createMathSession } from '@math/session';
 
-let client: SupabaseClient | undefined;
 const secureStorage = {
   getItem: SecureStore.getItemAsync,
   setItem: SecureStore.setItemAsync,
   removeItem: SecureStore.deleteItemAsync,
 };
 
-const api = createMathApi(() => {
-  if (client) return client;
-  const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
-  if (!url || !key || !isPublicKey(key) ||
-      !(/^https:\/\//i.test(url) || (__DEV__ && /^http:\/\//i.test(url)))) {
-    throw new Error('Public Supabase credentials required');
-  }
-  const instance = createClient(url, key, {
-    auth: {
-      detectSessionInUrl: false,
-      storage: Platform.OS === 'web' ? AsyncStorage : secureStorage,
-      autoRefreshToken: Platform.OS === 'web' || AppState.currentState === 'active',
-    },
-    global: {
-      fetch: async (input, init) => {
-        const timeout = new AbortController();
-        const timer = setTimeout(() => timeout.abort(), 15000);
-        try {
-          return await fetch(input, { ...init, signal: timeout.signal });
-        } finally {
-          clearTimeout(timer);
-        }
+export function newMathSession(profileId: number) {
+  let client: SupabaseClient | undefined;
+  const api = createMathApi(() => {
+    if (client) return client;
+    const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+    const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+    if (!url || !key || !isPublicKey(key) ||
+        !(/^https:\/\//i.test(url) || (__DEV__ && /^http:\/\//i.test(url)))) {
+      throw new Error('Public Supabase credentials required');
+    }
+    const project = new URL(url).hostname.replace(/[^a-z0-9.-]/gi, '-');
+    client = createClient(url, key, {
+      auth: {
+        detectSessionInUrl: false,
+        storage: Platform.OS === 'web' ? AsyncStorage : secureStorage,
+        storageKey: `sb-${project}-math-profile-${profileId}`,
+        autoRefreshToken: Platform.OS === 'web' || AppState.currentState === 'active',
       },
-    },
+      global: {
+        fetch: async (input, init) => {
+          const timeout = new AbortController();
+          const timer = setTimeout(() => timeout.abort(), 15000);
+          try {
+            return await fetch(input, { ...init, signal: timeout.signal });
+          } finally {
+            clearTimeout(timer);
+          }
+        },
+      },
+    });
+    return client;
   });
-  if (Platform.OS !== 'web') AppState.addEventListener('change', (status) => {
-    if (status === 'active') void instance.auth.startAutoRefresh();
-    else void instance.auth.stopAutoRefresh();
-  });
-  client = instance;
-  return instance;
-});
 
-export function newMathSession() {
-  return createMathSession(api, {
+  const session = createMathSession(api, {
     read: async (key) => readDraft(await AsyncStorage.getItem(key)),
     write: (key, answers) => Object.keys(answers).length
       ? AsyncStorage.setItem(key, JSON.stringify(answers))
       : AsyncStorage.removeItem(key),
   });
+
+  return {
+    ...session,
+    setAuthRefresh(active: boolean) {
+      if (active) void client?.auth.startAutoRefresh();
+      else void client?.auth.stopAutoRefresh();
+    },
+  };
 }

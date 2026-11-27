@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
-import { AppState, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AppState, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
 import { ScreenContainer, screenStyles } from '@/components/layout/screen-container';
 import { SectionBanner } from '@/components/layout/section-banner';
@@ -13,8 +13,8 @@ import type { Result } from '@math/session';
 import { math } from '@math/tamil';
 import { newMathSession } from './math-client';
 
-export function MathScreen() {
-  const [session] = useState(newMathSession);
+export function MathScreen({ profileId }: { profileId: number }) {
+  const [session] = useState(() => newMathSession(profileId));
   const state = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,9 +25,13 @@ export function MathScreen() {
   useEffect(() => {
     void session.start();
     const subscription = AppState.addEventListener('change', (status) => {
+      if (Platform.OS !== 'web') session.setAuthRefresh(status === 'active');
       if (status === 'active') void session.sync();
     });
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      session.setAuthRefresh(false);
+    };
   }, [session]);
 
   useEffect(() => {

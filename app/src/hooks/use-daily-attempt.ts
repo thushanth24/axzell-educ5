@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { demoMode, quizProvider } from '@/services/quiz-provider';
-import { attempts } from '@/storage/local-attempts';
+import { useProfileAttempts } from '@/hooks/use-profile-attempts';
 import type { Attempt, GradeLevel } from '@/types/education';
 import { colomboDate, nextColomboMidnight } from '@/utils/date';
 import { QuizError } from '@/utils/validation';
@@ -13,6 +13,7 @@ type State =
   | { state: 'error'; date: string; error: unknown };
 
 export function useDailyAttempt(grade: GradeLevel) {
+  const attempts = useProfileAttempts();
   const [state, setState] = useState<State>({ state: 'loading' });
   const reload = useRef<(() => Promise<void>) | null>(null);
 
@@ -28,6 +29,7 @@ export function useDailyAttempt(grade: GradeLevel) {
     }
 
     async function load() {
+      if (!attempts) return;
       const current = ++count;
       const date = colomboDate();
       const show = (value: State) => { if (active && current === count) setState(value); };
@@ -56,7 +58,7 @@ export function useDailyAttempt(grade: GradeLevel) {
     void run();
     const subscription = AppState.addEventListener('change', (value) => { if (value === 'active') void run(); });
     return () => { active = false; reload.current = null; clearTimeout(rollover); subscription.remove(); };
-  }, [grade]));
+  }, [attempts, grade]));
 
   return {
     state,

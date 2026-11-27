@@ -1,39 +1,30 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { useRef, useState, type ReactNode } from 'react';
+import { Platform, Pressable, RefreshControl, StyleSheet } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screen-container';
 import { Overlay } from '@/components/ui/overlay';
-import { AppText, Icon, IconTile, Notice } from '@/components/ui/primitives';
+import { AppText, Icon, Notice } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { colors, gradeColors, radius } from '@/constants/theme';
+import { useStudentSession } from '@/features/auth/student-session-provider';
 import { DailyQuizCard } from '@/features/grades/daily-quiz-card';
 import { GradeSelection } from '@/features/grades/grade-selection';
 import { errorMessage } from '@/features/grades/grade-screen';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
-import { readPreferredGrade, savePreferredGrade } from '@/storage/preferred-grade';
 import type { GradeLevel } from '@/types/education';
 import { quizRoute, resultRoute } from '@/utils/routes';
 import { showNativeGradePicker } from './native-grade-picker';
 
 export function HomeScreen() {
-  const [grade, setGrade] = useState<GradeLevel | null>();
+  const { profile, changeGrade } = useStudentSession();
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const writePending = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    void readPreferredGrade().then((stored) => {
-      if (active) setGrade(stored);
-    }).catch(() => {
-      if (!active) return;
-      setGrade(null);
-      setError(ta.gradeReadError);
-    });
-    return () => { active = false; };
-  }, []);
+  if (!profile) return <ScreenContainer tab><LoadingState /></ScreenContainer>;
+  const { grade } = profile;
 
   async function choose(next: GradeLevel) {
     if (writePending.current) return;
@@ -46,8 +37,7 @@ export function HomeScreen() {
     setSaving(true);
     setError(undefined);
     try {
-      await savePreferredGrade(next);
-      setGrade(next);
+      await changeGrade(next);
       setChoosing(false);
     } catch {
       setError(ta.gradeSaveError);
@@ -64,8 +54,7 @@ export function HomeScreen() {
 
   return (
     <>
-      {grade ? (
-        <TodayPractice
+      <TodayPractice
           key={grade}
           grade={grade}
           error={choosing ? undefined : error}
@@ -86,21 +75,8 @@ export function HomeScreen() {
               <Icon name="chevron-down" size={14} color={gradeColors[grade].ink} />
             </Pressable>
           )}
-        />
-      ) : (
-        <ScreenContainer tab>
-          {grade === undefined ? <LoadingState /> : (
-            <View style={styles.setup}>
-              <IconTile name="school-outline" tone="yellow" />
-              <AppText variant="hero" accessibilityRole="header" color={colors.textStrong}>{ta.pickGrade}</AppText>
-              <AppText color={colors.muted}>{ta.rememberGrade}</AppText>
-              {error ? <Notice alert>{error}</Notice> : null}
-              <GradeSelection selectGrade={(value) => void choose(value)} disabled={saving} showHeading={false} />
-            </View>
-          )}
-        </ScreenContainer>
-      )}
-      {choosing && grade ? (
+      />
+      {choosing ? (
         <Overlay title={ta.changeGrade} close={() => setChoosing(false)} dismissible={!saving} sheet>
           {error ? <Notice alert>{error}</Notice> : null}
           <GradeSelection
@@ -154,7 +130,6 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
 }
 
 const styles = StyleSheet.create({
-  setup: { gap: 14, paddingHorizontal: 4, paddingTop: 20 },
   gradeButton: {
     minHeight: 44, paddingHorizontal: 12, paddingVertical: 7, flexDirection: 'row', alignItems: 'center',
     gap: 6, borderWidth: 1, borderRadius: radius.pill,

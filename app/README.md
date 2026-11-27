@@ -1,8 +1,10 @@
 # Axzell Education mobile
 
-A native Tamil scholarship practice app for Sri Lankan Grade 4 and Grade 5 students. It uses the website's visual identity, sample questions, and shared Supabase quiz operations. Android and iOS students can practice for free without creating an account.
+A native Tamil scholarship practice app for Sri Lankan Grade 4 and Grade 5 students. It uses the website's visual identity, sample questions, and shared Supabase quiz operations.
 
 ## Start developing
+
+The mobile app opens with a local phone sign-in prototype. Enter any numeric code on the OTP screen. The app sends no SMS and saves the number, name, and grade only on the device. Use the sign-out button in About to try another number on the same device.
 
 **Daily Mathematics** is available under **கணிதம்**. It uses the same Supabase account, grade assignment, Colombo schedule, and submitted history as the website. Configure the public Supabase URL and key even when the separate scholarship quiz is running in mock mode. See the [backend setup and publication steps](../web/README.md#daily-mathematics).
 

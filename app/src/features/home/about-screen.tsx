@@ -1,17 +1,47 @@
+import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, Icon, ui } from '@/components/ui/primitives';
+import { AppText, Button, Icon, Notice, Panel, ui } from '@/components/ui/primitives';
 import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
 import { colors, radius } from '@/constants/theme';
+import { useStudentSession } from '@/features/auth/student-session-provider';
 
 const mark: number = require('../../../assets/images/axzell-mark.webp');
 
 export function AboutScreen() {
+  const { profile, signOut } = useStudentSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function leaveProfile() {
+    if (busy) return;
+    setBusy(true);
+    setError(false);
+    try {
+      await signOut();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <ScreenContainer tab title={ta.aboutTab}>
+      {profile ? (
+        <Panel>
+          <AppText variant="heading" accessibilityRole="header">{ta.profileTitle}</AppText>
+          <View style={ui.stackSmall}>
+            <AppText variant="label">{profile.name}</AppText>
+            <AppText variant="small" color={colors.muted}>{ta.grade(profile.grade)}</AppText>
+          </View>
+          {error ? <Notice alert>{ta.profileStorageError}</Notice> : null}
+          <Button label={ta.signOut} variant="secondary" icon="log-out-outline" busy={busy} onPress={() => void leaveProfile()} />
+        </Panel>
+      ) : null}
       <BrandSurface style={styles.identity}>
         <View style={styles.logoFrame}>
           <Image

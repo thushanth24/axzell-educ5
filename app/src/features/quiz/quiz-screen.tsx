@@ -12,7 +12,7 @@ import { errorMessage } from '@/features/grades/grade-screen';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { quizProvider } from '@/services/quiz-provider';
-import { attempts } from '@/storage/local-attempts';
+import { useProfileAttempts } from '@/hooks/use-profile-attempts';
 import type { Attempt, AttemptChange, GradeLevel } from '@/types/education';
 import { resultRoute, useBack } from '@/utils/routes';
 import { QuizError } from '@/utils/validation';
@@ -49,6 +49,7 @@ export function QuizScreen({ grade }: { grade: GradeLevel }) {
 }
 
 function QuizRun({ initial }: { initial: Attempt }) {
+  const attempts = useProfileAttempts();
   const router = useRouter();
   const back = useBack();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -114,7 +115,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
   }
 
   async function save(change: AttemptChange) {
-    if (busy.current) return;
+    if (busy.current || !attempts) return;
     busy.current = true;
     setSaving(true);
     setError(undefined);
@@ -137,7 +138,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
   }
 
   async function submit() {
-    if (busy.current) return;
+    if (busy.current || !attempts) return;
     busy.current = true;
     setSubmitting(true);
     setError(undefined);
