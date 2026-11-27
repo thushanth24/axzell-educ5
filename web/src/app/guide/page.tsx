@@ -10,7 +10,12 @@ export const metadata: Metadata = { title: ta.familyGuide, description: ta.homeF
 export default function FamilyGuide() {
   return (
     <>
-      <PortalHero title={ta.familyGuide} intro={ta.homeFamilyCopy} icon={HandHeart} />
+      <PortalHero
+        title={ta.familyGuide}
+        intro={ta.homeFamilyCopy}
+        icon={HandHeart}
+        backgroundImage="/images/hero-guide.jpg"
+      />
       <PageContainer className="portal-content guide-page">
         <section aria-labelledby="routine-title">
           <div className="section-heading" data-reveal="">

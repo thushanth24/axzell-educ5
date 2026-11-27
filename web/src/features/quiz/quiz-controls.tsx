@@ -155,6 +155,8 @@ export function QuizNavigation({
   finish: () => void;
   disabled: boolean;
 }) {
+  const isLast = index >= total - 1;
+
   return (
     <div className="quiz-navigation">
       <button
@@ -166,9 +168,9 @@ export function QuizNavigation({
         <ChevronLeft size={17} aria-hidden="true" />
         {ta.previous}
       </button>
-      {index < total - 1 && (
+      {!isLast && (
         <button
-          className="button secondary"
+          className="button primary"
           type="button"
           disabled={disabled}
           onClick={() => go(index + 1)}
@@ -178,12 +180,12 @@ export function QuizNavigation({
         </button>
       )}
       <button
-        className="button primary finish-action"
+        className={`button ${isLast ? "primary" : "secondary"} finish-action`}
         type="button"
         disabled={disabled}
         onClick={finish}
       >
-        <Flag size={17} aria-hidden="true" />
+        <Flag size={16} aria-hidden="true" />
         {ta.finish}
       </button>
     </div>

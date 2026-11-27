@@ -1,21 +1,18 @@
 import {
-  ArrowDown,
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   CircleCheck,
   Gift,
-  Languages,
-  ListChecks,
   Play,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
 import { GradeCard } from "@/components/ui/grade-card";
 import { TeacherIntroduction } from "@/components/ui/teacher-introduction";
-import { GRADE_OPTIONS } from "@/constants/grades";
+import { GRADE_OPTIONS, gradePath } from "@/constants/grades";
 import { ta } from "@/constants/tamil";
 import { TopicGrid } from "@/features/resources/topic-grid";
 import { PracticeSteps } from "./practice-steps";
@@ -26,6 +23,10 @@ export function HomeScreen() {
   return (
     <div className="home-page">
       <div className="home-masthead">
+        <div className="masthead-bg" aria-hidden="true">
+          <Image src="/images/hero-practice.jpg" alt="" fill sizes="100vw" priority />
+          <span className="masthead-scrim" />
+        </div>
         <section className="shell hero" aria-labelledby="hero-title">
           <div className="hero-copy" data-enter="">
             <p className="hero-label">{ta.heroLabel}</p>
@@ -34,16 +35,21 @@ export function HomeScreen() {
               <span>{ta.heroHeadlineAccent}</span>
             </h1>
             <p className="hero-description">{ta.heroIntro}</p>
-            <div className="hero-actions">
-              <a className="button primary hero-action" href="#grades">
-                {ta.today}
-                <ArrowDown size={17} aria-hidden="true" />
-              </a>
+            <div className="hero-grade-actions" aria-label={ta.pickGrade}>
+              <Link className="button primary hero-grade-btn" href={gradePath(4)}>
+                <span>{ta.grade(4)}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link className="button primary hero-grade-btn" href={gradePath(5)}>
+                <span>{ta.grade(5)}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
               <Link className="button secondary hero-about" href="/resources">
-                {ta.resources}
-                <ArrowUpRight size={17} aria-hidden="true" />
+                <span>{ta.resources}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             </div>
+            <p className="hero-offer-line">{ta.offerLine}</p>
           </div>
           <div className="hero-art" data-enter="photo">
             <div className="hero-photo">
@@ -55,42 +61,8 @@ export function HomeScreen() {
                 preload
               />
             </div>
-            <div className="hero-float-badge hero-float-badge-top" aria-hidden="true">
-              <span className="hero-float-icon">
-                <ListChecks size={16} />
-              </span>
-              <span>{ta.twenty}</span>
-            </div>
-            <div className="hero-float-badge hero-float-badge-bottom hero-float-badge-alt" aria-hidden="true">
-              <span className="hero-float-icon">
-                <Sparkles size={16} />
-              </span>
-              <span>{ta.free} · {ta.tamilMedium}</span>
-            </div>
           </div>
         </section>
-        <PageContainer>
-          <ul className="learning-facts" data-reveal="feature">
-            <li>
-              <span>
-                <Languages size={19} aria-hidden="true" />
-              </span>
-              {ta.tamilMedium}
-            </li>
-            <li>
-              <span>
-                <ListChecks size={19} aria-hidden="true" />
-              </span>
-              {ta.dailyTwenty}
-            </li>
-            <li>
-              <span>
-                <CircleCheck size={19} aria-hidden="true" />
-              </span>
-              {ta.free}
-            </li>
-          </ul>
-        </PageContainer>
       </div>
 
       <PageContainer className="home-content">
@@ -144,12 +116,10 @@ export function HomeScreen() {
           </div>
           <div className="family-feature-media">
             <Image
-              src="/images/axzell-study-materials.webp"
+              src="/images/hero-guide.jpg"
               alt={ta.studyMaterials}
-              width={560}
-              height={410}
-              sizes="(max-width: 760px) 92vw, 38vw"
-              unoptimized
+              fill
+              sizes="(max-width: 760px) 100vw, 45vw"
             />
           </div>
         </section>

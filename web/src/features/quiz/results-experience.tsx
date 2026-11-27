@@ -15,8 +15,19 @@ import { resultPath } from "./daily-quiz-card";
 import { useLocalAttempts } from "./hooks";
 import { AnswerReviewCard, answerStates, ResultSummary } from "./result-panels";
 
+type ReviewFilter = AnswerStatus | "needs-review" | "all";
+
+function parseReviewFilter(value: string | null): ReviewFilter {
+  if (value === "needs-review" || value === "correct" || value === "incorrect" || value === "unanswered") {
+    return value;
+  }
+  return "all";
+}
+
 export function ResultsExperience({ grade, review = false }: { grade: GradeLevel; review?: boolean }) {
-  const attemptId = useSearchParams().get("attempt");
+  const searchParams = useSearchParams();
+  const attemptId = searchParams.get("attempt");
+  const initialFilter = parseReviewFilter(searchParams.get("filter"));
   const local = useLocalAttempts(grade);
   const attempt =
     local.state === "ready"
@@ -38,7 +49,7 @@ export function ResultsExperience({ grade, review = false }: { grade: GradeLevel
           </Link>
         </EmptyState>
       ) : review ? (
-        <Review key={attempt.quiz.id} attempt={attempt} />
+        <Review key={`${attempt.quiz.id}-${initialFilter}`} attempt={attempt} initialFilter={initialFilter} />
       ) : (
         <ResultSummary attempt={attempt} />
       )}
@@ -46,20 +57,26 @@ export function ResultsExperience({ grade, review = false }: { grade: GradeLevel
   );
 }
 
-function Review({ attempt }: { attempt: Attempt }) {
-  const [filter, setFilter] = useState<AnswerStatus | "all">("all");
+function Review({ attempt, initialFilter }: { attempt: Attempt; initialFilter: ReviewFilter }) {
+  const [filter, setFilter] = useState<ReviewFilter>(initialFilter);
   const { quiz, result } = attempt;
   if (!result) return null;
   const reviews = new Map(result.reviews.map((review) => [review.questionId, review]));
   const shown = quiz.questions
     .map((question, index) => ({ question, number: index + 1, review: reviews.get(question.id) }))
-    .filter(({ review }) => review && (filter === "all" || review.status === filter));
+    .filter(({ review }) => {
+      if (!review) return false;
+      if (filter === "all") return true;
+      if (filter === "needs-review") return review.status !== "correct";
+      return review.status === filter;
+    });
 
   return (
     <>
       <PageHeading
         title={ta.review}
         className="review-heading"
+        backgroundImage="/images/hero-resources.jpg"
         leading={
           <Link className="section-link" href={resultPath(attempt)}>
             <ArrowLeft size={14} aria-hidden="true" />
@@ -76,6 +93,15 @@ function Review({ attempt }: { attempt: Attempt }) {
         <button className="button secondary" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
           {ta.all}
         </button>
+        {result.incorrect + result.unanswered > 0 && (
+          <button
+            className="button secondary"
+            aria-pressed={filter === "needs-review"}
+            onClick={() => setFilter("needs-review")}
+          >
+            {ta.needsReviewFilter}
+          </button>
+        )}
         {(Object.keys(answerStates) as AnswerStatus[]).map((status) => (
           <button
             key={status}

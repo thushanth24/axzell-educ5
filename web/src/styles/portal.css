@@ -1,72 +1,108 @@
 /* ==========================================================================
-   Portal Hero Banner
+   Full-Bleed Portal Hero Banner
    ========================================================================== */
 
 .portal-hero {
+  --hero-scrim-start: rgba(255, 255, 255, 0.95);
+  --hero-scrim-mid: rgba(247, 250, 247, 0.86);
+  --hero-scrim-end: rgba(235, 245, 239, 0.45);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(2.1rem, 4.8vw, 4.2rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  color: var(--text);
+}
+
+.portal-hero[data-tone="tamil"] {
+  --hero-scrim-mid: rgba(255, 250, 236, 0.86);
+  --hero-scrim-end: rgba(254, 243, 208, 0.5);
+}
+
+.portal-hero[data-tone="environment"] {
+  --hero-scrim-mid: rgba(240, 250, 244, 0.86);
+  --hero-scrim-end: rgba(215, 240, 224, 0.48);
+}
+
+.portal-hero[data-tone="reasoning"] {
+  --hero-scrim-mid: rgba(240, 247, 251, 0.86);
+  --hero-scrim-end: rgba(212, 234, 245, 0.5);
+}
+
+.portal-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.portal-hero-bg-img {
+  object-fit: cover;
+  object-position: right center;
+  transition: transform 750ms var(--ease-out);
+}
+
+.portal-hero:hover .portal-hero-bg-img {
+  transform: scale(1.02);
+}
+
+.portal-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--hero-scrim-start) 0%, var(--hero-scrim-mid) 52%, var(--hero-scrim-end) 100%);
+}
+
+.portal-hero-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.5rem;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-top: clamp(1rem, 3vw, 2.6rem);
-  padding: clamp(1.5rem, 4.8vw, 4.2rem);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  border-bottom: 3px solid var(--leaf-rim);
-  background:
-    radial-gradient(ellipse at 12% 10%, rgba(255, 255, 255, 0.85), transparent 52%),
-    radial-gradient(ellipse at 90% 0%, rgba(255, 245, 214, 0.65), transparent 48%),
-    var(--leaf-surface);
-  color: var(--text);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.portal-hero::after {
-  content: "";
-  position: absolute;
-  width: clamp(250px, 36vw, 560px);
-  aspect-ratio: 1;
-  inset: 1.8rem -4% auto auto;
-  border: 1.5px solid rgba(136, 190, 83, 0.45);
-  border-radius: 52% 52% 0 0;
-  box-shadow: 0 0 0 26px rgba(255, 255, 255, 0.28), 0 0 0 54px rgba(255, 255, 255, 0.2);
-  pointer-events: none;
-  z-index: -1;
 }
 
 .portal-hero h1 {
-  font-size: clamp(1.68rem, 1.2rem + 2.3vw, 3.35rem);
+  font-size: clamp(1.7rem, 1.25rem + 2vw, 2.95rem);
   color: var(--text-strong);
 }
 
 .portal-hero p {
-  margin-top: 0.7rem;
-  max-width: 60ch;
+  margin-top: 0.65rem;
+  max-width: 58ch;
   color: var(--muted);
-  font-size: clamp(0.94rem, 0.9rem + 0.2vw, 1.05rem);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+}
+
+.portal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0;
+  margin-bottom: 0.7rem;
+  padding: 0.3rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--grade-4-line);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .portal-hero-emblem {
   display: grid;
   place-items: center;
-  width: clamp(86px, 13vw, 156px);
-  aspect-ratio: 1;
-  border-radius: 50% 50% 24% 24%;
-  border: 1.5px solid var(--leaf-rim);
-  background:
-    var(--leaf-sheen),
-    linear-gradient(145deg, #d7f5a6 0%, #b5e674 100%);
-  color: var(--primary-dark);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    0 14px 28px -10px rgba(37, 100, 60, 0.25);
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  color: var(--primary);
+  box-shadow: var(--shadow);
 }
 
 .portal-hero-emblem svg {
-  width: 44%;
-  height: auto;
+  width: 34px;
+  height: 34px;
 }
 
 .portal-back {
@@ -74,11 +110,11 @@
   align-items: center;
   gap: 0.42rem;
   margin-bottom: 0.85rem;
-  padding: 0.38rem 0.85rem;
+  padding: 0.36rem 0.85rem;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--primary-dark);
+  background: var(--white);
+  color: var(--text-strong);
   font-size: 0.83rem;
   font-weight: 700;
   box-shadow: var(--shadow-xs);
@@ -86,20 +122,104 @@
 }
 
 .portal-back:hover {
-  background: var(--white);
+  background: var(--primary-light);
   border-color: var(--primary);
+  color: var(--primary-dark);
   transform: translateX(-2px);
 }
 
 .portal-content {
-  padding-block: clamp(1.75rem, 4.8vw, 4rem) clamp(2.8rem, 6vw, 5.4rem);
+  padding-block: clamp(1.85rem, 4.4vw, 3.4rem) clamp(2.8rem, 6vw, 5rem);
 }
 
 .portal-next {
-  margin-top: 1.75rem;
+  margin-top: 1.85rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* ==========================================================================
+   Daily Mathematics Notice Card (Practice Hub)
+   ========================================================================== */
+
+.daily-math-card {
+  margin-top: 1.15rem;
+  padding: clamp(1.15rem, 3vw, 1.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  border-inline-start: 4px solid var(--gold-deep);
+}
+
+.daily-math-body {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.daily-math-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+}
+
+.daily-math-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--yellow);
+  border: 1px solid var(--yellow-line);
+  color: var(--yellow-text);
+}
+
+.account-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  border: 1px solid var(--yellow-line);
+  color: var(--yellow-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.daily-math-body h3 {
+  font-size: 1.15rem;
+  color: var(--text-strong);
+}
+
+.daily-math-body p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.daily-math-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+@media (max-width: 690px) {
+  .daily-math-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+  .daily-math-actions .button {
+    width: 100%;
+  }
+  .daily-math-actions .text-link {
+    justify-content: center;
+  }
 }
 
 /* ==========================================================================
@@ -116,21 +236,17 @@
   --topic-tint: var(--grade-4-bg);
   --topic-ink: var(--grade-4-ink);
   --topic-line: var(--grade-4-line);
-  --topic-glow: rgba(136, 190, 83, 0.22);
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: start;
   gap: 0.65rem;
   height: 100%;
-  padding: clamp(1.15rem, 2.5vw, 1.7rem);
-  background:
-    radial-gradient(ellipse at 10% 0%, var(--topic-tint) 0%, transparent 62%),
-    var(--white);
+  padding: clamp(1.15rem, 2.5vw, 1.6rem);
+  background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow);
   transition:
     transform var(--motion),
     box-shadow var(--motion),
@@ -138,52 +254,48 @@
 }
 
 .topic-card:hover {
-  border-color: var(--topic-line);
-  box-shadow: var(--shadow-lift), 0 0 0 4px var(--topic-glow);
+  border-color: var(--topic-ink);
+  box-shadow: var(--shadow-lift);
 }
 
 .topic-grid li:nth-child(2) .topic-card {
   --topic-tint: var(--yellow);
   --topic-ink: var(--yellow-text);
   --topic-line: var(--yellow-line);
-  --topic-glow: rgba(240, 174, 30, 0.2);
 }
 
 .topic-grid li:nth-child(3) .topic-card {
   --topic-tint: var(--green-light);
   --topic-ink: var(--green);
   --topic-line: var(--green-line);
-  --topic-glow: rgba(20, 108, 73, 0.16);
 }
 
 .topic-grid li:nth-child(4) .topic-card {
   --topic-tint: var(--sky-bg);
   --topic-ink: var(--sky-ink);
   --topic-line: var(--sky-line);
-  --topic-glow: rgba(23, 79, 104, 0.16);
 }
 
 .topic-icon {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   color: var(--topic-ink);
   background: var(--topic-tint);
   border: 1px solid var(--topic-line);
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border-radius: 14px;
   transition: transform var(--motion);
 }
 
 .topic-card:hover .topic-icon {
-  transform: scale(1.07) rotate(-3deg);
+  transform: scale(1.06);
 }
 
 .topic-card h3 {
-  margin-top: 0.3rem;
-  color: var(--topic-ink);
-  font-size: 1.14rem;
+  margin-top: 0.25rem;
+  color: var(--text-strong);
+  font-size: 1.12rem;
 }
 
 .topic-card p {
@@ -212,7 +324,7 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .topic-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
   }
   .topic-card:hover .topic-link svg {
     transform: translate(3px, -3px);
@@ -225,10 +337,9 @@
 
 .lesson-layout {
   display: grid;
-  grid-template-columns: minmax(200px, 0.28fr) minmax(0, 1fr);
+  grid-template-columns: minmax(210px, 0.26fr) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(0.9rem, 3vw, 1.75rem);
-  max-width: 1140px;
+  gap: clamp(1rem, 3vw, 1.85rem);
 }
 
 .lesson-nav {
@@ -253,23 +364,22 @@
   gap: 0.5rem;
   padding: 0.62rem 0.9rem;
   border: 1px solid var(--line-soft);
-  border-radius: 12px;
+  border-radius: 11px;
   background: var(--page);
   color: var(--primary-dark);
   font-weight: 700;
   font-size: 0.9rem;
-  transition: background-color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
 }
 
 .lesson-nav a:hover {
   background: var(--primary-light);
-  border-color: var(--leaf-rim);
-  transform: translateX(3px);
+  border-color: var(--grade-4-line);
 }
 
 .lesson-stack {
   display: grid;
-  gap: 1.2rem;
+  gap: 1.25rem;
   justify-items: start;
   width: 100%;
 }
@@ -278,7 +388,7 @@
   display: grid;
   gap: 1rem;
   width: 100%;
-  padding: clamp(1.15rem, 3.4vw, 2rem);
+  padding: clamp(1.2rem, 3.4vw, 2rem);
 }
 
 .lesson-intro > p:last-child {
@@ -294,18 +404,18 @@
   padding: 0.28rem 0.78rem;
   border-radius: 999px;
   background: var(--primary-light);
-  border: 1px solid var(--line);
-  font-size: 0.82rem;
+  border: 1px solid var(--grade-4-line);
+  font-size: 0.81rem;
   font-weight: 700;
   color: var(--primary-dark);
 }
 
 .lesson-example {
   padding: 1rem 1.15rem;
-  background: linear-gradient(135deg, var(--primary-light), #f6fbef);
-  border: 1px solid var(--line);
+  background: var(--primary-light);
+  border: 1px solid var(--grade-4-line);
   border-inline-start: 4px solid var(--primary);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .lesson-example h3 {
@@ -329,10 +439,10 @@
   justify-items: start;
   gap: 0.85rem;
   width: 100%;
-  padding: clamp(0.95rem, 2.5vw, 1.35rem);
+  padding: clamp(1rem, 2.5vw, 1.35rem);
   background: var(--page);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
 }
 
 .resource-check fieldset {
@@ -356,7 +466,6 @@
 .resource-check .answer-option:has(input:checked) {
   background: var(--primary-light);
   border-color: var(--primary);
-  box-shadow: 0 4px 12px -4px rgba(37, 100, 60, 0.2);
 }
 
 .resource-check .answer-option:has(input:checked) .radio-indicator {
@@ -377,7 +486,7 @@
   background: var(--yellow);
   color: var(--yellow-text);
   border: 1px solid var(--yellow-line);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .resource-feedback.correct {
@@ -395,9 +504,8 @@
    ========================================================================== */
 
 .guide-page {
-  max-width: 1100px;
   display: grid;
-  gap: clamp(1.5rem, 4vw, 2.6rem);
+  gap: clamp(1.6rem, 4vw, 2.6rem);
   justify-items: start;
 }
 
@@ -415,7 +523,7 @@
 .routine-list li {
   position: relative;
   overflow: hidden;
-  padding: 1.4rem;
+  padding: 1.45rem;
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -423,17 +531,9 @@
   transition: transform var(--motion), box-shadow var(--motion), border-color var(--motion-fast);
 }
 
-.routine-list li::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--gold), var(--brand-green));
-}
-
 .routine-list li:hover {
   transform: translateY(-3px);
-  border-color: var(--leaf-rim);
+  border-color: var(--primary);
   box-shadow: var(--shadow-lift);
 }
 
@@ -442,18 +542,17 @@
   content: counter(routine);
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   margin-bottom: 0.85rem;
-  color: var(--brand-dark);
-  background: linear-gradient(135deg, #ffe084, var(--gold));
-  border: 1px solid #e7b53f;
-  border-radius: 12px;
+  color: var(--primary-dark);
+  background: var(--primary-light);
+  border: 1px solid var(--grade-4-line);
+  border-radius: 10px;
   font-family: var(--font-latin);
   font-variant-numeric: tabular-nums;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 800;
-  box-shadow: 0 4px 10px -4px rgba(240, 174, 30, 0.4);
 }
 
 .routine-list p,
@@ -475,7 +574,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: var(--shadow-xs);
-  transition: border-color var(--motion-fast), box-shadow var(--motion-fast), background-color var(--motion-fast);
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 
 .faq-list details:hover {
@@ -483,8 +582,7 @@
 }
 
 .faq-list details[open] {
-  border-color: var(--leaf-rim);
-  background: var(--paper);
+  border-color: var(--grade-4-line);
   box-shadow: var(--shadow);
 }
 
@@ -493,7 +591,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  padding: 1.02rem 1.15rem;
+  padding: 1.05rem 1.2rem;
   cursor: pointer;
   font-weight: 700;
   color: var(--text-strong);
@@ -516,14 +614,14 @@
 
 .faq-list details[open] summary svg {
   transform: rotate(180deg);
-  background: var(--brand-green);
-  color: var(--primary-dark);
+  background: var(--primary);
+  color: var(--white);
 }
 
 .faq-list details > p {
-  padding: 0.8rem 0 1.1rem;
+  padding: 0.85rem 0 1.15rem;
   border-top: 1px solid var(--line-soft);
-  margin-inline: 1.15rem;
+  margin-inline: 1.2rem;
 }
 
 @media (max-width: 900px) {
@@ -537,15 +635,16 @@
 
 @media (max-width: 690px) {
   .portal-hero {
+    padding-block: 1.6rem 1.85rem;
+  }
+  .portal-hero-inner {
     grid-template-columns: minmax(0, 1fr);
-    padding: 1.4rem 1.25rem;
-    border-radius: 22px;
   }
   .portal-hero-emblem {
     display: none;
   }
-  .portal-hero::after {
-    opacity: 0.35;
+  .portal-hero-scrim {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, var(--hero-scrim-mid) 68%, rgba(247, 250, 247, 0.78) 100%);
   }
   .lesson-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -559,9 +658,6 @@
   .lesson-nav p {
     grid-column: 1 / -1;
     margin-bottom: 0.1rem;
-  }
-  .lesson-nav a:hover {
-    transform: none;
   }
   .resource-options {
     grid-template-columns: minmax(0, 1fr);

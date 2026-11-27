@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createMathApi, isPublicKey, readDraft } from "@math/api";
 import { createMathSession, type Result } from "@math/session";
@@ -66,9 +67,14 @@ export function MathScreen() {
     }}>
       <h2>{math.signIn}</h2>
       <p>{math.accountHint}</p>
+      <p className={styles.hint}>{math.credentialsHelp}</p>
       <label>{math.email}<input name="email" type="email" autoComplete="username" maxLength={320} required /></label>
       <label>{math.password}<input name="password" type="password" autoComplete="current-password" required /></label>
       <button className="button primary" disabled={state.busy}>{state.busy ? math.loading : math.signIn}</button>
+      <div className={styles.freeLessonBox}>
+        <p>{math.freeMathPrompt}</p>
+        <Link className="button secondary" href="/resources/math">{math.freeMathLesson}</Link>
+      </div>
     </form>}
     {state.screen === "dashboard" && dashboard && <>
       <section className={`panel ${styles.panel}`}>

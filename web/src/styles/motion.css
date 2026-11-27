@@ -1,34 +1,27 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-enter],
   [data-revealed] {
-    animation: section-enter var(--enter-duration, 520ms) var(--ease-out) var(--enter-delay, 0ms) backwards;
+    animation: section-enter var(--enter-duration, 380ms) var(--ease-out) var(--enter-delay, 0ms) backwards;
   }
 
   [data-enter="photo"] {
-    --enter-delay: 80ms;
-    --enter-duration: 680ms;
-    --enter-y: 14px;
-    --enter-scale: 0.975;
-  }
-
-  [data-enter="emblem"] {
-    --enter-delay: 110ms;
-    --enter-duration: 600ms;
-    --enter-y: 8px;
-    --enter-scale: 0.92;
-  }
-
-  [data-reveal="feature"] {
-    --enter-duration: 600ms;
-    --enter-y: 16px;
+    --enter-delay: 60ms;
+    --enter-duration: 460ms;
+    --enter-y: 10px;
     --enter-scale: 0.985;
   }
 
-  [data-reveal-items] > :nth-child(2) { --enter-delay: 65ms; }
-  [data-reveal-items] > :nth-child(3) { --enter-delay: 130ms; }
-  [data-reveal-items] > :nth-child(4) { --enter-delay: 195ms; }
-  [data-reveal-items] > :nth-child(5) { --enter-delay: 245ms; }
-  [data-reveal-items] > :nth-child(n + 6) { --enter-delay: 280ms; }
+  [data-reveal="feature"] {
+    --enter-duration: 420ms;
+    --enter-y: 10px;
+    --enter-scale: 0.99;
+  }
+
+  [data-reveal-items] > :nth-child(2) { --enter-delay: 45ms; }
+  [data-reveal-items] > :nth-child(3) { --enter-delay: 90ms; }
+  [data-reveal-items] > :nth-child(4) { --enter-delay: 135ms; }
+  [data-reveal-items] > :nth-child(5) { --enter-delay: 180ms; }
+  [data-reveal-items] > :nth-child(n + 6) { --enter-delay: 210ms; }
 
   [data-enter]:focus-within,
   [data-revealed]:focus-within {
@@ -37,59 +30,26 @@
   }
 
   .faq-list details[open] > p {
-    --enter-y: 6px;
-    animation: section-enter 220ms var(--ease-out);
+    --enter-y: 4px;
+    animation: section-enter 200ms var(--ease-out);
   }
 
   .submit-dialog[open] {
-    --enter-y: 12px;
-    --enter-scale: 0.96;
+    --enter-y: 10px;
+    --enter-scale: 0.97;
     animation: section-enter var(--motion);
-  }
-
-  .hero-float-badge {
-    animation: float-gentle 5.5s ease-in-out infinite;
-  }
-
-  .hero-float-badge-alt {
-    animation: float-gentle 6.2s ease-in-out 1.4s infinite;
-  }
-
-  .hero-label-dot {
-    animation: pulse-ring 2.6s ease-out infinite;
   }
 }
 
 @keyframes section-enter {
   from {
-    opacity: 0;
-    translate: 0 var(--enter-y, 14px);
+    opacity: 0.3;
+    translate: 0 var(--enter-y, 8px);
     scale: var(--enter-scale, 1);
   }
   to {
     opacity: 1;
     translate: 0 0;
     scale: 1;
-  }
-}
-
-@keyframes float-gentle {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgba(37, 100, 60, 0.45);
-  }
-  70% {
-    box-shadow: 0 0 0 7px rgba(37, 100, 60, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(37, 100, 60, 0);
   }
 }

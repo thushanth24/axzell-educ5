@@ -1,5 +1,6 @@
 import { ArrowRight, Check, CircleMinus, Trophy, X } from "lucide-react";
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ta } from "@/constants/tamil";
 import { formatQuizDate } from "@/lib/quiz/date";
@@ -18,10 +19,15 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
   const { quiz, result } = attempt;
   if (!result) return null;
   const feedback = ta.feedback[result.percentage >= 80 ? 2 : result.percentage >= 50 ? 1 : 0];
+  const needsReviewCount = result.incorrect + result.unanswered;
 
   return (
     <article className="panel result-panel" data-enter="">
       <div className="result-banner">
+        <div className="heading-bg-media" aria-hidden="true">
+          <Image src="/images/hero-guide.jpg" alt="" fill sizes="(max-width: 720px) 100vw, 850px" className="heading-bg-img" priority />
+          <span className="heading-bg-scrim" />
+        </div>
         <div className="result-heading">
           <span className="state-icon trophy">
             <Trophy aria-hidden="true" />
@@ -45,6 +51,20 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
           </p>
         </div>
       </div>
+      <div className="result-actions">
+        <Link className="button primary" href={resultPath(attempt, "review")}>
+          {ta.showAnswers}
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+        {needsReviewCount > 0 && (
+          <Link className="button secondary" href={`${resultPath(attempt, "review")}&filter=needs-review`}>
+            {ta.needsReviewAction} ({needsReviewCount})
+          </Link>
+        )}
+        <Link className="button secondary" href="/">
+          {ta.backHome}
+        </Link>
+      </div>
       <p className="result-feedback">{feedback}</p>
       <dl className="result-stats">
         {(Object.keys(answerStates) as AnswerStatus[]).map((status) => {
@@ -61,15 +81,6 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
         })}
       </dl>
       {quiz.demo && <p className="demo-notice">{ta.demo}</p>}
-      <div className="result-actions">
-        <Link className="button primary" href={resultPath(attempt, "review")}>
-          {ta.showAnswers}
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-        <Link className="button secondary" href="/">
-          {ta.backHome}
-        </Link>
-      </div>
     </article>
   );
 }

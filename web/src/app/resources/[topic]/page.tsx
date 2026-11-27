@@ -28,7 +28,12 @@ export default async function ResourceTopic({ params }: TopicPageProps) {
 
   return (
     <>
-      <PortalHero title={topic.title} intro={topic.description}>
+      <PortalHero
+        title={topic.title}
+        intro={topic.description}
+        backgroundImage="/images/hero-resources.jpg"
+        tone={topic.id}
+      >
         <Link className="portal-back" href="/resources">
           <ArrowLeft size={15} aria-hidden="true" />
           {ta.allResources}

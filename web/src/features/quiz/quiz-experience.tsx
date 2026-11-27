@@ -29,6 +29,7 @@ export function GradeDashboard({ grade }: { grade: GradeLevel }) {
       <PageHeading
         title={ta.grade(grade)}
         className="grade-banner"
+        backgroundImage={grade === 4 ? "/images/hero-practice.jpg" : "/images/hero-guide.jpg"}
         leading={
           <span className="grade-banner-icon">
             {grade === 4 ? <BookOpen aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}
@@ -90,16 +91,13 @@ export function QuizExperience({ grade }: { grade: GradeLevel }) {
 
   return (
     <PageContainer className="subpage quiz-page">
-      <PageHeading
-        title={ta.today}
-        className="quiz-heading"
-        leading={
-          <Link className="section-link" href={gradePath(grade)}>
-            <ArrowLeft size={14} aria-hidden="true" />
-            {ta.grade(grade)}
-          </Link>
-        }
-      />
+      <header className="quiz-topbar" data-enter="">
+        <Link className="section-link" href={gradePath(grade)}>
+          <ArrowLeft size={14} aria-hidden="true" />
+          {ta.grade(grade)}
+        </Link>
+        <h1>{ta.today}</h1>
+      </header>
       {data.state === "error" ? (
         <ErrorState retry={retry} />
       ) : local.state === "error" ? (

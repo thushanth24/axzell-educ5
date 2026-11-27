@@ -1,4 +1,4 @@
-import { ArrowUpRight, ListChecks } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, KeyRound, ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
@@ -14,8 +14,13 @@ export const metadata: Metadata = { title: ta.practiceHub, description: ta.pract
 export default function PracticeHub() {
   return (
     <>
-      <PortalHero title={ta.practiceHub} intro={ta.practiceHubIntro} icon={ListChecks} />
-      <PageContainer className="portal-content">
+      <PortalHero
+        title={ta.practiceHub}
+        intro={ta.practiceHubIntro}
+        icon={ListChecks}
+        backgroundImage="/images/hero-practice.jpg"
+      />
+      <PageContainer className="portal-content practice-hub-page">
         <section aria-labelledby="practice-grades">
           <div className="section-heading" data-reveal="">
             <h2 id="practice-grades">{ta.pickGrade}</h2>
@@ -25,8 +30,32 @@ export default function PracticeHub() {
               <GradeCard key={grade} grade={grade} />
             ))}
           </div>
+          <article className="panel daily-math-card" data-reveal="">
+            <div className="daily-math-body">
+              <div className="daily-math-badges">
+                <span className="daily-math-icon" aria-hidden="true">
+                  <Calculator size={20} />
+                </span>
+                <span className="account-badge">
+                  <KeyRound size={14} aria-hidden="true" />
+                  {math.schoolAccountRequired}
+                </span>
+              </div>
+              <h3>{math.title}</h3>
+              <p>{math.intro}</p>
+            </div>
+            <div className="daily-math-actions">
+              <Link className="button primary" href="/math">
+                <span>{math.signIn}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link className="text-link" href="/resources/math">
+                {math.freeMathLesson}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
         </section>
-      <div className="portal-next"><Link className="button primary" href="/math">{math.title}</Link></div>
         <PracticeSteps />
         <div className="portal-next" data-reveal="">
           <Link className="button primary" href="/resources">
