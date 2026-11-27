@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "strict": true,
+    "rootDir": "src",
+    "outDir": ".expo/unit",
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": [
+    "src/services/mock-provider.ts",
+    "src/services/supabase-provider.ts",
+    "src/storage/attempt-repository.ts",
+    "src/features/video/player-config.ts"
+  ]
+}

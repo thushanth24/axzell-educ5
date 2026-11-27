@@ -1,0 +1,61 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { demoMode, quizProvider } from '@/services/quiz-provider';
+import { attempts } from '@/storage/local-attempts';
+import type { Attempt, GradeLevel } from '@/types/education';
+import { colomboDate, nextColomboMidnight } from '@/utils/date';
+import { QuizError } from '@/utils/validation';
+
+type State =
+  | { state: 'loading' }
+  | { state: 'ready'; date: string; attempt: Attempt | null }
+  | { state: 'error'; date: string; error: unknown };
+
+export function useDailyAttempt(grade: GradeLevel) {
+  const [state, setState] = useState<State>({ state: 'loading' });
+  const reload = useRef<(() => void) | null>(null);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    let count = 0;
+    let rollover: ReturnType<typeof setTimeout>;
+    function run() {
+      clearTimeout(rollover);
+      void load();
+      rollover = setTimeout(run, Math.max(nextColomboMidnight() - Date.now() + 300, 500));
+    }
+
+    async function load() {
+      const current = ++count;
+      const date = colomboDate();
+      const show = (value: State) => { if (active && current === count) setState(value); };
+      try {
+        const cached = await attempts.findDay(grade, date, demoMode);
+        if (cached) {
+          show({ state: 'ready', date, attempt: cached });
+          return;
+        }
+        const quiz = await quizProvider().getDailyQuiz(grade);
+        if (quiz && (quiz.quizDate !== date || quiz.demo !== demoMode)) {
+          // The RPC is authoritative. Guard against midnight crossing during a request.
+          if (quiz.quizDate === colomboDate() && quiz.demo === demoMode) {
+            show({ state: 'ready', date: quiz.quizDate, attempt: await attempts.cache(quiz) });
+            return;
+          }
+          throw new QuizError('unavailable');
+        }
+        show({ state: 'ready', date, attempt: quiz ? await attempts.cache(quiz) : null });
+      } catch (error) {
+        show({ state: 'error', date, error });
+      }
+    }
+
+    reload.current = run;
+    run();
+    const subscription = AppState.addEventListener('change', (value) => { if (value === 'active') run(); });
+    return () => { active = false; reload.current = null; clearTimeout(rollover); subscription.remove(); };
+  }, [grade]));
+
+  return { state, retry: () => { setState({ state: 'loading' }); reload.current?.(); } };
+}

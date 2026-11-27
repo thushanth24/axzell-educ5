@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Overlay } from '@/components/ui/overlay';
+import { AppText, Button, Notice, ui } from '@/components/ui/primitives';
+import { ta } from '@/constants/tamil';
+import { colors, radius } from '@/constants/theme';
+import { Player } from './player';
+import { isVideoId } from './player-config';
+
+export function VideoExplanation({ id, watch }: { id: string | null; watch: (key: string) => void }) {
+  if (!isVideoId(id)) return null;
+  return <View style={ui.stackSmall}>
+    <AppText variant="label">{ta.video}</AppText>
+    <Button label={ta.watch} icon="play-circle-outline" variant="secondary" onPress={() => watch(id)} />
+  </View>;
+}
+
+export function VideoModal({ id, close }: { id: string; close: () => void }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const timer = setTimeout(() => setState('failed'), 20000);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  return <Overlay title={ta.video} close={close} wide>
+    {state === 'loading' && <View style={ui.row}>
+      <ActivityIndicator color={colors.primary} /><AppText variant="small" color={colors.muted}>{ta.loading}</AppText>
+    </View>}
+    {state === 'failed' || !isVideoId(id) ? <Notice alert>{ta.videoError}</Notice>
+      : <View style={styles.frame}><Player id={id} onReady={() => setState('ready')} onFailed={() => setState('failed')} /></View>}
+  </Overlay>;
+}
+
+const styles = StyleSheet.create({
+  frame: { width: '100%', aspectRatio: 16 / 9, minHeight: 200, backgroundColor: '#201833', borderRadius: radius.control, overflow: 'hidden' },
+});

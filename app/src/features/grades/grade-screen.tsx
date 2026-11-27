@@ -1,0 +1,30 @@
+import { useRouter } from 'expo-router';
+import { ScreenContainer } from '@/components/layout/screen-container';
+import { ErrorState, LoadingState } from '@/components/ui/states';
+import { ta } from '@/constants/tamil';
+import { useDailyAttempt } from '@/hooks/use-daily-attempt';
+import type { GradeLevel } from '@/types/education';
+import { quizRoute, resultRoute, useBack } from '@/utils/routes';
+import { QuizError } from '@/utils/validation';
+import { DailyQuizCard } from './daily-quiz-card';
+
+export function errorMessage(error: unknown) {
+  if (!(error instanceof QuizError)) return ta.error;
+  if (error.code === 'configuration') return ta.configError;
+  if (error.code === 'storage') return ta.localStorageError;
+  if (error.code === 'unavailable') return ta.unavailable;
+  return ta.error;
+}
+
+export function GradeScreen({ grade }: { grade: GradeLevel }) {
+  const router = useRouter();
+  const back = useBack();
+  const { state, retry } = useDailyAttempt(grade);
+
+  return <ScreenContainer title={ta.grade(grade)} back={back}>
+    {state.state === 'loading' ? <LoadingState /> : state.state === 'error'
+      ? <ErrorState message={errorMessage(state.error)} retry={retry} />
+      : <DailyQuizCard date={state.date} attempt={state.attempt}
+          open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />}
+  </ScreenContainer>;
+}
