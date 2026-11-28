@@ -37,6 +37,7 @@ Copy `.env.example` to `.env.local` to configure the site. The default wordmark 
 | `/quiz/[grade]/results` | Score, percentage, status counts, and encouragement. |
 | `/quiz/[grade]/review` | Filters, all four options, chosen and correct answers, explanations, and optional video. |
 | `/about` | Platform introduction and optional teacher information. |
+| `/admin/login`, `/admin` | Supabase administrator sign-in and management workspace. |
 
 Attempt routes send `noindex, nofollow` metadata. Local results can be opened by immutable attempt ID or by opening the results route directly, which shows the most recent completed attempt for that grade. Availability and submission follow the `Asia/Colombo` date. A new calendar day has a new quiz when published. Completed results remain available locally after the day ends. An unfinished quiz cannot be submitted after its day ends. There is no quiz countdown.
 
@@ -70,9 +71,9 @@ The resource library includes eight short lessons and sixteen self-check questio
 
 Web students open **தினசரிக் கணிதப் பயிற்சி** from the practice page. In the Expo app, they use the **கணிதம்** tab. The same school-issued Supabase email/password account works on either platform. Keep the same Supabase project URL and publishable key in both app configurations.
 
-1. Apply [the Daily Mathematics migration](supabase/migrations/20261127000200_daily_mathematics.sql).
+1. Apply the migrations in order through [the shared student profiles migration](supabase/migrations/20261128000200_shared_student_profiles.sql).
 2. From `web`, run `node supabase/import-mathematics.mjs <grade-4.json> <grade-5.json> <private-output.sql>`. Execute the generated SQL through a privileged database connection. It imports all ten sets as drafts and can be rerun against the same content. Keep the source files and generated SQL outside source control, public assets, and client bundles.
-3. In Supabase Auth, provision each confirmed student account. As a privileged user, insert its Auth UUID and assigned grade into `math_private.students (user_id, grade)`. Students sign in with the issued credentials. They can view only the official exercise assigned to their grade and their own history.
+3. In Supabase Auth, provision each confirmed student account. Enroll the student through the admin portal or insert the Auth UUID and assigned grade into `public.student_profiles (user_id, grade)` as a privileged user. Students sign in with the issued credentials. They can view only the official exercise assigned to their grade and their own history.
 4. Once a grade’s five sets have been reviewed, schedule them in one transaction. Update `math_private.sets.exercise_date` for the grade to the chosen Day 1 date plus `(day_number - 1)`. For example, the value expression `date '2026-12-01' + (day_number - 1)` schedules five consecutive Colombo dates. Run it only for the intended grade and its unscheduled sets. A scheduled set is immutable.
 
 The mathematics API uses authenticated RPCs for the dashboard, incremental answer saves, official submission, and result review. Submitted attempts use a database key on student and Colombo date. The server awards four marks per correct answer and returns saved review data after submission. Keep the existing scholarship quiz workflow below for the separate 20-question quizzes.
@@ -87,6 +88,31 @@ The migration is [20261127000100_daily_quizzes.sql](supabase/migrations/20261127
 4. After reviewing the complete draft and verifying its intended date, set `published_at` to the release timestamp. The database validates completeness and then freezes the quiz and its linked content. A future timestamp schedules availability within the configured Colombo date. Use draft versions and new question IDs for edits before publication. The schema permits one published quiz per grade and date.
 
 `get_daily_quiz` returns question text, optional image metadata, and options for the currently available quiz. `submit_daily_quiz` validates quiz availability, grade, question IDs, and option membership. It returns server-calculated results and all written or video explanations. Anonymous users have zero direct read or write access to content tables. Keep published content and image assets stable, and validate translations and publication times in the editorial workflow.
+
+## Admin portal
+
+Open **Admin sign in** in the website footer or visit `/admin/login`. The workspace includes enrollment and Daily Mathematics activity by grade, a searchable student directory with attempt history, scholarship quiz drafts and publication, and Daily Mathematics question editing and scheduling.
+
+### Enable the portal in Supabase
+
+1. Apply the quiz and mathematics migrations first, then apply [the admin portal migration](supabase/migrations/20261128000100_admin_portal.sql) and [the shared student profiles migration](supabase/migrations/20261128000200_shared_student_profiles.sql) to the same Supabase project. Use the same project URL and publishable key already configured for the web app.
+2. In Supabase Auth, create and confirm a dedicated email/password account for the administrator. Copy its user UUID and run the following in the SQL Editor with privileged access.
+
+   ```sql
+   insert into admin_private.members (user_id)
+   values ('<administrator-auth-user-uuid>')
+   on conflict do nothing;
+   ```
+
+   Delete that membership row to revoke access. Every admin data operation checks current membership.
+3. To create new student Auth accounts from the portal, set `SUPABASE_SECRET_KEY` in the web server environment. Use a Supabase secret key, or the legacy service-role key for the same project. Keep it server-side. Without it, administrators can still link existing confirmed accounts and manage enrollment and content.
+4. Restart or deploy the web app with those settings. Sign in at `/admin/login` with the confirmed administrator account. To serve published scholarship quizzes from this database, use `QUIZ_DATA_MODE=supabase`.
+
+Create a student with a school-issued email and initial password, or link their confirmed Supabase account. A student's name and grade are stored with their enrollment. These credentials work for Daily Mathematics on web and mobile. If an Auth account is created during enrollment but the profile save fails, check the student directory and use **Link an existing account** to complete enrollment. Existing enrollments can be renamed or reassigned without removing history.
+
+The shared `public.student_profiles` table stores one row per enrolled student. Its `user_id` is the Supabase Auth user ID, so new subjects can reference `public.student_profiles(user_id)` from their enrollment and attempt tables. Supabase Auth stores the login, and `admin_private.members` grants administrator access. Profile data is available through authorized RPCs.
+
+Quiz drafts can be saved with fewer than 20 complete questions. Publication requires 20 and locks the draft. The quiz becomes available on its chosen Colombo date. A mathematics set requires 25 questions before scheduling, and scheduled sets are read-only. Scholarship quiz scores and the mobile app's device-local profiles are stored on the device. The admin portal reports the Daily Mathematics records stored in Supabase. The website's resource lessons and branding are maintained in source files.
 
 ## Tests and build
 
@@ -108,7 +134,7 @@ To exercise a local production build without Supabase, supply `QUIZ_DATA_MODE=mo
 - Web Locks serialize competing submissions across tabs where supported. Older browsers use a storage recheck before saving the first completed result. Anonymous RPCs cannot enforce a per-student submission limit. A caller can submit directly, including with zero answers, and receive that day's explanations. The published quiz is practice material and scores are stored locally.
 - YouTube videos load only on request, in a privacy-enhanced, non-autoplay embed. A Tamil error and an external link are provided for failed embeds. The player requests a Tamil interface, while YouTube controls its own branding, translated text and availability. Unlisted video links can be shared and are not protected paid content. [YouTube player parameters](https://developers.google.com/youtube/player_parameters)
 - Teacher details and video references remain blank until real material is supplied. Demo content is separate from the database and requires teacher approval before release.
-- Authentication, cross-device sync, admin tools, and payment features are outside this release.
+- Scholarship quiz history and legacy mobile profiles are stored locally. Daily Mathematics uses authenticated, cross-device records.
 
 ## Illustration
 

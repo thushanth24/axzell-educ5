@@ -1,10 +1,6 @@
-import Link from "next/link";
-import { PageContainer } from "@/components/layout/page-container";
-import { EmptyState } from "@/components/ui/states";
-import { ta } from "@/constants/tamil";
+import PublicLayout from "./(public)/layout";
+import PublicNotFound from "./(public)/not-found";
 
 export default function NotFound() {
-  return <PageContainer className="subpage narrow"><EmptyState message={ta.notFound}>
-    <Link href="/" className="button primary">{ta.backHome}</Link>
-  </EmptyState></PageContainer>;
+  return <PublicLayout><PublicNotFound /></PublicLayout>;
 }

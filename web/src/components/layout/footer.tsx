@@ -10,6 +10,7 @@ export function Footer({ name, logo }: BrandProps) {
         <Brand name={name} logo={logo} />
         <nav className="footer-links" aria-label={ta.footerNav}>
           {siteLinks.slice(1).map(([href, label]) => <Link href={href} key={href}>{label}</Link>)}
+          <Link href="/admin/login" lang="en">Admin sign in</Link>
         </nav>
       </div>
     </footer>
