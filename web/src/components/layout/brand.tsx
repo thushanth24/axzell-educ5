@@ -11,7 +11,6 @@ export function Brand({ name, logo, onClick }: BrandProps & { onClick?: () => vo
     </span>
     <span className="brand-text">
       <strong lang={name === ta.brand ? "en" : undefined}>{name}</strong>
-      <small>{ta.tagline}</small>
     </span>
   </Link>;
 }

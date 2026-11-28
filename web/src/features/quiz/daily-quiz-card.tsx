@@ -1,8 +1,8 @@
-import { BookOpen, CalendarDays, CircleCheck, ClipboardList, Clock3, ListChecks, Play, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, CircleCheck, ClipboardList, Clock3, ListChecks, Play } from "lucide-react";
 import Link from "next/link";
 import { quizPath } from "@/constants/grades";
 import { ta } from "@/constants/tamil";
-import { dayOfWeek, formatQuizDate } from "@/lib/quiz/date";
+import { formatQuizDate } from "@/lib/quiz/date";
 import { QUESTION_COUNT } from "@/lib/quiz/model";
 import type { Attempt, GradeLevel, Quiz } from "@/types/education";
 import { ProgressBar } from "./quiz-controls";
@@ -18,7 +18,7 @@ export function DailyQuizCard({
   quiz: Quiz | null;
   attempt: Attempt | null;
 }) {
-  const status = !quiz ? ta.unavailable : attempt?.result ? ta.completed : attempt ? ta.inProgress : ta.available;
+  const status = !quiz ? ta.unavailable : attempt?.result ? ta.completed : attempt ? ta.inProgress : null;
   const StatusIcon = !quiz ? CalendarDays : attempt?.result ? CircleCheck : attempt ? Clock3 : ClipboardList;
   const href = attempt?.result ? resultPath(attempt) : quizPath(grade);
   const lessonHref = `/resources/math#grade-${grade}`;
@@ -31,7 +31,7 @@ export function DailyQuizCard({
         </span>
         <div>
           <h2>{ta.today}</h2>
-          <p className="muted">{status}</p>
+          {status && <p className="muted">{status}</p>}
         </div>
       </div>
       <dl className="daily-details">
@@ -44,25 +44,13 @@ export function DailyQuizCard({
             <time dateTime={date}>{formatQuizDate(date)}</time>
           </dd>
         </div>
-        {quiz ? (
+        {quiz && (
           <div>
             <dt>
               <ListChecks size={18} aria-hidden="true" />
               {ta.total}
             </dt>
             <dd>{QUESTION_COUNT}</dd>
-          </div>
-        ) : (
-          <div>
-            <dt>
-              <BookOpen size={18} aria-hidden="true" />
-              {ta.resources}
-            </dt>
-            <dd>
-              <Link className="text-link" href={lessonHref}>
-                {ta.practiceLessonAction}
-              </Link>
-            </dd>
           </div>
         )}
       </dl>
@@ -77,10 +65,6 @@ export function DailyQuizCard({
           <ProgressBar value={Object.keys(attempt.answers).length} total={QUESTION_COUNT} />
         </div>
       )}
-      <p className="encouragement">
-        <Sparkles size={20} aria-hidden="true" />
-        {ta.dailyMessages[dayOfWeek(date)]}
-      </p>
       {quiz?.demo && <p className="demo-notice">{ta.demo}</p>}
       {quiz ? (
         <Link className="button primary" href={href}>

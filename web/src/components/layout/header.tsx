@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronRight, ClipboardList, House, Info, Map, Menu, Play, X } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardList, House, Info, Map, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -31,17 +31,23 @@ export function Header({ name, logo }: BrandProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    function onEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [open]);
+
   return (
     <>
       <header
         className="site-header"
         data-quiz={inQuiz || undefined}
         data-scrolled={scrolled || undefined}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || !open) return;
-          close();
-          menuButton.current?.focus();
-        }}
       >
         <div className="shell header-inner">
           <Brand name={name} logo={logo} onClick={close} />
@@ -79,12 +85,6 @@ export function Header({ name, logo }: BrandProps) {
               );
             })}
           </nav>
-          {!inQuiz && path !== "/practice" && (
-            <Link href="/practice" className="button primary header-practice">
-              <Play size={14} fill="currentColor" aria-hidden="true" />
-              {ta.today}
-            </Link>
-          )}
         </div>
       </header>
       {open && <div className="mobile-nav-backdrop" aria-hidden="true" onClick={close} />}

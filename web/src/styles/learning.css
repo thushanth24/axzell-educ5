@@ -189,6 +189,10 @@
   border-radius: 14px;
 }
 
+.daily-details > :only-child {
+  grid-column: 1 / -1;
+}
+
 .daily-details dt {
   display: flex;
   gap: 0.45rem;
@@ -223,22 +227,11 @@
   font-weight: 700;
 }
 
-.encouragement,
 .demo-notice {
   padding: 0.78rem 1rem;
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 600;
-}
-
-.encouragement {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-top: 1.05rem;
-  background: var(--primary-light);
-  border: 1px solid var(--grade-4-line);
-  color: var(--primary-dark);
 }
 
 .demo-notice {

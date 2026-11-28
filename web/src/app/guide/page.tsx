@@ -5,14 +5,14 @@ import { PageContainer } from "@/components/layout/page-container";
 import { PortalHero } from "@/components/layout/portal-hero";
 import { ta } from "@/constants/tamil";
 
-export const metadata: Metadata = { title: ta.familyGuide, description: ta.homeFamilyCopy };
+export const metadata: Metadata = { title: ta.familyGuide, description: ta.guideIntro };
 
 export default function FamilyGuide() {
   return (
     <>
       <PortalHero
         title={ta.familyGuide}
-        intro={ta.homeFamilyCopy}
+        intro={ta.guideIntro}
         icon={HandHeart}
         backgroundImage="/images/hero-guide.jpg"
       />
