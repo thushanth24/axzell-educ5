@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { bankDetail, bankTaxonomy } from "@/features/admin/bank-data";
 import { bankPath, difficulties, questionSources, questionStatuses } from "@/features/admin/bank-model";
-import { BankArchiveForm, BankQuestionEditor, BankQuestionPreview } from "@/features/admin/bank-question";
+import { BankArchiveForm, BankQuestionEditor, BankQuestionPreview, BankReviewPanel } from "@/features/admin/bank-question";
 import { pageSize, readPage } from "@/features/admin/data";
 import { Badge, dateLabel, Header, Pagination, queryLink, Table, type Filters } from "@/features/admin/ui";
 
@@ -38,16 +38,59 @@ export default async function BankQuestionPage({ params, searchParams }: {
             {question.source_permission && <><dt>Usage permissions</dt><dd>{question.source_permission}</dd></>}
             {question.template_id && <><dt>Template</dt><dd>{question.template_id} · Version {question.template_version}</dd></>}
             <dt>Version</dt><dd>{question.version}</dd>
+            {question.status === "approved" && <><dt>Approved version ID</dt><dd><code>{question.version_id}</code></dd></>}
+            {question.rejection_reason && <><dt>Rejection reason</dt><dd className="admin-error">{question.rejection_reason}</dd></>}
             <dt>Registered</dt><dd>{dateLabel(question.created_at)}</dd>
             <dt>Updated</dt><dd>{dateLabel(question.updated_at)}</dd>
           </dl>
+          <BankReviewPanel key={`review-${question.updated_at}`} question={question} />
           <BankArchiveForm key={question.updated_at} question={question} />
         </section>
       </div>
+      {(question.replacement_flags?.length ?? 0) > 0 && (
+        <section className="admin-panel">
+          <h2>Upcoming quizzes needing replacement</h2>
+          <p className="admin-error">
+            This question is linked to upcoming/draft quizzes while not approved. Replace it in those quizzes before publication:
+          </p>
+          <ul>
+            {question.replacement_flags!.map((flag) => (
+              <li key={flag.quiz_id}>
+                <Link href={`/admin/quizzes/${flag.quiz_id}`}>
+                  Grade {flag.grade_id} · {dateLabel(flag.quiz_date)}
+                </Link> — {flag.reason}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {taxonomy && <section className="admin-panel">
         <h2>Edit question</h2>
+        {question.status === "approved" && (
+          <p className="admin-muted">
+            Saving changes creates a new draft version (v{question.version + 1}) that requires re-review and re-approval. Existing published quizzes keep v{question.version}.
+          </p>
+        )}
         <BankQuestionEditor key={question.version_id} question={question} taxonomy={taxonomy} />
       </section>}
+      <section className="admin-panel">
+        <h2>Review audit history</h2>
+        <Table label="Review audit history" headings={["Date", "Version", "Action", "Transition", "Verified", "Reason"]}>
+          {(question.review_history ?? []).map((entry) => (
+            <tr key={entry.id}>
+              <td>{dateLabel(entry.created_at)}</td>
+              <td>v{entry.version}</td>
+              <td>{entry.action}</td>
+              <td>{entry.from_status ? `${questionStatuses[entry.from_status]} → ` : ""}{questionStatuses[entry.to_status]}</td>
+              <td>{entry.factual_verified ? "Yes" : "No"}</td>
+              <td>{entry.reason ?? "—"}</td>
+            </tr>
+          ))}
+          {(question.review_history?.length ?? 0) === 0 && (
+            <tr><td className="admin-empty" colSpan={6}>No review audit entries recorded yet.</td></tr>
+          )}
+        </Table>
+      </section>
       <section className="admin-panel">
         <h2>Quiz usage history</h2>
         <p className="admin-muted">

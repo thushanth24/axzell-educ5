@@ -17,6 +17,12 @@
     "src/lib/quiz/model.ts",
     "src/lib/question-bank/normalization.ts",
     "src/lib/question-bank/schema-v1.ts",
-    "src/lib/question-bank/validation.ts"
+    "src/lib/question-bank/validation.ts",
+    "src/lib/question-bank/templates/prng.ts",
+    "src/lib/question-bank/templates/engine.ts",
+    "src/lib/question-bank/templates/arithmetic-templates.ts",
+    "src/lib/question-bank/templates/measurement-templates.ts",
+    "src/lib/question-bank/templates/reasoning-templates.ts",
+    "src/lib/question-bank/templates/registry.ts"
   ]
 }

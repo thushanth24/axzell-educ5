@@ -26,7 +26,9 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         <Table label="Scholarship quizzes" headings={["Quiz date", "Grade", "Questions", "Status", ""]}>
           {quizzes.slice(0, pageSize).map((quiz) => (
             <tr key={quiz.id}><th scope="row">{dateLabel(quiz.date)}</th><td>Grade {quiz.grade}</td><td>{quiz.count} / 20</td>
-              <td><Badge tone={quiz.publishedAt ? "green" : "gold"}>{quiz.publishedAt ? (quiz.date > today || new Date(quiz.publishedAt) > new Date() ? "Scheduled" : "Published") : "Draft"}</Badge></td>
+              <td><Badge tone={quiz.publishedAt && !quiz.needsReplacement ? "green" : "gold"}>
+                {quiz.needsReplacement ? "Needs replacement" : quiz.publishedAt ? (quiz.date > today || new Date(quiz.publishedAt) > new Date() ? "Scheduled" : "Published") : "Draft"}
+              </Badge></td>
               <td><Link href={`/admin/quizzes/${quiz.id}`} className="admin-back">{quiz.publishedAt ? "View quiz" : "Edit draft"}</Link></td>
             </tr>
           ))}

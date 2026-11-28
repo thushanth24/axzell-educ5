@@ -9,12 +9,14 @@ export type Student = { id: string; name: string | null; email: string | null; g
 export type StudentRecord = Student & { attempts: {
   date: string; set: string; grade: Grade; marks: number | null; correct: number | null; submittedAt: string | null;
 }[] };
-export type Quiz = { id: string; grade: Grade; date: string; publishedAt: string | null; count: number };
+export type Quiz = { id: string; grade: Grade; date: string; publishedAt: string | null; count: number; needsReplacement?: boolean };
 export type MathSet = { id: string; grade: Grade; day: number; date: string | null; count: number };
 export type Question = { position: number; text: string; options: (string | null)[]; correct: number | null; explanation: string | null };
 export type QuizQuestion = Question & { image: string | null; alt: string | null; youtube: string | null };
 export type MathQuestion = Question & { topic: string; pages: number[] };
-export type QuizEditorData = Omit<Quiz, "count"> & { version: string; questions: QuizQuestion[] };
+export type QuizEditorData = Omit<Quiz, "count"> & {
+  version: string; questions: QuizQuestion[]; reviewedVersionIds?: string[];
+};
 export type MathEditorData = Omit<MathSet, "count"> & { version: string | null; questions: MathQuestion[] };
 export type Overview = { students: number; submissions: number; quizDrafts: number; scheduledMath: number;
   grades: { grade: Grade; students: number; submissions: number; average: number | null }[] };

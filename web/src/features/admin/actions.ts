@@ -146,6 +146,40 @@ export async function saveQuiz(_: AdminFormState, form: FormData): Promise<Admin
   redirect(`/admin/quizzes/${data}?saved=1`);
 }
 
+export async function saveReviewedQuiz(_: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const id = field(form, "id");
+  const grade = readGrade(field(form, "grade"));
+  const date = dateField(form);
+  const draftVersion = version(form);
+  const versions = field(form, "reviewedVersions").split(/[\s,]+/).filter(Boolean);
+  const publish = field(form, "intent") === "publish";
+  if (!grade || !date || (id && (!uuid.test(id) || !draftVersion))) {
+    return { error: "Choose a grade and quiz date." };
+  }
+  if (!versions.length || versions.length > 20 || versions.some((value) => !uuid.test(value))
+    || new Set(versions.map((value) => value.toLowerCase())).size !== versions.length) {
+    return { error: "Provide up to 20 distinct approved question version IDs." };
+  }
+  if (publish && versions.length !== 20) return { error: "Choose 20 approved versions before publishing." };
+  const { data, error } = await supabase.rpc("admin_save_reviewed_quiz", {
+    p_id: id || null, p_grade: grade, p_date: date, p_versions: versions, p_version: draftVersion, p_publish: publish,
+  });
+  if (error) return { error: writeError(error, "A quiz is already published for that grade and date, or a question was selected twice.") };
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/quizzes/${data}?saved=1`);
+}
+
+export async function reopenScheduledQuiz(_: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const id = field(form, "id");
+  if (!uuid.test(id) || !form.has("confirm")) return { error: "Confirm reopening the scheduled quiz." };
+  const { error } = await supabase.rpc("admin_reopen_scheduled_quiz", { p_id: id });
+  if (error) return { error: writeError(error, "The quiz could not be reopened.") };
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/quizzes/${id}?saved=1`);
+}
+
 export async function saveMath(_: AdminFormState, form: FormData): Promise<AdminFormState> {
   const { supabase } = await requireAdmin();
   const id = field(form, "id");

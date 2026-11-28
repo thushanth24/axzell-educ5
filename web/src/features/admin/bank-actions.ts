@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { validateQuestionContent } from "@/lib/question-bank/validation";
 import { readGrade, uuid, writeError } from "./data";
-import { bankPath, difficulties, taxonomyPath } from "./bank-model";
+import { bankPath, difficulties, reviewPath, taxonomyPath } from "./bank-model";
 import type { AdminFormState } from "./form";
 
 function field(form: FormData, name: string) {
@@ -25,6 +25,7 @@ function revision(form: FormData) {
 function refreshBank() {
   revalidatePath(bankPath);
   revalidatePath(`${bankPath}/[id]`, "page");
+  revalidatePath(reviewPath);
 }
 
 export async function saveBankQuestion(_: AdminFormState, form: FormData): Promise<AdminFormState> {
@@ -113,4 +114,107 @@ export async function saveBankTaxonomy(_: AdminFormState, form: FormData): Promi
   revalidatePath(taxonomyPath);
   const selectedCategory = kind === "category" ? result.data : category;
   redirect(`${taxonomyPath}?saved=1${selectedCategory ? `&category=${selectedCategory}` : ""}`);
+}
+
+export type TransitionResult = {
+  error?: string;
+  affectedQuizzes?: { quiz_id: string; grade_id: number; quiz_date: string; position: number }[];
+};
+
+export async function transitionBankQuestion(_: TransitionResult, form: FormData): Promise<TransitionResult> {
+  const { supabase } = await requireAdmin();
+  const id = field(form, "id");
+  const expected = field(form, "version");
+  const timestamp = revision(form);
+  const action = field(form, "action");
+  const reason = field(form, "reason") || null;
+  const factualVerified = form.has("factualVerified");
+  const returnTo = field(form, "returnTo");
+
+  if (!validId(id) || !validId(expected) || !timestamp
+    || !["submit_for_review", "approve", "reject", "revoke", "archive", "restore"].includes(action)) {
+    return { error: "Invalid review request. Reload and try again." };
+  }
+  if (action === "approve" && !factualVerified) {
+    return { error: "Confirm factual and educational accuracy before approving." };
+  }
+  if ((action === "reject" || action === "revoke") && (!reason || reason.length > 500)) {
+    return { error: "Enter a reason (up to 500 characters)." };
+  }
+
+  const { data, error } = await supabase.rpc("admin_transition_bank_question", {
+    p_id: id,
+    p_expected_version: expected,
+    p_expected_at: timestamp,
+    p_action: action,
+    p_reason: reason,
+    p_factual_verified: factualVerified,
+  });
+  if (error) return { error: writeError(error, "This question changed. Reload and try again.") };
+
+  refreshBank();
+  const result = data as { affected_future_quizzes?: TransitionResult["affectedQuizzes"] } | null;
+  if (returnTo === "queue") {
+    return { affectedQuizzes: result?.affected_future_quizzes ?? [] };
+  }
+  redirect(`${bankPath}/${id}?saved=1`);
+}
+
+export type BulkReviewState = {
+  error?: string;
+  summary?: {
+    updated_count: number;
+    conflict_count: number;
+    error_count: number;
+    outcomes: { id: string; outcome: "updated" | "conflict" | "error"; status: string | null; reason: string | null }[];
+  };
+};
+
+export async function bulkReviewQuestions(_: BulkReviewState, form: FormData): Promise<BulkReviewState> {
+  const { supabase } = await requireAdmin();
+  const action = field(form, "action");
+  const reason = field(form, "reason") || null;
+  const factualVerified = form.has("factualVerified");
+
+  if (!["submit_for_review", "approve", "reject", "archive"].includes(action)) {
+    return { error: "Choose a valid batch review action." };
+  }
+  if (action === "approve" && !factualVerified) {
+    return { error: "Confirm factual and educational accuracy before bulk approving." };
+  }
+  if (action === "reject" && (!reason || reason.length > 500)) {
+    return { error: "Enter a rejection reason for the batch (up to 500 characters)." };
+  }
+
+  const rawItems = form.getAll("selectedItem");
+  const items: { id: string; version_id: string; updated_at: string }[] = [];
+  for (const raw of rawItems) {
+    if (typeof raw !== "string") continue;
+    try {
+      const parsed = JSON.parse(raw) as { id?: string; version_id?: string; updated_at?: string };
+      if (parsed.id && validId(parsed.id) && parsed.version_id && validId(parsed.version_id) && parsed.updated_at) {
+        items.push({ id: parsed.id, version_id: parsed.version_id, updated_at: parsed.updated_at });
+      }
+    } catch {
+      // Ignore malformed client tokens.
+    }
+  }
+
+  if (items.length === 0) {
+    return { error: "Select at least one question." };
+  }
+  if (items.length > 200) {
+    return { error: "Select at most 200 questions per batch." };
+  }
+
+  const { data, error } = await supabase.rpc("admin_bulk_review_questions", {
+    p_items: items,
+    p_action: action,
+    p_reason: reason,
+    p_factual_verified: factualVerified,
+  });
+  if (error) return { error: writeError(error, "Batch review failed.") };
+
+  refreshBank();
+  return { summary: data as BulkReviewState["summary"] };
 }

@@ -1,4 +1,4 @@
-import { archiveBankQuestion, saveBankQuestion } from "./bank-actions";
+import { archiveBankQuestion, saveBankQuestion, transitionBankQuestion } from "./bank-actions";
 import { difficulties, type BankDetail, type BankQuestion, type Taxonomy } from "./bank-model";
 import { QuestionClassification } from "./bank-taxonomy-fields";
 import { ActionForm } from "./form";
@@ -101,5 +101,58 @@ export function BankArchiveForm({ question }: { question: BankDetail }) {
         </ActionForm>
       </div>
     </details>
+  );
+}
+
+export function BankReviewPanel({ question }: { question: BankDetail }) {
+  return (
+    <div className="admin-bank-fields" style={{ marginTop: "1rem" }}>
+      {(question.status === "draft" || question.status === "rejected") && (
+        <ActionForm action={transitionBankQuestion}>
+          <QuestionRevision question={question} />
+          <input type="hidden" name="action" value="submit_for_review" />
+          <button className="admin-button" type="submit">Submit for review</button>
+        </ActionForm>
+      )}
+
+      {question.status === "pending_review" && (
+        <>
+          <ActionForm action={transitionBankQuestion}>
+            <QuestionRevision question={question} />
+            <input type="hidden" name="action" value="approve" />
+            <label className="admin-check">
+              <input type="checkbox" name="factualVerified" required />
+              Confirm factual and educational accuracy (teacher verification).
+            </label>
+            <button className="admin-button" type="submit">Approve version {question.version}</button>
+          </ActionForm>
+          <details className="admin-bank-details">
+            <summary>Reject question</summary>
+            <div className="admin-bank-fields">
+              <ActionForm action={transitionBankQuestion}>
+                <QuestionRevision question={question} />
+                <input type="hidden" name="action" value="reject" />
+                <label>Rejection reason<textarea name="reason" rows={2} maxLength={500} required /></label>
+                <button className="admin-button secondary-action" type="submit">Reject version {question.version}</button>
+              </ActionForm>
+            </div>
+          </details>
+        </>
+      )}
+
+      {question.status === "approved" && (
+        <details className="admin-bank-details">
+          <summary>Revoke approval</summary>
+          <div className="admin-bank-fields">
+            <ActionForm action={transitionBankQuestion}>
+              <QuestionRevision question={question} />
+              <input type="hidden" name="action" value="revoke" />
+              <label>Reason for revocation<textarea name="reason" rows={2} maxLength={500} required /></label>
+              <button className="admin-button secondary-action" type="submit">Revoke approval</button>
+            </ActionForm>
+          </div>
+        </details>
+      )}
+    </div>
   );
 }

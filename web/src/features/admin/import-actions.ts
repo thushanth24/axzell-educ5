@@ -11,7 +11,7 @@ import {
   type TaxonomyMappingEntry,
   type UnmappedTaxonomyGroup,
 } from "@/lib/question-bank/validation";
-import { bankPath, importPath } from "./bank-model";
+import { bankPath, importPath, reviewPath } from "./bank-model";
 
 export type DryRunRowPreview = {
   rowIndex: number;
@@ -364,5 +364,6 @@ export async function commitImportAction(form: FormData): Promise<CommitImportSt
 
   revalidatePath(bankPath);
   revalidatePath(importPath);
+  revalidatePath(reviewPath);
   return { batch: finishData as CommitImportState["batch"] };
 }
