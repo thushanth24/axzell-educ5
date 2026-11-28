@@ -1,0 +1,233 @@
+# Question Bank and Daily Quiz Automation Progress Tracker
+
+Initial repository review on 29 November 2026 at commit `f298434`. This tracker covers all 30 sections of the implementation brief. Phase 1 is verified locally and deployed to the configured Supabase project.
+
+## Outcome and constraints
+
+Extend the existing web admin portal so staff can manage, import, generate, review and approve Tamil questions, then schedule Scholarship Quizzes for Grades 4 and 5. By default, each grade gets 25 questions per Sri Lankan calendar day, for 50 questions total. Web and mobile students in the same grade get the same quiz and question order. Each question has four distinct options, one correct answer and a Tamil explanation available after submission.
+
+Use the existing Supabase backend, admin sign-in, student workflows and design system. Keep generation deterministic and implemented in TypeScript. Staff can import externally prepared JSON. The application has no AI APIs, AI credentials, AI PDF extraction or separate persistent backend.
+
+## Progress
+
+The phase order follows section 27 of the brief. Check off work when the acceptance check passes. Record the relevant commit or PR, migration, commands and actual results in the evidence log. Track rollout separately from implementation.
+
+| Phase | Depends on | Status | Completion evidence |
+| --- | --- | --- | --- |
+| 1. Repository analysis, architecture and database foundation | — | Complete | 94 local database assertions, passing app baselines and verified hosted migration |
+| 2. Question bank and taxonomy | 1 | Verified locally | 68 database assertions, passing app tests and browser smoke test |
+| 3. JSON import and duplicate detection | 2 | Pending | Pending |
+| 4. Review, approval and versioning | 2–3 | Pending | Pending |
+| 5. Deterministic engine and initial templates | 2–4 | Pending | Pending |
+| 6. Generator interface and template management | 3–5 | Pending | Pending |
+| 7. Automatic and manual quiz builders | 4 | Pending | Pending |
+| 8. Calendar, scheduling and publication | 7 and the 25-question compatibility checks from 10 | Pending | Pending |
+| 9. Availability monitoring and alerts | 6–8 | Pending | Pending |
+| 10. Analytics, client compatibility, hardening and release verification | Integrate client changes with 7–8. Final verification follows 1–9 | Pending | Pending |
+
+## Phase 1. Repository analysis, architecture and database foundation
+
+Brief sections 1–3, 21–23, 25.
+
+### Current architecture
+
+| Area | Current implementation and implications |
+| --- | --- |
+| Admin workspace | Next.js routes in [web/src/app/admin](web/src/app/admin), with `requireAdmin()` in the workspace layout, Supabase membership in `admin_private.members`, and shared navigation, forms, tables and editors in [web/src/features/admin](web/src/features/admin). Existing sections cover Overview, Students, Scholarship quizzes and Daily Mathematics. |
+| Scholarship Quiz storage | [Daily quiz migration](web/supabase/migrations/20261127000100_daily_quizzes.sql) defines grades, questions, options, solutions, quizzes and ordered membership. Published quizzes and their content already have database immutability guards. Publication requires 20 questions today. Admin RPCs use one-based option positions, while student requests use option IDs. |
+| Scholarship Quiz delivery and attempts | Web calls [its quiz route](web/src/app/api/quiz). Mobile calls Supabase through [its provider](app/src/services/supabase-provider.ts). Both use `get_daily_quiz` and `submit_daily_quiz`. The fetch omits answers and submission scores in Supabase. Submission is anonymous and returns a result without creating a server-side attempt. Web and mobile save results locally and enforce their own device-local attempt restrictions. |
+| Daily Mathematics and students | [Daily Mathematics migration](web/supabase/migrations/20261127000200_daily_mathematics.sql) defines a separate authenticated workflow with saved attempts. [Shared student profiles migration](web/supabase/migrations/20261128000200_shared_student_profiles.sql) moves student identity to `public.student_profiles` with a compatibility view at `math_private.students`. Those authenticated mathematics records are distinct from Scholarship Quiz analytics. |
+| Tooling and configuration | Next.js and Expo/React Native, with TypeScript and Node test runners in [web/package.json](web/package.json) and [app/package.json](app/package.json). Migration, environment and deployment conventions are in the [web README](web/README.md), [app README](app/README.md) and [web Supabase directory](web/supabase). Both clients have mock and Supabase modes. |
+
+### Work and exit checks
+
+- [x] Trace admin authorization, quiz payloads and scoring, Colombo dates, local attempts, seed data and local tooling. Record baseline test results and gaps.
+- [x] Document architecture, entity relationships, lifecycle transitions, privileges and migration order.
+- [x] Map legacy quiz, question and answer IDs and usage. Keep historical 20-question content and results readable and give legacy questions an explicit provenance with draft review status.
+- [x] Verify local and hosted PostgreSQL extension availability, document hosted job options and trace environment variable use. Define the worker identity with the job in Phase 8.
+- [x] Add the database foundation migration with foreign keys, checks, unique indexes, timestamps, RLS, restricted grants and an explicit search path.
+- [x] Verify a fresh install, populated upgrade, and recovery in disposable PostgreSQL. Exercise role restrictions, student enrollment, Daily Mathematics and the legacy quiz contract.
+- [x] Verify the hosted prerequisites, apply the foundation, confirm migration history and compare the existing quiz records before and after. Smoke-test the hosted RPCs with the configured publishable key.
+
+### Phase 1 schema and compatibility decisions
+
+Apply the four existing migrations in timestamp order, followed by [the question bank foundation migration](web/supabase/migrations/20261129000100_question_bank_foundation.sql). The migration holds quiz-membership writes during the backfill and trigger installation. Rehearse against representative staging data and check lock timing before an authorized hosted rollout.
+
+| Record | Purpose and lifecycle |
+| --- | --- |
+| `quiz_private.question_bank` and `quiz_private.question_versions` | Give each question a stable bank identity and version number. Each version points to a same-grade `public.questions` row and uses its existing options and solution. Existing question rows become version 1 with the same bank/question UUID, `legacy` source, and `draft` review status. Registration timestamps record when the mapping was created. Managed edits in Phase 4 will write new content rows for new versions under the same bank identity. |
+| `quiz_private.question_quiz_usage` | Derive prior use and future commitments from existing quiz membership. Preserve the quiz UUID, ordered links, version content UUIDs, option UUIDs and historical results. A legacy quiz with `published_at` in place starts availability at the later of that timestamp and Colombo midnight on the quiz date. Drafts have no availability timestamp. |
+| Taxonomy and provenance | Add configurable categories/topics and source metadata in Phase 2. Existing content lacks verified taxonomy or source permission details, so map or enrich it through the bank workflow. |
+| Import/generation batches, template versions and review history | Add in Phases 3–6 to support idempotency, versioned template configuration, pending work, reviewer identity and timestamps. Managed review transitions will move drafts to pending review, then to approved or rejected. Archiving affects future eligibility. Changes to approved content return the new version to review. |
+| Quiz settings and reservations | Add in Phases 7–8 to enforce unique active grade/date slots and prevent the same bank identity being reserved for multiple future quizzes. Preserve ordered membership pointing to the chosen content version. |
+| Alerts, reporting, audit and job runs | Add with the workflows that use them. Store facts such as execution outcome, audit actor and versioned question references, and derive counts from the underlying records where practical. Scholarship Quiz participation needs its own minimal collection because its existing submission RPC returns scores without storing them. Daily Mathematics attempt data already has a different authenticated purpose. |
+
+The existing editor keeps its 20-question workflow during the transition. Newly linked legacy content is registered automatically. Legacy publication and review approval are separate facts. When the managed builder is enabled, the legacy publish operation must be routed through the approval and scheduling rules. Bring outstanding legacy drafts into review before using them in managed quizzes. Carry forward existing locked future quizzes as legacy commitments.
+
+`get_daily_quiz` serves only the requested grade's current Colombo-date quiz after its availability timestamp. `submit_daily_quiz` currently limits answers to 20, validates submitted option IDs and awards five percentage points per correct answer. The web API and mobile Supabase provider share those RPC contracts. The web mock calculates the rounded percentage from the question count and the mobile mock currently multiplies by five. Browser local storage and mobile AsyncStorage retain results by quiz identity. Device-local attempts and their historic results should remain readable during the 25-question contract change.
+
+The two new tables enable RLS and the tables, usage view and trigger function have restricted grants. The trigger uses an empty search path and fully qualified relation names. Later admin RPCs should check existing membership through `admin_private.require_access()` and enforce operation-level permissions where required. The source audit found the application secret key in server-only student provisioning. Client configuration uses publishable-key variables. The management access token stays in local tooling configuration.
+
+### Local verification and hosted setup
+
+Run the baseline from each application directory with `npm.cmd test`, `npm.cmd run lint` and `npm.cmd run typecheck`. The web build was run with `QUIZ_DATA_MODE=mock`. The app export used mock mode, offline Expo and a temporary output directory.
+
+The [database regression harness](web/supabase/tests/question-bank-foundation.mjs) applies the real migrations and seed SQL in two disposable PostgreSQL 17.5 instances with lightweight Supabase role and Auth stubs. It checks original quiz IDs, ordering, answer payload and scoring, published immutability, current and historical usage, draft and future state, registration on legacy edits, role restrictions, administrator enrollment, Daily Mathematics submission, and rollback/reapply. Run from the repository root in PowerShell.
+
+```powershell
+$phase1TestDir = Join-Path ([IO.Path]::GetTempPath()) ('axzell-db-test-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $phase1TestDir | Out-Null
+npm.cmd install --prefix $phase1TestDir --no-audit --no-fund @electric-sql/pglite@0.3.15
+Copy-Item web/supabase/tests/question-bank-foundation.mjs $phase1TestDir
+node (Join-Path $phase1TestDir 'question-bank-foundation.mjs') (Resolve-Path web/supabase).Path
+```
+
+The local harness verifies `pg_trgm` is installable. Tamil similarity quality and index performance remain Phase 3 checks. Before hosted automation, verify extension and job availability for the target project. Prefer a fixed-name Supabase Cron job calling a narrowly scoped database worker for selection and preparation. Evaluate an Edge Function with `pg_net` only if it is needed for a later workflow. Define the worker identity and grants before enabling a job, and use Vault for any required job credential. The local role stubs exercise database grants and RPC behavior. Supabase Auth, PostgREST and Cron integration verification belong to staging. [Supabase Cron](https://supabase.com/docs/guides/cron) · [Scheduling Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions)
+
+### Hosted Phase 1 rollout
+
+On 29 November 2026, applied `20261129000100` to the configured `scholarship` Supabase project running PostgreSQL 17.12. The hosted admin and shared student profile objects already matched the repository. After verifying their definitions and grants, recorded their missing migration history entries `20261128000100` and `20261128000200` in the same transaction as the foundation.
+
+Verified 40 question identities, 40 legacy draft versions and 40 usage links. Before-and-after checksums for questions, options, solutions, quizzes and memberships matched. Both private tables have RLS enabled, the registration trigger is enabled, and the anonymous, authenticated and service roles have no direct access to the new objects. Hosted RPC smoke tests returned an empty result for each unpublished grade and denied anonymous access to the admin and Daily Mathematics RPCs.
+
+Supabase Vault is installed. The hosted instance lists `pg_trgm`, `pg_cron` and `pg_net` as available extensions. Extension activation and job setup belong to their implementing phases. Hosted inspection found zero listed backups, PITR disabled and no staging branch. The Phase 1 migration only adds objects and registration rows, and its targeted rollback was rehearsed with the legacy fixtures locally.
+
+### Recovery
+
+Before applying the foundation to a hosted project, verify backup and restore procedures and rehearse deployment in an authorized staging environment. A failure inside the migration transaction rolls back its changes. If the foundation alone has been applied and only legacy registrations exist, the following statements remove the additive objects while preserving the original quiz and student data. After any managed-bank writes or dependent migrations, prefer a reviewed roll-forward that preserves bank identities and review history.
+
+```sql
+begin;
+drop trigger register_legacy_quiz_question on public.daily_quiz_questions;
+drop function quiz_private.register_legacy_quiz_question();
+drop view quiz_private.question_quiz_usage;
+drop table quiz_private.question_versions;
+drop table quiz_private.question_bank;
+-- For hosted rollback, also remove the Phase 1 history entry in this transaction.
+-- delete from supabase_migrations.schema_migrations where version = '20261129000100';
+commit;
+```
+
+## Phase 2. Question bank and taxonomy
+
+Brief sections 4–6, 24–25.
+
+- [x] Add Question Bank and Categories and Topics under Content Management in the existing sidebar. Bulk Import, Question Generator, Question Templates, Review and Approval, Daily Quiz Builder, Quiz Calendar, Published Quizzes, Question Analytics, Notifications and Alerts, and Quiz Generation Settings follow with their implementing phases.
+- [x] Model question identity, grade, Tamil language, category, topic and optional subtopic, difficulty, question, four options, correct choice, explanation, optional image, source and permissions. Store fields for template provenance, normalized hash and reviewer metadata for the later workflows. Derive usage and last publication from quiz records.
+- [x] Implement create, edit, student preview, archive/restore, usage history and JSON export. Editing creates a new draft under the same bank identity and preserves existing quiz data. Duplicate checks are scheduled for Phase 3 and review and bulk status actions for Phase 4.
+- [x] Implement 25-row server-side pagination, stable sorting, normalized Tamil text search and filters for grade, taxonomy, difficulty, status, source and usage. Reuse the admin layout, table, form and status components.
+- [x] Implement editable categories and two levels of topics with Tamil display names, grade availability and activation. Seed Mathematics, IQ and logical reasoning, Environment, Tamil language and General knowledge. Deactivation preserves references. The seeded taxonomy is a starting point for teacher syllabus review.
+- [x] Verify grade and taxonomy checks, malformed question rejection, stable pagination and exports, published quiz immutability, authorization and preserved references.
+
+The [Phase 2 migration](web/supabase/migrations/20261129000200_question_bank_management.sql) retains existing unclassified legacy questions and adds five categories and 12 topics or subtopics. Classification is required for new drafts and edits. Slugs and topic ancestry are fixed after creation so export identifiers and existing links remain stable. Restoring an archived version returns it to draft. JSON downloads cover one question or one filtered page and use zero-based answer indices. Legacy downloads can contain null classification fields that will need mapping during import.
+
+Run [the Phase 2 database tests](web/supabase/tests/question-bank-management.mjs) using the disposable PGlite setup from Phase 1. Copy this script to the same temporary package directory and pass the absolute path to `web/supabase`. Apply the Phase 2 migration before releasing the new admin routes to a hosted environment. Hosted migration and app deployment remain pending.
+
+## Phase 3. JSON import and duplicate detection
+
+Brief sections 7, 12, 24–26.
+
+- [ ] Publish JSON schema version 1 and a downloadable sample import file. Support upload and paste, dry-run validation, previews, taxonomy mapping, row selection, explicit confirmation, import results, downloadable validation errors and batch history.
+- [ ] Validate supported schema version and structure, grade, language, difficulty, taxonomy, question, explanation, image metadata, four distinct non-empty options, answer index and provenance. Convert zero-based JSON indices explicitly at the existing option-position/ID boundary. Share structural validation across manual, import and generator paths.
+- [ ] Use Tamil Unicode normalization and deterministic hashing. Preserve meaningful Tamil characters, mathematical symbols and units. Detect exact duplicates across option permutations, including the normalized correct option. Add a canonical template/version/parameter fingerprint for generated content.
+- [ ] Enforce exact uniqueness at the database boundary within the documented scope. Detect duplicates within the input and against stored questions. Flag near matches for human review with a configurable threshold and indexed similarity queries.
+- [ ] Import selected valid rows as pending review, even when other rows are invalid. Use configurable size and row limits, batching and an idempotent commit path. Revalidate at confirmation and handle concurrent uploads and retries without duplicate rows or misleading reports.
+- [ ] Verify repeated and concurrent uploads, partial acceptance, index conversion, option reorderings, Tamil normalization, similar-but-distinct questions and large files. Benchmark the duplicate lookup with representative volume.
+
+## Phase 4. Review, approval and versioning
+
+Brief sections 5, 13, 21–22, 26.
+
+- [ ] Implement draft, pending review, approved, rejected and archived states with explicit authorized transitions. Record actor, version, timestamp, action and rejection reason. Add audited individual and bulk approval/rejection and safe archive restoration.
+- [ ] Build the review queue with student-format previews, solutions, source references, duplicate warnings, reviewer edits, batch actions and filters by import batch, generation batch, category and grade. Distinguish structural validation from teacher verification of factual and educational correctness.
+- [ ] Require revalidation and reapproval when approved content changes. Bind scheduled and published quizzes to approved immutable versions or snapshots, preserving ordered options, correct option and explanation. Define how to resolve in-use future versions if an approval is revoked or a question is archived.
+- [ ] Verify a content edit produces a new reviewable version and leaves legacy and published results intact. Verify review permissions, bulk conflicts, audit history, and rejection of versions ineligible for scheduling or publishing.
+
+## Phase 5. Deterministic engine and initial templates
+
+Brief sections 8–9, 12, 26.
+
+- [ ] Build a version-controlled TypeScript registry with template ID, version, name, supported grades and difficulty, category/topic, seeded parameter generation, constraints, Tamil rendering, answer calculation, distractors, Tamil solution and validation. Store metadata, approval, enabled state and validated configuration in Supabase. Store executable logic in source.
+- [ ] Assign stable seeds and canonical parameters, randomize correct option positions with corresponding answer index changes, prevent repeated parameter combinations and enforce bounded retries. Return a clear shortfall when the requested number of unique variations cannot be generated.
+- [ ] Deliver at least 30 genuinely distinct working templates across basic and multi-step arithmetic, number patterns, missing numbers, fractions, money, time, calendar, age, distance, length, weight and capacity, geometry, perimeter and area, logical reasoning, directions and multi-step word problems. Record template inventory and coverage by grade, topic and difficulty. Keep extension to 180 or more templates practical.
+- [ ] Use safe integer or rational arithmetic as appropriate, plausible distinct distractors, consistent units and unambiguous Tamil text. Tie difficulty to reasoning complexity and keep constraints suitable for the grade. Have a teacher review representative questions, explanations, difficulty and syllabus alignment before production use.
+- [ ] Run multiple seeds and boundary cases for every supported template/grade/difficulty combination. Verify exact reproduction for fixed inputs, independently checked answers and explanations, option uniqueness, shuffled indexing, duplicate prevention and retry exhaustion.
+
+## Phase 6. Generator interface and template management
+
+Brief sections 10–11, 22, 24–26.
+
+- [ ] Add generator controls for grade, category, topic, template or group, difficulty, requested count and optional seed. Support 25, 50, 100, 250 and 500 where configured limits allow. Provide preview, explanations, selected regeneration, removal, validation, duplicate warnings, save, errors, batch history and JSON export.
+- [ ] Save valid generated questions as pending review by default. If optional automatic approval is implemented, keep it off by default and require an explicit setting, an approved enabled template version and a passing validation result for every variation.
+- [ ] Show template versions, taxonomy, grades, difficulties, status, generated and published counts, safe parameters, examples and history. Support authorized enable/disable, sample preview, multiseed testing, version-specific approval/revocation and safe configuration editing.
+- [ ] Verify approved versions do not carry approval to a new version. Verify disabled templates cannot generate, approvals are checked at save time, historical published quizzes remain readable and batch limits, permissions and audits work.
+
+## Phase 7. Automatic and manual quiz builders
+
+Brief sections 14–16, 21–22, 25–26.
+
+- [ ] Add independently editable Grade 4 and Grade 5 settings. Default to 25 questions, with Mathematics 8, IQ and logical reasoning 7, Environment 5, Tamil language 3 and General knowledge 2. Default to Asia/Colombo, midnight, 30 days of advance coverage and no reuse of published questions.
+- [ ] Support category, topic and difficulty allocations, topic/template caps, template cooldown, repetition policy, advance window, publication time and timezone, low-stock thresholds and an automation toggle. Validate allocation totals. Store a configuration revision or snapshot with each quiz. Document how configured publication times and timezones map to the Colombo quiz date.
+- [ ] Implement reproducible selection from approved, eligible grade-matched versions. Respect allocations, topic diversity, caps and cooldown, preserve order, exclude reserved and previously used questions under the default policy, and avoid exact and near duplicates within the quiz. Detect and report category/topic/difficulty shortages, including when overlapping constraints make a full selection infeasible. Make configured fallback behavior visible and explicit.
+- [ ] Reserve questions and create or update the quiz in one transaction. Enforce one active quiz per grade and Colombo date, prevent cross-quiz reservation races, and use stable question identity where needed to prevent reuse through versions. Preserve approved versions and ordering. Handle cancellation, release, replacements, retries and failed transactions consistently.
+- [ ] Extend Scholarship quizzes with a builder for grade/date, auto-fill, approved-question search and filters, manual selection, replacement, reorder, preview and distribution summaries. Support draft save, approval, scheduling and future cancellation. Route existing admin publish paths through the new safeguards.
+- [ ] Add an audited exceptional correction path with role, reason and recorded impact. Preserve original snapshots, scores and attempt history. Ordinary edits must continue to respect published immutability.
+- [ ] Verify both grades get exactly 25 by default, rejected and archived questions are excluded, manual and automatic schedules apply the same validation, and concurrent operations cannot double-book a date or question. Exercise deterministic selection, cancellation, explicit fallbacks and insufficient stock with no incomplete active quiz.
+
+## Phase 8. Calendar, scheduling and publication
+
+Brief sections 4, 17–18, 24–26.
+
+- [ ] Add a monthly calendar with independent Grade 4 and Grade 5 states for not prepared, draft, ready to schedule, scheduled, published, cancelled and failed validation. Support grade/status filters, date details, previews, conflict inspection, replacements before publication, manual scheduling and bounded multi-date preparation. Show days with complete valid coverage per grade and for both grades.
+- [ ] Add Published Quizzes with grade/date filters, the published question order and versions, publication metadata and a link to authorized corrections. Keep published records immutable.
+- [ ] Use existing Supabase-compatible functions and an appropriate supported Cron or Edge execution path to maintain roughly 30 days of coverage, prepare missing dates and log executions and errors. Provide a protected manual trigger and idempotent job setup. Prevent overlapping runs from preparing duplicate quizzes or repeating work after retries.
+- [ ] Use timestamp-based availability where practical, with the same validated quiz available on both clients at its configured time, including when background bookkeeping is delayed. Store UTC-compatible timestamps and separate Colombo calendar dates. Keep quiz preparation off the student request path.
+- [ ] Verify publication before, at and after Colombo midnight, configurable publication timing, separate grade statuses, missed and overlapping jobs, safe repeated triggers, partial coverage and future cancellation. Run the 25-question client compatibility checks before serving new quizzes.
+
+## Phase 9. Availability monitoring and alerts
+
+Brief sections 4, 19, 25–26.
+
+- [ ] Show per-grade totals and counts by approval status, published usage, reservations and unused/unreserved approved stock. Break out availability by category and difficulty. Show upcoming coverage, recent import and generation batches, alerts and automation failures.
+- [ ] Provide configurable per-grade thresholds with defaults below 1,000 for low availability, below 750 for replenishment and below 250 for critical shortage. Detect category-level shortages and give staff an actionable alert for pools requiring imported or manually authored content.
+- [ ] Allow bounded replenishment for eligible categories using approved enabled templates under configured limits and review rules. Count only eligible stock toward coverage. Deduplicate alerts and prevent repeated identical runs or unrelated question generation from masking shortages.
+- [ ] Verify thresholds, reservations, alert deduplication and resolution, run limits, and category-specific replenishment and manual-content alerts.
+
+## Phase 10. Analytics, client compatibility, hardening and release verification
+
+Brief sections 20–26, 28–30. Complete the client contract work with Phases 7–8.
+
+### Analytics and client compatibility
+
+- [ ] Decide and document the smallest backward-compatible way to collect valid Scholarship Quiz submissions and option selections for aggregate analytics. Account for anonymous retries, privacy, retention and missing historical or offline records. Label participation metrics according to what is actually measured. Keep device-local attempt restrictions and existing Daily Mathematics identity and history intact.
+- [ ] Add participation, average scores and grade/category/topic performance, question correctness and option distributions, easiest/hardest questions, reports and usage history. Reuse existing report data if present or add minimal validated reporting with a version reference. Use a configurable sample minimum for empirical difficulty and send suspicious questions for review while preserving official difficulty.
+- [ ] Adapt Scholarship Quiz position limits, validation, scores, submission payload size, providers, models, fixtures, editors and copy for 25 questions by default and the supported configured counts. Base grading and submission validation on the quiz’s actual immutable question count. Keep saved 20-question results readable and keep API field names and option IDs compatible where possible.
+- [ ] Verify both clients fetch identical ordered quizzes for the same grade/date, preserve grade separation and navigation, allow submissions and retries under existing rules, and display correct/incorrect answers and Tamil explanations after submission. Verify saved historical results and student management and Daily Mathematics flows.
+
+### Security, quality and release checks
+
+- [ ] Test denied operations using anonymous and ordinary authenticated identities. Cover bank and taxonomy administration, draft/scheduled access before availability, draft answers, admin notes, private student data, import, generation, publishing, audit records and job execution. Verify safe function execution grants and search paths, RLS, request limits, rate limits, server-side scoring and no secret keys in client bundles.
+- [ ] Run and record unit tests, database integration tests and end-to-end workflows using existing tooling where possible. Include CRUD, import, normalization, templates, reviews, versioning, allocations, concurrency, shortages, Colombo date rollover, job replay, RLS, answer exposure and regressions. Run `npm test`, `npm run lint` and `npm run typecheck` in both apps, `npm run build` in `web`, and a local Expo export and relevant client smoke tests in `app`.
+- [ ] Test with a representative 50,000-question dataset. Record query plans and timings for bounded search, duplicate lookups, imports, selection/reservations and aggregate analytics. Verify server-side pagination and responsive admin screens with Tamil Unicode, loading/empty/error states, validation summaries and confirmations.
+- [ ] Demonstrate the complete local workflow. Import valid and invalid Tamil rows, generate seeded questions, approve versions, prepare both grades, exercise calendar and publication, submit through web and Expo, inspect usage/analytics and run a shortage and job-retry scenario.
+
+## Documentation and handoff
+
+- [ ] Deliver architecture and schema documentation, Supabase migrations, versioned JSON schema and sample imports, and clearly labeled development fixtures.
+- [ ] Document the template registry, safe parameters, adding and approving template versions, reviewer workflow, quiz generation and schedule settings, operation during shortages and audited corrections.
+- [ ] Document required environment variable names, security and RLS, test commands, deployment and manual Supabase setup, migration order, rollback or roll-forward procedures and how to pause jobs. Store credential values only in the appropriate secret storage.
+- [ ] Record the operational content target separately from implementation completion. The target is 5,000 verified questions, 2,500 per grade, with up to 100 days of nonrepeating coverage at 25 per grade per day when stock matches allocations. Track teacher verification and category deficits. Build stock through reviewed imports and validated generation.
+- [ ] Prepare the implementation summary with delivered features, changed files, migrations, preserved behavior, actual test results, limitations, manual Supabase configuration, deployment actions still pending and recommended next steps.
+- [ ] Obtain explicit authorization before applying hosted migrations, modifying live Supabase data, configuring production jobs or deploying applications. Track these as separate rollout actions and record the deployed versions and post-deployment checks only after execution.
+
+## Evidence log
+
+| Date | Phase | Evidence | Result or follow-up |
+| --- | --- | --- | --- |
+| 2026-11-29 | 1 | Local inspection at `f298434` | Recorded the existing admin, database and client paths, the 20-question migration risk and the Scholarship Quiz analytics gap. |
+| 2026-11-29 | 1 | Web and app baseline commands | Web 11/11 tests and app 10/10 tests passed. Lint and type checks passed for both. The web production build and Android, iOS and web Expo exports passed in mock mode. |
+| 2026-11-29 | 1 | Foundation migration regression harness | 94 assertions passed on embedded PostgreSQL 17.5 across fresh install, legacy upgrade, and rollback/reapply. |
+| 2026-11-29 | 1 | Hosted migration and Management API verification | Foundation applied to the configured project. All five versions appear in history. Registered 40 legacy questions, verified grants and RLS, and confirmed existing quiz data and public RPC behavior. |
+| 2026-11-29 | 2 | Disposable PostgreSQL 17.5 regression suites | Phase 2 passed 68 assertions and Phase 1 passed all 94 again. Checks covered malformed content, role restrictions, published quiz and score preservation, taxonomy hierarchy and deactivation, archive/restore, Tamil search, pagination and export. |
+| 2026-11-29 | 2 | Web production build and Chromium on loopback | Auth and REST stubs exercised the actual database functions. Browser checks passed for sign-in, creating and editing a Tamil draft, preview, single and filtered-page JSON downloads, archive/restore, pagination, Tamil search, category/topic creation and a 390 px viewport. |
+| 2026-11-29 | 2 | Application regression checks | Web 11/11 and mobile 10/10 tests passed. Lint and type checks passed for both apps, and the web production build passed. |
