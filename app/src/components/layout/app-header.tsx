@@ -22,7 +22,7 @@ export function AppHeader({
 }) {
   const { width, fontScale } = useWindowDimensions();
   const showBrand = !title && !back;
-  const supportingText = subtitle ?? (showBrand ? ta.tagline : undefined);
+  const supportingText = subtitle;
   const stackedActions = !!right && fontScale > 1.25 && width / fontScale < 340;
   const narrowTabTitle = tabTitle && !!right && !stackedActions && width < 360;
 
@@ -90,14 +90,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: colors.yellowLine,
-    borderWidth: 1,
+    borderColor: colors.line,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: 4,
   },
   logo: { width: '100%', height: '100%', backgroundColor: colors.white },
   tabTitle: { fontSize: 21, lineHeight: 29 },
   narrowTabTitle: { fontSize: 18, lineHeight: 26 },
-  brandTitle: { fontSize: 19, lineHeight: 25 },
+  brandTitle: { fontSize: 17, lineHeight: 25 },
   subtitle: { fontSize: 12, lineHeight: 17 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rightStacked: { alignSelf: 'flex-end' },

@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Languages, ListChecks } from "lucide-react";
+import { ArrowRight, Languages, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { GRADE_OPTIONS, gradePath } from "@/constants/grades";
 import { ta } from "@/constants/tamil";
@@ -19,10 +19,6 @@ export function Footer({ name, logo }: BrandProps) {
             <span className="footer-pill">
               <ListChecks size={14} />
               {ta.dailyTwenty}
-            </span>
-            <span className="footer-pill">
-              <CircleCheck size={14} />
-              {ta.free}
             </span>
           </div>
         </div>

@@ -1,6 +1,6 @@
-# Axzell Education
+# axzell education
 
-A free Tamil-medium Grade 4 and Grade 5 scholarship practice website for Sri Lankan students. The Next.js App Router application lives in `web` and uses Tamil UI copy, the `ta-LK` document language, and self-hosted Noto Sans Tamil fonts. Scholarship practice is open access. Daily Mathematics uses a student sign-in for official submissions and synced history. Supabase is the production data backend.
+A Tamil-medium Grade 4 and Grade 5 scholarship practice website for Sri Lankan students. The Next.js App Router application lives in `web` and uses Tamil UI copy, the `ta-LK` document language, and self-hosted Noto Sans Tamil fonts. Daily Mathematics uses a student sign-in for official submissions and synced history. Supabase is the production data backend.
 
 ## Local setup
 
@@ -14,7 +14,7 @@ npm run dev
 
 Open `http://localhost:3000`. Without Supabase settings, development starts in clearly labelled demo mode. Each grade has 20 original Tamil multiple-choice questions with four options and one marked answer each. The same demonstration question sets are reused daily with distinct date-specific quiz IDs. They require teacher approval before release. See [the Sri Lankan government country profile](https://www.gov.lk/sri-lanka/country-overview), [the embassy country profile](https://www.emb-havana.gov.lk/en/sri-lanka-profile), and [the Parliament building history](https://www.parliament.lk/en/home/business-of-the-house/view/2548) for the local general-knowledge references used in the demo set.
 
-Copy `.env.example` to `.env.local` to configure the site. Axzell Education is the default wordmark. The supplied logo is the default for the header, footer, About page, and browser tab. The supporting brand artwork informs the green, teal, and gold palette. Use Tamil for student-facing copy and put approved logo overrides and teacher image files in `public/images`. The teacher section appears once both a name and bio are supplied. Build again after editing branding for production.
+Copy `.env.example` to `.env.local` to configure the site. The default wordmark is axzell education. The supplied logo is the default for the header, footer, About page, and browser tab. The supporting brand artwork informs the green, teal, and gold palette. Use Tamil for student-facing copy and put approved logo overrides and teacher image files in `public/images`. The teacher section appears once both a name and bio are supplied. Build again after editing branding for production.
 
 | Configuration | Behaviour |
 | --- | --- |
@@ -100,7 +100,7 @@ npm start
 
 The implementation passed TypeScript, ESLint, eight automated tests, and the production build. Chromium checks covered both grades, refresh and cross-tab behaviour, scoring, review filters, Tamil rendering from 320 px to desktop, invalid routes, unavailable quizzes, and optional media. Video player integration was exercised with intercepted requests. The migration was applied to a disposable local PostgreSQL engine to check anonymous permissions, draft and publication rules, immutable content, payload separation, validation, and scoring.
 
-To exercise a local production build without Supabase, supply `QUIZ_DATA_MODE=mock` in `.env.local` before starting it. For a live rollout, use the production provider, apply the migration to the approved environment, publish approved quizzes, and deploy the Next.js app to a host that runs route handlers. The site has no account or paywall and needs no public sign-in configuration.
+To exercise a local production build without Supabase, supply `QUIZ_DATA_MODE=mock` in `.env.local` before starting it. For a live rollout, use the production provider, apply the migration to the approved environment, publish approved quizzes, and deploy the Next.js app to a host that runs route handlers. Scholarship quizzes do not require a student sign-in.
 
 ## Operational limitations
 

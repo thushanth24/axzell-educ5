@@ -11,10 +11,10 @@ function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
     title,
     tabBarAccessibilityLabel: title,
     tabBarIcon: ({ focused }: { focused: boolean }) => (
-      <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+      <View style={styles.iconPill}>
         <Icon
           name={focused ? activeIcon : inactiveIcon}
-          color={focused ? colors.white : colors.muted}
+          color={focused ? colors.primaryDark : colors.textStrong}
           size={21}
         />
       </View>
@@ -44,19 +44,24 @@ export default function PrimaryTabs() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.primaryDark,
+        tabBarActiveBackgroundColor: colors.sage,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: colors.paper,
-          borderTopColor: colors.lineStrong,
-          borderTopWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.line,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: 30,
+          marginHorizontal: 14,
+          marginBottom: 8,
+          boxShadow: '0 6px 20px #193b2912',
           height: 60 + bottomPad + Math.max(0, fontScale - 1) * 26,
           paddingTop: 6,
           paddingBottom: bottomPad,
           paddingHorizontal: 8,
         },
         tabBarItemStyle: {
-          borderRadius: radius.control,
+          borderRadius: radius.pill,
           paddingVertical: 2,
           gap: 2,
         },
@@ -77,9 +82,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-  },
-  iconPillActive: {
-    backgroundColor: colors.primaryDark,
   },
   label: {
     textAlign: 'center',

@@ -19,7 +19,7 @@ export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeadi
 
   return (
     <View style={styles.section}>
-      {showHeading && <AppText accessibilityRole="header" variant="heading" color={colors.textStrong}>{ta.pickGrade}</AppText>}
+      {showHeading && <AppText accessibilityRole="header" variant="title" color={colors.forest}>{ta.pickGrade}</AppText>}
       <View style={[styles.cards, compact && styles.stacked]}>
         {grades.map((grade) => (
           <GradeCard

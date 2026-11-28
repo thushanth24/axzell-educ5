@@ -13,7 +13,7 @@ export function QuestionCard({ question, selected, choose }: {
 }) {
   return (
     <Panel>
-      <AppText variant="heading" color={colors.textStrong} accessibilityRole="header">
+      <AppText variant="title" color={colors.textStrong} accessibilityRole="header">
         {question.text}
       </AppText>
       <QuestionImage question={question} />

@@ -108,12 +108,13 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
   return (
     <ScreenContainer
       tab
-      title={ta.today}
+      decorated
       headerRight={gradeButton}
       refreshControl={Platform.OS !== 'web' ? (
         <RefreshControl refreshing={refreshing} onRefresh={() => void pullToRefresh()} tintColor={colors.primary} colors={[colors.primary]} />
       ) : undefined}
     >
+      <AppText accessibilityRole="header" variant="hero" color={colors.forest}>{ta.today}</AppText>
       {error ? <Notice alert>{error}</Notice> : null}
       {state.state === 'loading' ? <LoadingState /> : state.state === 'error' ? (
         <ErrorState message={errorMessage(state.error)} retry={retry} />

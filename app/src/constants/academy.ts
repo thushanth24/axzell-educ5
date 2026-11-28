@@ -17,7 +17,7 @@ const photo = (entry: string | undefined) => entry && /^https:\/\/[^\s]+$/.test(
 const teacherName = value(config.teacherName);
 const teacherBio = value(config.teacherBio);
 export const academy = {
-  name: value(config.name) ?? ta.brand,
+  name: (value(config.name) ?? ta.brand).replace(/\baxzell\s+education\b/gi, ta.brand),
   logo: photo(config.logo),
   teacher: teacherName && teacherBio ? { name: teacherName, bio: teacherBio, photo: photo(config.teacherPhoto) } : null,
   contact: value(config.contact),

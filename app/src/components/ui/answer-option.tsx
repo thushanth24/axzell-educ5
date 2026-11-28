@@ -35,14 +35,14 @@ export function AnswerOption({ text, letter, selected, choose, disabled }: {
 const styles = StyleSheet.create({
   option: {
     minHeight: 55, paddingHorizontal: 11, paddingVertical: 8, gap: 11, alignItems: 'center',
-    flexDirection: 'row', backgroundColor: colors.page, borderWidth: 1,
+    flexDirection: 'row', backgroundColor: colors.input, borderWidth: 1,
     borderColor: colors.lineStrong, borderRadius: radius.control,
   },
   selected: { backgroundColor: colors.mint, borderColor: colors.primary },
   pressed: { opacity: 0.8 },
   letter: {
     minWidth: 32, minHeight: 32, paddingHorizontal: 4, justifyContent: 'center', alignItems: 'center',
-    borderRadius: 9, backgroundColor: colors.paper,
+    borderRadius: 9, backgroundColor: colors.sage,
   },
   letterSelected: { backgroundColor: colors.primaryDark },
 });

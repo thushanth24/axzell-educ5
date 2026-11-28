@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   BookOpen,
   CircleCheck,
-  Gift,
   Play,
   Smartphone,
 } from "lucide-react";
@@ -17,7 +16,7 @@ import { ta } from "@/constants/tamil";
 import { TopicGrid } from "@/features/resources/topic-grid";
 import { PracticeSteps } from "./practice-steps";
 
-const benefitIcons = [Gift, CircleCheck, BookOpen, Play, Smartphone];
+const benefitIcons = [CircleCheck, BookOpen, Play, Smartphone];
 
 export function HomeScreen() {
   return (

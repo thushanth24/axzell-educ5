@@ -165,6 +165,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
   return (
     <>
       <ScreenContainer
+        decorated
         title={ta.question(index + 1, total)}
         subtitle={`${ta.grade(quiz.grade)} · ${answered} / ${total}`}
         back={requestBack}

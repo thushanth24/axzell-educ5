@@ -1,5 +1,5 @@
 export const colors = {
-  page: '#f4f5ef',
+  page: '#f4f8f6',
   paper: '#ffffff',
   white: '#ffffff',
   text: '#1b2c24',
@@ -9,6 +9,7 @@ export const colors = {
   primaryBright: '#198754',
   primaryDark: '#0e4f31',
   sage: '#eaf5ee',
+  input: '#f5f7f4',
   line: '#dfe6e0',
   lineStrong: '#c5d2c8',
   forest: '#0f2d23',

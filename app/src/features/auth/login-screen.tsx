@@ -1,16 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Animated,
+  BackHandler,
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText, Button, Notice, ui } from '@/components/ui/primitives';
+import { MintWaves } from '@/components/layout/mint-waves';
+import { AppText, Button, Icon, IconButton, Notice, ui } from '@/components/ui/primitives';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
 import { colors, font, radius } from '@/constants/theme';
 import { GradeSelection } from '@/features/grades/grade-selection';
+import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { normalizePhone } from '@/storage/student-session';
 import type { GradeLevel } from '@/types/education';
 import { useStudentSession } from './student-session-provider';
 
 const mark: number = require('../../../assets/images/axzell-mark.webp');
+const practiceArt: number = require('../../../assets/images/practice-art.webp');
+const otpArt: number = require('../../../assets/images/otp-art.webp');
+const OTP_LENGTH = 6;
+const RESEND_SECONDS = 30;
+const STEPS = ['phone', 'code', 'profile'] as const;
 
 export function LoginScreen() {
   const { confirmPhone, register } = useStudentSession();
@@ -21,15 +39,43 @@ export function LoginScreen() {
   const [grade, setGrade] = useState<GradeLevel>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [resendAt, setResendAt] = useState(0);
+  const [resendSeconds, setResendSeconds] = useState(0);
+  const [focusedField, setFocusedField] = useState<'phone' | 'code' | 'name' | null>(null);
   const pending = useRef(false);
+  const reduceMotion = useReduceMotion();
+  const lastStepIndex = useRef(0);
+  const [fade] = useState(() => new Animated.Value(1));
+  const [slide] = useState(() => new Animated.Value(0));
+
   const phoneNumber = normalizePhone(phone);
   const fullName = name.trim().replace(/\s+/g, ' ');
+  const stepIndex = STEPS.indexOf(step);
+
+  useEffect(() => {
+    if (lastStepIndex.current === stepIndex) return;
+    const forward = stepIndex > lastStepIndex.current;
+    lastStepIndex.current = stepIndex;
+    if (reduceMotion) {
+      fade.setValue(1);
+      slide.setValue(0);
+      return;
+    }
+    fade.setValue(0.35);
+    slide.setValue(forward ? 18 : -18);
+    const useNativeDriver = Platform.OS !== 'web';
+    const entrance = Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver }),
+      Animated.timing(slide, { toValue: 0, duration: 220, useNativeDriver }),
+    ]);
+    entrance.start();
+    return () => entrance.stop();
+  }, [fade, slide, stepIndex, reduceMotion]);
 
   function back() {
     if (pending.current) return;
     Keyboard.dismiss();
-    setFocused(false);
+    setFocusedField(null);
     setError(undefined);
     setStep(step === 'profile' ? 'code' : 'phone');
   }
@@ -39,7 +85,7 @@ export function LoginScreen() {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!pending.current) {
         setError(undefined);
-        setFocused(false);
+        setFocusedField(null);
         setStep(step === 'profile' ? 'code' : 'phone');
       }
       return true;
@@ -47,16 +93,42 @@ export function LoginScreen() {
     return () => subscription.remove();
   }, [step]);
 
+  useEffect(() => {
+    if (step !== 'code' || !resendAt) return;
+    const timer = setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+      setResendSeconds(seconds);
+      if (!seconds) clearInterval(timer);
+    }, 200);
+    return () => clearInterval(timer);
+  }, [resendAt, step]);
+
+  function startResendTimer() {
+    setResendAt(Date.now() + RESEND_SECONDS * 1000);
+    setResendSeconds(RESEND_SECONDS);
+  }
+
+  function resend() {
+    if (pending.current || Date.now() < resendAt) return;
+    setCode('');
+    setError(undefined);
+    startResendTimer();
+  }
+
   async function submit() {
     if (pending.current) return;
     setError(undefined);
-    if (!phoneNumber) { setError(ta.invalidPhone); return; }
+    if (!phoneNumber) {
+      setError(ta.invalidPhone);
+      return;
+    }
     if (step === 'phone') {
       Keyboard.dismiss();
-      setFocused(false);
+      setFocusedField(null);
       setCode('');
       setName('');
       setGrade(undefined);
+      startResendTimer();
       setStep('code');
       return;
     }
@@ -64,12 +136,12 @@ export function LoginScreen() {
     if (step === 'profile' && (!fullName || !grade)) return;
 
     Keyboard.dismiss();
-    setFocused(false);
+    setFocusedField(null);
     pending.current = true;
     setBusy(true);
     try {
       if (step === 'code') {
-        if (!await confirmPhone(phoneNumber)) setStep('profile');
+        if (!(await confirmPhone(phoneNumber))) setStep('profile');
       } else if (grade) {
         await register(phoneNumber, fullName, grade);
       }
@@ -82,14 +154,38 @@ export function LoginScreen() {
   }
 
   const disabled = step === 'phone' ? !phone.trim() : step === 'code' ? !code : !fullName || !grade;
-  const field = {
-    style: [styles.input, focused && styles.inputFocused],
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
-    selectionColor: colors.primary,
-  };
+
   return (
     <SafeAreaView style={styles.screen}>
+      <MintWaves tall />
+      <MintWaves edge="bottom" tall />
+      <View style={styles.topBar}>
+        <View style={styles.topBarSide}>
+          {step !== 'phone' ? (
+            <IconButton
+              label={step === 'code' ? ta.editPhone : ta.back}
+              icon="chevron-back"
+              tone="ghost"
+              disabled={busy}
+              onPress={back}
+            />
+          ) : null}
+        </View>
+        <View style={styles.stepDots} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: 3, now: stepIndex + 1 }}>
+          {STEPS.map((item, idx) => (
+            <View
+              key={item}
+              style={[
+                styles.stepDot,
+                idx === stepIndex && styles.stepDotActive,
+                idx < stepIndex && styles.stepDotDone,
+              ]}
+            />
+          ))}
+        </View>
+        <View style={styles.topBarSide} />
+      </View>
+
       <KeyboardAvoidingView style={styles.frame} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerStyle={styles.scroll}
@@ -97,121 +193,281 @@ export function LoginScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.brand}>
-            <View style={styles.markTile}>
-              <Image
-                source={academy.logo ? { uri: academy.logo } : mark}
-                accessible={false}
-                resizeMode="contain"
-                style={styles.mark}
-              />
+          <Animated.View style={[styles.cardWrap, step !== 'profile' && styles.authSpacing, { opacity: fade, transform: [{ translateX: slide }] }]}>
+            {step === 'profile' ? (
+              <View style={styles.brandHeader}>
+                <View style={styles.markTile}>
+                  <Image
+                    source={academy.logo ? { uri: academy.logo } : mark}
+                    accessible={false}
+                    resizeMode="contain"
+                    style={styles.mark}
+                  />
+                </View>
+                <AppText variant="title" color={colors.primaryDark} style={ui.centerText}>{academy.name}</AppText>
+              </View>
+            ) : null}
+
+            <View style={styles.headerBlock}>
+              {step === 'phone' ? (
+                <>
+                  <Image source={practiceArt} resizeMode="contain" accessible={false} style={styles.practiceArt} />
+                  <AppText variant="title" accessibilityRole="header" color={colors.primaryDark} style={styles.signInName}>
+                    {academy.name.toLocaleLowerCase('en')}
+                  </AppText>
+                  <AppText color={colors.muted} style={styles.intro}>{ta.homeIntro}</AppText>
+                </>
+              ) : step === 'code' ? (
+                <>
+                  <Image source={otpArt} resizeMode="contain" accessible={false} style={styles.otpArt} />
+                  <AppText variant="hero" accessibilityRole="header" color={colors.forest} style={ui.centerText}>{ta.otpCode}</AppText>
+                  <AppText color={colors.muted} style={styles.number}>{phoneNumber}</AppText>
+                </>
+              ) : <AppText variant="hero" accessibilityRole="header" color={colors.forest} style={ui.centerText}>{ta.profileSetup}</AppText>}
             </View>
-            <AppText variant="label" color={colors.forest} style={styles.brandName}>
-              {academy.name}
-            </AppText>
-          </View>
-          <View style={styles.content}>
-            <AppText variant="hero" accessibilityRole="header" color={colors.textStrong}>
-              {step === 'phone' ? ta.signIn : step === 'code' ? ta.otpCode : ta.profileSetup}
-            </AppText>
 
             {step === 'phone' ? (
               <View style={ui.stackSmall}>
-                <AppText variant="label">{ta.phoneNumber}</AppText>
+                <View style={[styles.inputBox, focusedField === 'phone' && styles.inputBoxFocused]}>
+                  <Icon
+                    name="call-outline"
+                    size={19}
+                    color={focusedField === 'phone' ? colors.primaryDark : colors.muted}
+                  />
+                  <View style={styles.inputDivider} />
+                  <TextInput
+                    style={styles.textInput}
+                    accessibilityLabel={ta.phoneNumber}
+                    placeholder="077 123 4567"
+                    placeholderTextColor={colors.muted}
+                    autoComplete="tel"
+                    keyboardType="phone-pad"
+                    maxLength={26}
+                    selectionColor={colors.primary}
+                    onFocus={() => setFocusedField('phone')}
+                    onBlur={() => setFocusedField(null)}
+                    value={phone}
+                    onChangeText={setPhone}
+                    onSubmitEditing={() => void submit()}
+                  />
+                </View>
+              </View>
+            ) : step === 'code' ? (
+              <View style={styles.otpRow}>
+                <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.otpCells}>
+                  {Array.from({ length: OTP_LENGTH }, (_, idx) => {
+                    const digit = code[idx] ?? '';
+                    const isCurrent = (!code && idx === 0) || (focusedField === 'code' && code.length === idx);
+                    return (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.otpCell,
+                          digit !== '' && styles.otpCellFilled,
+                          isCurrent && styles.otpCellActive,
+                        ]}
+                      >
+                        <AppText variant="title" color={colors.textStrong} style={styles.otpDigit}>
+                          {digit}
+                        </AppText>
+                      </View>
+                    );
+                  })}
+                </View>
                 <TextInput
-                  {...field}
-                  accessibilityLabel={ta.phoneNumber}
-                  placeholder="077 123 4567"
-                  placeholderTextColor={colors.muted}
-                  autoComplete="tel"
-                  keyboardType="phone-pad"
-                  maxLength={26}
-                  value={phone}
-                  onChangeText={setPhone}
+                  style={styles.hiddenOtpInput}
+                  accessibilityLabel={ta.otpCode}
+                  autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
+                  textContentType="oneTimeCode"
+                  keyboardType="number-pad"
+                  maxLength={OTP_LENGTH}
+                  editable={!busy}
+                  caretHidden
+                  onFocus={() => setFocusedField('code')}
+                  onBlur={() => setFocusedField(null)}
+                  value={code}
+                  onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
                   onSubmitEditing={() => void submit()}
                 />
               </View>
-            ) : step === 'code' ? (
-              <>
-                <AppText variant="small" color={colors.muted} style={styles.number}>{phoneNumber}</AppText>
-                <TextInput
-                  {...field}
-                  accessibilityLabel={ta.otpCode}
-                  style={[field.style, styles.codeInput]}
-                  autoComplete="off"
-                  keyboardType="number-pad"
-                  maxLength={12}
-                  editable={!busy}
-                  value={code}
-                  onChangeText={(value) => setCode(value.replace(/\D/g, ''))}
-                  onSubmitEditing={() => void submit()}
-                />
-                <AppText variant="small" color={colors.muted}>{ta.otpDemo}</AppText>
-              </>
             ) : (
-              <>
+              <View style={styles.profileSection}>
                 <View style={ui.stackSmall}>
-                  <AppText variant="label">{ta.studentName}</AppText>
-                  <TextInput
-                    {...field}
-                    accessibilityLabel={ta.studentName}
-                    autoComplete="name"
-                    autoCapitalize="words"
-                    maxLength={80}
-                    editable={!busy}
-                    value={name}
-                    onChangeText={setName}
-                  />
+                  <AppText variant="label" color={colors.textStrong}>
+                    {ta.studentName}
+                  </AppText>
+                  <View style={[styles.inputBox, focusedField === 'name' && styles.inputBoxFocused]}>
+                    <Icon
+                      name="person-outline"
+                      size={19}
+                      color={focusedField === 'name' ? colors.primaryDark : colors.muted}
+                    />
+                    <TextInput
+                      style={styles.textInput}
+                      accessibilityLabel={ta.studentName}
+                      autoComplete="name"
+                      autoCapitalize="words"
+                      maxLength={80}
+                      editable={!busy}
+                      selectionColor={colors.primary}
+                      onFocus={() => setFocusedField('name')}
+                      onBlur={() => setFocusedField(null)}
+                      value={name}
+                      onChangeText={setName}
+                    />
+                  </View>
                 </View>
                 <GradeSelection selectGrade={setGrade} selectedGrade={grade} disabled={busy} />
-              </>
+              </View>
             )}
+
             {error ? <Notice alert>{error}</Notice> : null}
+
             <Button
               label={step === 'phone' ? ta.continueLabel : step === 'code' ? ta.confirmCode : ta.createProfile}
+              icon={step === 'profile' ? 'checkmark-circle-outline' : 'arrow-forward'}
+              iconPosition="end"
               style={styles.action}
               disabled={disabled}
               busy={busy}
               onPress={() => void submit()}
             />
-            {step !== 'phone' ? (
+            {step === 'code' ? (
               <Button
-                label={step === 'code' ? ta.editPhone : ta.back}
                 variant="plain"
-                style={styles.secondaryAction}
-                disabled={busy}
-                onPress={back}
+                label={resendSeconds > 0 ? `${ta.resendCode} · 00:${String(resendSeconds).padStart(2, '0')}` : ta.resendCode}
+                disabled={resendSeconds > 0 || busy}
+                onPress={resend}
+                style={styles.resend}
               />
             ) : null}
-          </View>
+          </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
+const cardShadow = Platform.select({
+  ios: {
+    shadowColor: '#0b1e16',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  android: { elevation: 2 },
+  default: { boxShadow: '0 3px 10px #0b1e160e' },
+});
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
+    minHeight: 48,
+    paddingHorizontal: 16,
+  },
+  topBarSide: { width: 44, alignItems: 'flex-start' },
+  stepDots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stepDot: { width: 18, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong },
+  stepDotDone: { backgroundColor: colors.primary },
+  stepDotActive: { width: 28, backgroundColor: colors.primaryDark },
   frame: { flex: 1 },
   scroll: {
-    flexGrow: 1, width: '100%', maxWidth: 430, alignSelf: 'center', justifyContent: 'center',
-    paddingHorizontal: 24, paddingTop: 24, paddingBottom: 56, gap: 23,
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 36,
   },
-  brand: { alignItems: 'center', gap: 10 },
-  brandName: { fontSize: 17, lineHeight: 24, textAlign: 'center' },
+  cardWrap: {
+    gap: 19,
+  },
+  authSpacing: { gap: 25 },
+  brandHeader: { alignItems: 'center', gap: 4 },
   markTile: {
-    width: 88, height: 88, borderRadius: 22, backgroundColor: colors.paper, borderColor: colors.lineStrong,
-    borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+    width: 63,
+    height: 63,
+    borderRadius: 17,
+    backgroundColor: colors.white,
+    borderColor: colors.lineStrong,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+    ...cardShadow,
   },
-  mark: { width: 64, height: 64 },
-  content: { gap: 12 },
-  input: {
-    minHeight: 50, paddingHorizontal: 13, paddingVertical: 9, fontFamily: font.medium, fontSize: 16,
-    color: colors.textStrong, backgroundColor: colors.page, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.icon,
+  mark: { width: 45, height: 45 },
+  headerBlock: { gap: 12, alignItems: 'center' },
+  signInName: { textAlign: 'center', fontSize: 23, lineHeight: 32 },
+  intro: { textAlign: 'center', maxWidth: 300 },
+  practiceArt: { width: '58%', maxWidth: 190, height: 105 },
+  otpArt: { width: 94, height: 79 },
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 52,
+    paddingHorizontal: 14,
+    gap: 10,
+    backgroundColor: colors.input,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    borderRadius: radius.control,
   },
-  inputFocused: { borderColor: colors.primary, backgroundColor: colors.paper },
-  codeInput: { letterSpacing: 2, fontVariant: ['tabular-nums'] },
-  action: { marginTop: 2 },
-  secondaryAction: { alignSelf: 'center', minHeight: 44, marginTop: -5 },
-  number: { fontVariant: ['tabular-nums'] },
+  inputBoxFocused: {
+    borderWidth: 1.5,
+    borderColor: colors.primaryDark,
+    backgroundColor: colors.white,
+  },
+  inputDivider: { width: 1, height: 20, backgroundColor: colors.lineStrong },
+  textInput: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: 10,
+    fontFamily: font.medium,
+    fontSize: 16,
+    color: colors.textStrong,
+  },
+  otpRow: { position: 'relative' },
+  otpCells: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  otpCell: {
+    flex: 1,
+    height: 54,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  otpCellFilled: {
+    borderColor: colors.primary,
+    backgroundColor: colors.white,
+  },
+  otpCellActive: {
+    borderWidth: 2,
+    borderColor: colors.primaryDark,
+    backgroundColor: colors.white,
+  },
+  otpDigit: { fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'] },
+  hiddenOtpInput: {
+    ...StyleSheet.absoluteFill,
+    opacity: 0.02,
+    color: 'transparent',
+  },
+  profileSection: { gap: 16 },
+  action: { marginTop: 2, minHeight: 52, borderRadius: 17 },
+  resend: { marginTop: -10, minHeight: 44, alignSelf: 'center' },
+  number: { textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

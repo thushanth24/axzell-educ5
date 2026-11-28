@@ -50,7 +50,7 @@ export default function PracticeHub() {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link className="text-link" href="/resources/math">
-                {math.freeMathLesson}
+                {math.lessonLink}
                 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>

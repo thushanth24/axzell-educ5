@@ -72,8 +72,8 @@ export function MathScreen() {
       <label>{math.password}<input name="password" type="password" autoComplete="current-password" required /></label>
       <button className="button primary" disabled={state.busy}>{state.busy ? math.loading : math.signIn}</button>
       <div className={styles.freeLessonBox}>
-        <p>{math.freeMathPrompt}</p>
-        <Link className="button secondary" href="/resources/math">{math.freeMathLesson}</Link>
+        <p>{math.lessonPrompt}</p>
+        <Link className="button secondary" href="/resources/math">{math.lessonLink}</Link>
       </div>
     </form>}
     {state.screen === "dashboard" && dashboard && <>

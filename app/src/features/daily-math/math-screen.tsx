@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
-import { AppState, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AppState, Image, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
 import { ScreenContainer, screenStyles } from '@/components/layout/screen-container';
-import { SectionBanner } from '@/components/layout/section-banner';
 import { AnswerOption } from '@/components/ui/answer-option';
 import { Overlay } from '@/components/ui/overlay';
-import { AppText, Button, Icon, IconButton, Notice, Panel, ui } from '@/components/ui/primitives';
+import { AppText, Button, Icon, IconButton, Notice, Panel, ui, type IconName } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { QuestionGrid } from '@/components/ui/question-grid';
 import { colors, font, radius } from '@/constants/theme';
@@ -13,11 +12,14 @@ import type { Result } from '@math/session';
 import { math } from '@math/tamil';
 import { newMathSession } from './math-client';
 
+const mathArt: number = require('../../../assets/images/mathematics-art.webp');
+
 export function MathScreen({ profileId }: { profileId: number }) {
   const [session] = useState(() => newMathSession(profileId));
   const state = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [modal, setModal] = useState<'navigator' | 'submit' | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
@@ -49,13 +51,17 @@ export function MathScreen({ profileId }: { profileId: number }) {
   async function signIn() {
     if (state.busy || !email.trim() || !password) return;
     await session.signIn(email, password);
-    if (session.snapshot().screen !== 'sign-in') setPassword('');
+    if (session.snapshot().screen !== 'sign-in') {
+      setPassword('');
+      setPasswordVisible(false);
+    }
   }
 
   return (
     <>
       <ScreenContainer
         tab
+        decorated
         title={inExercise ? `${math.question} ${state.index + 1} / ${exercise.questions.length}` : math.tab}
         subtitle={inExercise ? `${math.answered} ${answered} / ${exercise.questions.length}` : undefined}
         back={inExercise ? () => { if (!state.busy) session.back(); } : undefined}
@@ -117,7 +123,7 @@ export function MathScreen({ profileId }: { profileId: number }) {
 
         {state.screen === 'sign-in' ? (
           <>
-            <SectionBanner title={math.title} intro={math.intro} icon="calculator-outline" tone="teal" />
+            <MathPracticeBanner />
             <Panel>
               <View style={styles.accountBadge}>
                 <Icon name="key-outline" size={14} color={colors.yellowText} />
@@ -125,37 +131,53 @@ export function MathScreen({ profileId }: { profileId: number }) {
                   {math.schoolAccountRequired}
                 </AppText>
               </View>
-              <AppText accessibilityRole="header" variant="heading">
+              <AppText accessibilityRole="header" variant="title" color={colors.forest}>
                 {math.signIn}
               </AppText>
               <View style={ui.stackSmall}>
                 <AppText variant="label">{math.email}</AppText>
-                <TextInput
-                  accessibilityLabel={math.email}
-                  style={styles.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  autoComplete="email"
-                  keyboardType="email-address"
-                  autoCorrect={false}
-                  autoCapitalize="none"
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordInput.current?.focus()}
-                />
+                <View style={styles.field}>
+                  <Icon name="mail-outline" size={18} color={colors.muted} />
+                  <TextInput
+                    accessibilityLabel={math.email}
+                    placeholder={math.email}
+                    placeholderTextColor={colors.muted}
+                    style={styles.input}
+                    value={email}
+                    onChangeText={setEmail}
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordInput.current?.focus()}
+                  />
+                </View>
               </View>
               <View style={ui.stackSmall}>
                 <AppText variant="label">{math.password}</AppText>
-                <TextInput
-                  ref={passwordInput}
-                  accessibilityLabel={math.password}
-                  style={styles.input}
-                  value={password}
-                  onChangeText={setPassword}
-                  autoComplete="current-password"
-                  secureTextEntry
-                  returnKeyType="go"
-                  onSubmitEditing={() => void signIn()}
-                />
+                <View style={styles.field}>
+                  <Icon name="lock-closed-outline" size={18} color={colors.muted} />
+                  <TextInput
+                    ref={passwordInput}
+                    accessibilityLabel={math.password}
+                    placeholder={math.password}
+                    placeholderTextColor={colors.muted}
+                    style={styles.input}
+                    value={password}
+                    onChangeText={setPassword}
+                    autoComplete="current-password"
+                    secureTextEntry={!passwordVisible}
+                    returnKeyType="go"
+                    onSubmitEditing={() => void signIn()}
+                  />
+                  <IconButton
+                    label={passwordVisible ? math.hidePassword : math.showPassword}
+                    icon={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
+                    tone="ghost"
+                    onPress={() => setPasswordVisible(!passwordVisible)}
+                  />
+                </View>
               </View>
               <Button
                 label={math.signIn}
@@ -171,7 +193,7 @@ export function MathScreen({ profileId }: { profileId: number }) {
 
         {state.screen === 'dashboard' && dashboard ? (
           <>
-            <SectionBanner title={math.title} intro={dashboard.grade ? math.grade(dashboard.grade) : math.intro} icon="calculator-outline" tone="teal" />
+            <MathPracticeBanner grade={dashboard.grade ?? undefined} />
             <Panel>
               <View style={styles.row}>
                 <AppText accessibilityRole="header" variant="heading">
@@ -294,6 +316,36 @@ export function MathScreen({ profileId }: { profileId: number }) {
   );
 }
 
+function MathPracticeBanner({ grade }: { grade?: 4 | 5 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const showArt = width / fontScale >= 350;
+  const details: readonly [IconName, string][] = [
+    ['school-outline', grade ? math.grade(grade) : math.supportedGrades],
+    ['clipboard-outline', math.practiceCount],
+    ['checkmark-circle-outline', math.pointsPerAnswer],
+  ];
+
+  return (
+    <BrandSurface style={styles.studyBanner}>
+      <View style={ui.row}>
+        <View style={styles.bannerIcon}><Icon name="calculator-outline" size={23} color={colors.onForest} /></View>
+        <AppText accessibilityRole="header" variant="title" color={colors.white} style={ui.grow}>{math.title}</AppText>
+      </View>
+      <View style={styles.bannerDetails}>
+        <View style={[ui.grow, ui.stackSmall]}>
+          {details.map(([icon, label]) => (
+            <View key={icon} style={ui.row}>
+              <Icon name={icon} size={17} color={colors.onForest} />
+              <AppText variant="small" color={colors.onForest} style={ui.grow}>{label}</AppText>
+            </View>
+          ))}
+        </View>
+        {showArt && <Image source={mathArt} resizeMode="contain" accessible={false} style={styles.mathArt} />}
+      </View>
+    </BrandSurface>
+  );
+}
+
 function ResultView({ result, back }: { result: Result; back: () => void }) {
   return (
     <>
@@ -338,6 +390,13 @@ function ResultView({ result, back }: { result: Result; back: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  studyBanner: { backgroundColor: '#10503d', padding: 17, gap: 10 },
+  bannerIcon: {
+    width: 44, height: 44, borderRadius: radius.icon, borderWidth: 1, borderColor: colors.forestLine,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff14',
+  },
+  bannerDetails: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  mathArt: { width: '35%', maxWidth: 150, height: 87 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   navRow: { flexDirection: 'row', gap: 10 },
   prevBtn: { flex: 1, minWidth: 0 },
@@ -354,14 +413,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.yellowLine,
   },
-  input: {
+  field: {
     minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
     borderWidth: 1,
     borderColor: colors.lineStrong,
     borderRadius: radius.control,
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
+    backgroundColor: colors.input,
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: 9,
     color: colors.text,
-    backgroundColor: colors.page,
     fontFamily: font.regular,
     fontSize: 15,
   },

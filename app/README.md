@@ -1,4 +1,4 @@
-# Axzell Education mobile
+# axzell education mobile
 
 A native Tamil scholarship practice app for Sri Lankan Grade 4 and Grade 5 students. It uses the website's visual identity, sample questions, and shared Supabase quiz operations.
 
@@ -29,7 +29,7 @@ Copy `.env.example` to `.env.local` and restart Metro after editing it.
 
 | Setting | Use |
 | --- | --- |
-| `EXPO_PUBLIC_QUIZ_DATA_MODE` | Leave blank for credential-free development, set `mock` explicitly for a demo build, or set `supabase` for production. |
+| `EXPO_PUBLIC_QUIZ_DATA_MODE` | Leave blank for development without credentials, set `mock` explicitly for a demo build, or set `supabase` for production. |
 | `EXPO_PUBLIC_SUPABASE_URL` | URL of the **same** project configured in the website. |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The same public publishable key. A legacy anonymous JWT is accepted on runtimes with Base64 decoding support. |
 
@@ -47,7 +47,7 @@ Development without a mode or Supabase settings opens the labelled demo. Each gr
 | --- | --- |
 | `/` | Welcome, illustration, daily motivation, grade shortcuts, and benefits. |
 | `/practice` | Grade 4 and Grade 5 selection. |
-| `/about` | Purpose, free daily learning, app version, and supplied academy details. |
+| `/about` | Purpose, daily practice, app version, and supplied academy details. |
 | `/grade/[grade]` | Sri Lankan date, 20-question quiz status, and start, resume, or reopen results. |
 | `/quiz/[grade]` | One question per screen, previous and next controls, question navigator, image enlargement, and Tamil confirmation when submitting or leaving an unfinished attempt. The bottom tabs are outside the quiz stack. |
 | `/results/[grade]` | Points, percentage, answer counts, and encouragement. |

@@ -64,7 +64,7 @@ export function AboutScreen() {
           {ta.about}
         </AppText>
         <View style={styles.grouped}>
-          <InfoRow icon="book-outline" text={ta.aboutFree} />
+          <InfoRow icon="book-outline" text={ta.aboutPractice} />
           <InfoRow icon="phone-portrait-outline" text={ta.offlineAccess} divider />
         </View>
       </View>
