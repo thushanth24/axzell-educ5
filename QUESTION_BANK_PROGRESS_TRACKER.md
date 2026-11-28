@@ -15,8 +15,8 @@ The phase order follows section 27 of the brief. Check off work when the accepta
 | Phase | Depends on | Status | Completion evidence |
 | --- | --- | --- | --- |
 | 1. Repository analysis, architecture and database foundation | — | Complete | 94 local database assertions, passing app baselines and verified hosted migration |
-| 2. Question bank and taxonomy | 1 | Verified locally | 68 database assertions, passing app tests and browser smoke test |
-| 3. JSON import and duplicate detection | 2 | Pending | Pending |
+| 2. Question bank and taxonomy | 1 | Complete | Local implementation and browser verification, plus verified hosted Supabase migration |
+| 3. JSON import and duplicate detection | 2 | Complete | Browser import workflow, 19 web tests, 42 Phase 3 database assertions, and verified hosted Supabase migration |
 | 4. Review, approval and versioning | 2–3 | Pending | Pending |
 | 5. Deterministic engine and initial templates | 2–4 | Pending | Pending |
 | 6. Generator interface and template management | 3–5 | Pending | Pending |
@@ -121,18 +121,26 @@ Brief sections 4–6, 24–25.
 
 The [Phase 2 migration](web/supabase/migrations/20261129000200_question_bank_management.sql) retains existing unclassified legacy questions and adds five categories and 12 topics or subtopics. Classification is required for new drafts and edits. Slugs and topic ancestry are fixed after creation so export identifiers and existing links remain stable. Restoring an archived version returns it to draft. JSON downloads cover one question or one filtered page and use zero-based answer indices. Legacy downloads can contain null classification fields that will need mapping during import.
 
-Run [the Phase 2 database tests](web/supabase/tests/question-bank-management.mjs) using the disposable PGlite setup from Phase 1. Copy this script to the same temporary package directory and pass the absolute path to `web/supabase`. Apply the Phase 2 migration before releasing the new admin routes to a hosted environment. Hosted migration and app deployment remain pending.
+Run [the Phase 2 database tests](web/supabase/tests/question-bank-management.mjs) using the disposable PGlite setup from Phase 1. Copy this script to the same temporary package directory and pass the absolute path to `web/supabase`.
+
+On 29 November 2026, applied migration `20261129000200` to the hosted `scholarship` Supabase project. Verified the migration history, five categories, 12 topics or subtopics, 40 legacy drafts, RLS, and the seven admin RPC grants. A read-only administrator-role smoke test passed for taxonomy, filtered listing and export. The anonymous taxonomy request returned HTTP 401. Both student quiz RPC requests returned HTTP 200 with no published quiz. Before-and-after checksums for quiz content and membership matched, as did the student profile and Daily Mathematics attempt counts.
+
+The user confirmed that the website is published through Netlify and handles web hosting. The Netlify deployment revision was outside this verification.
 
 ## Phase 3. JSON import and duplicate detection
 
 Brief sections 7, 12, 24–26.
 
-- [ ] Publish JSON schema version 1 and a downloadable sample import file. Support upload and paste, dry-run validation, previews, taxonomy mapping, row selection, explicit confirmation, import results, downloadable validation errors and batch history.
-- [ ] Validate supported schema version and structure, grade, language, difficulty, taxonomy, question, explanation, image metadata, four distinct non-empty options, answer index and provenance. Convert zero-based JSON indices explicitly at the existing option-position/ID boundary. Share structural validation across manual, import and generator paths.
-- [ ] Use Tamil Unicode normalization and deterministic hashing. Preserve meaningful Tamil characters, mathematical symbols and units. Detect exact duplicates across option permutations, including the normalized correct option. Add a canonical template/version/parameter fingerprint for generated content.
-- [ ] Enforce exact uniqueness at the database boundary within the documented scope. Detect duplicates within the input and against stored questions. Flag near matches for human review with a configurable threshold and indexed similarity queries.
-- [ ] Import selected valid rows as pending review, even when other rows are invalid. Use configurable size and row limits, batching and an idempotent commit path. Revalidate at confirmation and handle concurrent uploads and retries without duplicate rows or misleading reports.
-- [ ] Verify repeated and concurrent uploads, partial acceptance, index conversion, option reorderings, Tamil normalization, similar-but-distinct questions and large files. Benchmark the duplicate lookup with representative volume.
+- [x] Publish JSON schema version 1 and a downloadable sample import file. Support upload and paste, dry-run validation, previews, taxonomy mapping, row selection, explicit confirmation, import results, downloadable validation errors and batch history.
+- [x] Validate supported schema version and structure, grade, language, difficulty, taxonomy, question, explanation, image metadata, four distinct non-empty options, answer index and provenance. Convert zero-based JSON indices explicitly at the existing option-position/ID boundary. Share structural validation across manual, import and generator paths.
+- [x] Use Tamil Unicode normalization and deterministic hashing. Preserve meaningful Tamil characters, mathematical symbols and units. Detect exact duplicates across option permutations, including the normalized correct option. Add a canonical template/version/parameter fingerprint for generated content.
+- [x] Enforce exact uniqueness at the database boundary within the documented scope. Detect duplicates within the input and against stored questions. Flag near matches for human review with a configurable threshold and indexed similarity queries.
+- [x] Import selected valid rows as pending review, even when other rows are invalid. Use configurable size and row limits, batching and an idempotent commit path. Revalidate at confirmation and handle concurrent uploads and retries without duplicate rows or misleading reports.
+- [x] Verify repeated and concurrent uploads, partial acceptance, index conversion, option reorderings, Tamil normalization, similar-but-distinct questions and large files. Benchmark the duplicate lookup with representative volume.
+
+The import defaults to 2 MiB and 500 rows. The supported configuration maxima are 3 MiB and 2,000 rows, with a 4 MiB Server Action request limit to fit multipart overhead. The browser retains the selected file or pasted text for remapping and confirmation. Template fingerprints block repeat parameter sets within the same grade even when wording changes. A confirmed batch binds its selection and chunk size to a digest, checks payloads on retry, and can finalize once all selected rows have outcomes.
+
+The [Phase 3 migration](web/supabase/migrations/20261129000300_question_import_and_duplicates.sql) was applied to hosted Supabase on 29 November 2026. Verified the 40 legacy fingerprints, the two uniqueness indexes, the GiST trigram index, and RLS. Hosted administrator reads and an exact duplicate probe passed. Anonymous batch history returned HTTP 401. Before-and-after checksums matched for the existing quiz content and membership. The browser workflow used a disposable database. Netlify remains user-managed.
 
 ## Phase 4. Review, approval and versioning
 
@@ -231,3 +239,7 @@ Brief sections 20–26, 28–30. Complete the client contract work with Phases 7
 | 2026-11-29 | 2 | Disposable PostgreSQL 17.5 regression suites | Phase 2 passed 68 assertions and Phase 1 passed all 94 again. Checks covered malformed content, role restrictions, published quiz and score preservation, taxonomy hierarchy and deactivation, archive/restore, Tamil search, pagination and export. |
 | 2026-11-29 | 2 | Web production build and Chromium on loopback | Auth and REST stubs exercised the actual database functions. Browser checks passed for sign-in, creating and editing a Tamil draft, preview, single and filtered-page JSON downloads, archive/restore, pagination, Tamil search, category/topic creation and a 390 px viewport. |
 | 2026-11-29 | 2 | Application regression checks | Web 11/11 and mobile 10/10 tests passed. Lint and type checks passed for both apps, and the web production build passed. |
+| 2026-11-29 | 2 | Hosted migration and RPC smoke tests | Supabase migration `20261129000200` is recorded and verified. Taxonomy and legacy drafts are present, protected reads passed under the administrator role, and existing quiz data was preserved. |
+| 2026-11-29 | 3 | Shared validation, normalization and schema v1 | Added shared validation, Tamil NFC normalization, option-permutation-invariant SHA-256 hashing, template fingerprinting, schema v1 and sample JSON routes, and Bulk Import workspace with taxonomy mapping and batch history. |
+| 2026-11-29 | 3 | Disposable PostgreSQL 17.5 and web verification | Phase 3 passed 42 assertions. A 1,000-row batch took 2.20 seconds, and 50 near-match lookups across 50,043 questions took 0.87 seconds using the trigram index. All 19 web tests, lint, type checking and the web production build passed. Phase 1 and Phase 2 regression suites passed again. |
+| 2026-11-29 | 3 | Chromium and hosted verification | Chromium passed a 1,300,777-byte upload, taxonomy mapping, report download, partial import into pending review, batch history, paste and template duplicate blocking. Hosted migration `20261129000300` and its read-only smoke tests passed. |

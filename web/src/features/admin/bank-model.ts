@@ -1,5 +1,22 @@
 export const bankPath = "/admin/question-bank";
+export const importPath = "/admin/question-import";
 export const taxonomyPath = "/admin/question-taxonomy";
+
+export type ImportBatchRow = {
+  id: string;
+  filename: string | null;
+  schema_version: number;
+  status: "processing" | "completed" | "partial" | "failed";
+  total_rows: number;
+  valid_rows: number;
+  selected_rows: number;
+  imported_count: number;
+  duplicate_count: number;
+  error_count: number;
+  near_match_threshold: number;
+  created_at: string;
+  completed_at: string | null;
+};
 
 export const difficulties = { easy: "Easy", medium: "Medium", hard: "Hard" };
 export const questionStatuses = {

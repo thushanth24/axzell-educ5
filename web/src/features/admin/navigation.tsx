@@ -1,9 +1,9 @@
 "use client";
 
-import { Calculator, ClipboardList, FolderTree, LayoutDashboard, LibraryBig, UsersRound } from "lucide-react";
+import { Calculator, ClipboardList, FileUp, FolderTree, LayoutDashboard, LibraryBig, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { bankPath, taxonomyPath } from "./bank-model";
+import { bankPath, importPath, taxonomyPath } from "./bank-model";
 
 const links = [
   { href: "/admin", label: "Overview", Icon: LayoutDashboard },
@@ -14,6 +14,7 @@ const links = [
 
 const contentLinks = [
   { href: bankPath, label: "Question Bank", Icon: LibraryBig },
+  { href: importPath, label: "Bulk Import", Icon: FileUp },
   { href: taxonomyPath, label: "Categories and Topics", Icon: FolderTree },
 ];
 

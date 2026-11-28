@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test tests/quiz.test.mjs tests/daily-math.test.mjs"
+    "test": "tsc -p tsconfig.test.json && node --test tests/quiz.test.mjs tests/daily-math.test.mjs tests/question-import.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

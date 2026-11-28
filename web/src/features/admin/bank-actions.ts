@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/admin";
+import { validateQuestionContent } from "@/lib/question-bank/validation";
 import { readGrade, uuid, writeError } from "./data";
 import { bankPath, difficulties, taxonomyPath } from "./bank-model";
 import type { AdminFormState } from "./form";
@@ -40,31 +41,29 @@ export async function saveBankQuestion(_: AdminFormState, form: FormData): Promi
     return { error: "Choose a grade, category, topic and difficulty." };
   }
 
-  const text = field(form, "text");
-  const explanation = field(form, "explanation");
-  const options = [1, 2, 3, 4].map((n) => field(form, `option${n}`).normalize("NFC"));
-  const correct = Number(field(form, "correct"));
-  if (!text || text.length > 1600 || !explanation || explanation.length > 2000
-    || options.some((option) => !option || option.length > 300) || new Set(options).size !== 4
-    || ![1, 2, 3, 4].includes(correct)) {
-    return { error: "Enter a question, four different choices, the correct choice and an explanation." };
-  }
-  const image = field(form, "image");
-  const alt = field(form, "alt");
-  const youtube = field(form, "youtube");
-  const url = URL.canParse(image) ? new URL(image) : null;
-  if ((image && (url?.protocol !== "https:" || url.username || url.password || /\s|\\/.test(image)))
-    || image.length > 1000 || alt.length > 300 || Boolean(image) !== Boolean(alt)
-    || (youtube && !/^[\w-]{11}$/.test(youtube))) {
-    return { error: "Check the HTTPS image URL, alternative text or YouTube video ID." };
-  }
-  const { data, error } = await supabase.rpc("admin_save_bank_question", {
-    p_id: id || null, p_expected_version: expected || null, p_expected_at: timestamp, p_grade: grade,
-    p_category: category, p_topic: topic, p_difficulty: difficulty, p_text: text, p_options: options,
-    p_correct: correct, p_explanation: explanation, p_image: image || null, p_alt: alt || null, p_youtube: youtube || null,
-    p_source_reference: field(form, "sourceReference") || null, p_source_permission: field(form, "sourcePermission") || null,
+  const validated = validateQuestionContent({
+    grade,
+    language: "ta",
+    difficulty,
+    text: field(form, "text"),
+    options: [1, 2, 3, 4].map((n) => field(form, `option${n}`)),
+    correctOneBased: Number(field(form, "correct")),
+    explanation: field(form, "explanation"),
+    imageUrl: field(form, "image") || null,
+    imageAlt: field(form, "alt") || null,
+    youtubeId: field(form, "youtube") || null,
+    sourceReference: field(form, "sourceReference") || null,
+    sourcePermission: field(form, "sourcePermission") || null,
   });
-  if (error) return { error: writeError(error, "A conflicting change was saved. Reload and try again.") };
+  if (!validated.ok) return { error: validated.errors[0] };
+  const v = validated.value;
+  const { data, error } = await supabase.rpc("admin_save_bank_question", {
+    p_id: id || null, p_expected_version: expected || null, p_expected_at: timestamp, p_grade: v.grade,
+    p_category: category, p_topic: topic, p_difficulty: v.difficulty, p_text: v.text, p_options: v.options,
+    p_correct: v.correct, p_explanation: v.explanation, p_image: v.imageUrl, p_alt: v.imageAlt, p_youtube: v.youtubeId,
+    p_source_reference: v.sourceReference, p_source_permission: v.sourcePermission,
+  });
+  if (error) return { error: writeError(error, "An identical question already exists in this grade, or a conflicting change was saved.") };
   refreshBank();
   redirect(`${bankPath}/${data}?saved=1`);
 }

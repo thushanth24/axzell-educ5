@@ -14,6 +14,9 @@
     "src/lib/quiz/attempt-store.ts",
     "src/lib/quiz/date.ts",
     "src/lib/quiz/mock-provider.ts",
-    "src/lib/quiz/model.ts"
+    "src/lib/quiz/model.ts",
+    "src/lib/question-bank/normalization.ts",
+    "src/lib/question-bank/schema-v1.ts",
+    "src/lib/question-bank/validation.ts"
   ]
 }
