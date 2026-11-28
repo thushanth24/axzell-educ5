@@ -1,12 +1,20 @@
 "use client";
 
-import { Menu, Play, X } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardList, House, Info, Map, Menu, Play, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { isSiteSectionActive, siteLinks } from "@/constants/site-navigation";
 import { ta } from "@/constants/tamil";
 import { Brand, type BrandProps } from "./brand";
+
+const navigationIcons = {
+  "/": House,
+  "/practice": ClipboardList,
+  "/resources": BookOpen,
+  "/guide": Map,
+  "/about": Info,
+};
 
 export function Header({ name, logo }: BrandProps) {
   const path = usePathname();
@@ -55,6 +63,7 @@ export function Header({ name, logo }: BrandProps) {
           >
             {siteLinks.map(([href, label]) => {
               const active = isSiteSectionActive(path, href);
+              const Icon = navigationIcons[href];
               return (
                 <Link
                   href={href}
@@ -63,16 +72,12 @@ export function Header({ name, logo }: BrandProps) {
                   className={active ? "active" : undefined}
                   aria-current={path === href ? "page" : undefined}
                 >
-                  {label}
+                  <Icon className="mobile-nav-icon" size={19} aria-hidden="true" />
+                  <span>{label}</span>
+                  <ChevronRight className="mobile-nav-chevron" size={16} aria-hidden="true" />
                 </Link>
               );
             })}
-            {!inQuiz && path !== "/practice" && (
-              <Link href="/practice" onClick={close} className="button primary mobile-practice">
-                <Play size={14} fill="currentColor" aria-hidden="true" />
-                {ta.today}
-              </Link>
-            )}
           </nav>
           {!inQuiz && path !== "/practice" && (
             <Link href="/practice" className="button primary header-practice">

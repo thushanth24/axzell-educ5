@@ -635,16 +635,39 @@
 
 @media (max-width: 690px) {
   .portal-hero {
-    padding-block: 1.6rem 1.85rem;
+    padding-block: 1.25rem 1.45rem;
   }
   .portal-hero-inner {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .portal-hero h1 {
+    font-size: clamp(1.48rem, 5.65vw, 2.12rem);
+    line-height: 1.4;
+    text-wrap: wrap;
+  }
+  .portal-hero p {
+    margin-top: 0.45rem;
+    font-size: 1rem;
   }
   .portal-hero-emblem {
-    display: none;
+    grid-row: 1;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .portal-hero-emblem svg {
+    width: 22px;
+    height: 22px;
+  }
+  .portal-back {
+    min-height: 44px;
   }
   .portal-hero-scrim {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, var(--hero-scrim-mid) 68%, rgba(247, 250, 247, 0.78) 100%);
+    background: linear-gradient(115deg, #f9fbf9 12%, var(--hero-scrim-mid) 70%, var(--hero-scrim-end));
+  }
+  .portal-content {
+    padding-block: 1.25rem 2.5rem;
   }
   .lesson-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -677,7 +700,31 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .topic-card {
-    padding: 1.15rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem 0.7rem;
+    align-items: start;
+    padding: 0.9rem;
+    border-radius: 16px;
+  }
+  .topic-icon {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+  .topic-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+  .topic-card h3 {
+    margin-top: 0;
+    font-size: 1.03rem;
+  }
+  .topic-link {
+    grid-column: 2;
+    padding-top: 0.55rem;
+    margin-top: 0.25rem;
   }
   .faq-list summary {
     padding: 0.92rem 1rem;

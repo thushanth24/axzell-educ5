@@ -44,3 +44,23 @@
   color: var(--muted);
   font-size: .9rem;
 }
+
+@media (max-width: 560px) {
+  .panel input:not([type="radio"]) {
+    min-height: 48px;
+    width: 100%;
+    font-size: 1rem;
+    border-radius: 12px;
+  }
+
+  .panel > button,
+  .alert > button,
+  .freeLessonBox a {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .row > button {
+    flex: 1 1 auto;
+  }
+}
