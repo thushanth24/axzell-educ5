@@ -212,28 +212,32 @@ export function ReviewQueueWorkspace({ items }: { items: ReviewQueueItem[] }) {
           </p>
 
           <div className="admin-bank-preview" style={{ marginTop: "0.75rem" }}>
-            <p lang="ta-LK">{item.text}</p>
-            {item.image_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img className="admin-bank-image" src={item.image_url} alt={item.image_alt ?? ""} loading="lazy" referrerPolicy="no-referrer" />
-            )}
-            <ol lang="ta-LK" className="admin-bank-options">
-              {item.options.map((opt, idx) => (
-                <li key={idx} data-correct={item.correct === idx + 1}>
-                  {opt ?? <span lang="en">Missing option</span>} {item.correct === idx + 1 && <span lang="en">(Correct)</span>}
-                </li>
-              ))}
-            </ol>
-            {item.explanation && (
-              <p lang="ta-LK"><strong>Explanation:</strong> {item.explanation}</p>
-            )}
+            <p lang="ta-LK" style={{ margin: 0, fontWeight: 600 }}>{item.text}</p>
+            <details className="admin-bank-details">
+              <summary>Preview choices &amp; explanation</summary>
+              <div className="admin-bank-fields" style={{ gridTemplateColumns: "1fr" }}>
+                {item.image_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="admin-bank-image" src={item.image_url} alt={item.image_alt ?? ""} loading="lazy" referrerPolicy="no-referrer" />
+                )}
+                <ol lang="ta-LK" className="admin-bank-options">
+                  {item.options.map((opt, idx) => (
+                    <li key={idx} data-correct={item.correct === idx + 1}>
+                      {opt ?? <span lang="en">Missing option</span>} {item.correct === idx + 1 && <span lang="en">(Correct)</span>}
+                    </li>
+                  ))}
+                </ol>
+                {item.explanation && (
+                  <p lang="ta-LK" style={{ margin: 0 }}><strong>Explanation:</strong> {item.explanation}</p>
+                )}
+                {(item.source_reference || item.source_permission) && (
+                  <p className="admin-muted" style={{ margin: 0 }}>
+                    Source: {item.source_reference ?? "—"} · Permission: {item.source_permission ?? "—"}
+                  </p>
+                )}
+              </div>
+            </details>
           </div>
-
-          {(item.source_reference || item.source_permission) && (
-            <p className="admin-muted" style={{ marginTop: "0.5rem" }}>
-              Source: {item.source_reference ?? "—"} · Permission: {item.source_permission ?? "—"}
-            </p>
-          )}
 
           {item.rejection_reason && (
             <p className="admin-error" style={{ marginTop: "0.35rem" }}>

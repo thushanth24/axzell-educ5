@@ -82,8 +82,10 @@ export function QuizBuilderWorkspace({
       </section>}
 
       <section className="admin-panel">
-        <h2>Manual quiz builder (Approved questions only)</h2>
-        <form action={manualAction} className="admin-form">
+        <details className="admin-bank-details" style={{ marginBottom: 0 }}>
+          <summary>Manual quiz builder (select approved questions)</summary>
+          <div className="admin-bank-fields" style={{ gridTemplateColumns: "1fr" }}>
+            <form action={manualAction} className="admin-form">
           <input type="hidden" name="quizId" value={quiz?.id ?? ""} />
           <input type="hidden" name="bankIds" value={selectedIds.join(",")} />
           <div className="admin-bank-fields">
@@ -160,6 +162,8 @@ export function QuizBuilderWorkspace({
             <Wrench size={17} aria-hidden />{manualPending ? "Saving..." : "Save managed quiz"}
           </button>}
         </form>
+          </div>
+        </details>
       </section>
     </div>
   );

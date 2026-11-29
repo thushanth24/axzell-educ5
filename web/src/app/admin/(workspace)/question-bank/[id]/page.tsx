@@ -65,31 +65,39 @@ export default async function BankQuestionPage({ params, searchParams }: {
         </section>
       )}
       {taxonomy && <section className="admin-panel">
-        <h2>Edit question</h2>
-        {question.status === "approved" && (
-          <p className="admin-muted">
-            Saving changes creates a new draft version (v{question.version + 1}) that requires re-review and re-approval. Existing published quizzes keep v{question.version}.
-          </p>
-        )}
-        <BankQuestionEditor key={question.version_id} question={question} taxonomy={taxonomy} />
+        <details className="admin-bank-details" style={{ marginBottom: 0 }}>
+          <summary>Edit question (creates new draft version)</summary>
+          <div className="admin-bank-fields" style={{ gridTemplateColumns: "1fr" }}>
+            {question.status === "approved" && (
+              <p className="admin-muted" style={{ margin: 0 }}>
+                Saving changes creates a new draft version (v{question.version + 1}) that requires re-review and re-approval. Existing published quizzes keep v{question.version}.
+              </p>
+            )}
+            <BankQuestionEditor key={question.version_id} question={question} taxonomy={taxonomy} />
+          </div>
+        </details>
       </section>}
       <section className="admin-panel">
-        <h2>Review audit history</h2>
-        <Table label="Review audit history" headings={["Date", "Version", "Action", "Transition", "Verified", "Reason"]}>
-          {(question.review_history ?? []).map((entry) => (
-            <tr key={entry.id}>
-              <td>{dateLabel(entry.created_at)}</td>
-              <td>v{entry.version}</td>
-              <td>{entry.action}</td>
-              <td>{entry.from_status ? `${questionStatuses[entry.from_status]} → ` : ""}{questionStatuses[entry.to_status]}</td>
-              <td>{entry.factual_verified ? "Yes" : "No"}</td>
-              <td>{entry.reason ?? "—"}</td>
-            </tr>
-          ))}
-          {(question.review_history?.length ?? 0) === 0 && (
-            <tr><td className="admin-empty" colSpan={6}>No review audit entries recorded yet.</td></tr>
-          )}
-        </Table>
+        <details className="admin-bank-details" style={{ marginBottom: 0 }}>
+          <summary>Review audit history ({question.review_history?.length ?? 0})</summary>
+          <div className="admin-bank-fields" style={{ gridTemplateColumns: "1fr" }}>
+            <Table label="Review audit history" headings={["Date", "Version", "Action", "Transition", "Verified", "Reason"]}>
+              {(question.review_history ?? []).map((entry) => (
+                <tr key={entry.id}>
+                  <td>{dateLabel(entry.created_at)}</td>
+                  <td>v{entry.version}</td>
+                  <td>{entry.action}</td>
+                  <td>{entry.from_status ? `${questionStatuses[entry.from_status]} → ` : ""}{questionStatuses[entry.to_status]}</td>
+                  <td>{entry.factual_verified ? "Yes" : "No"}</td>
+                  <td>{entry.reason ?? "—"}</td>
+                </tr>
+              ))}
+              {(question.review_history?.length ?? 0) === 0 && (
+                <tr><td className="admin-empty" colSpan={6}>No review audit entries recorded yet.</td></tr>
+              )}
+            </Table>
+          </div>
+        </details>
       </section>
       <section className="admin-panel">
         <h2>Quiz usage history</h2>

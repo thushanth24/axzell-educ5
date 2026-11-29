@@ -53,15 +53,20 @@ export default async function QuestionAlertsPage() {
             </div>
             <p>{g.total} total · {g.approved} approved · {g.draft} drafts · {g.rejected} rejected · {g.archived} archived</p>
             <p>Approved by difficulty. {["easy", "medium", "hard"].map((difficulty) => `${difficulty}: ${g.by_difficulty[difficulty] ?? 0}`).join(" · ")}</p>
-            <Table label={`Grade ${g.grade_id} category stock`} headings={["Category", "Approved", "Unused"]}>
-              {g.by_category.map((c) => (
-                <tr key={c.category}>
-                  <td lang="ta-LK">{c.name_ta}</td>
-                  <td>{c.approved}</td>
-                  <td>{c.unused_approved}</td>
-                </tr>
-              ))}
-            </Table>
+            <details className="admin-bank-details" style={{ marginBottom: 0 }}>
+              <summary>Category breakdown ({g.by_category.length})</summary>
+              <div className="admin-bank-fields" style={{ gridTemplateColumns: "1fr" }}>
+                <Table label={`Grade ${g.grade_id} category stock`} headings={["Category", "Approved", "Unused"]}>
+                  {g.by_category.map((c) => (
+                    <tr key={c.category}>
+                      <td lang="ta-LK">{c.name_ta}</td>
+                      <td>{c.approved}</td>
+                      <td>{c.unused_approved}</td>
+                    </tr>
+                  ))}
+                </Table>
+              </div>
+            </details>
           </section>
         ))}
       </div>

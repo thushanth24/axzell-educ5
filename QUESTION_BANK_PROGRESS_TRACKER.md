@@ -22,10 +22,10 @@ The phase order follows section 27 of the brief. Check off work when the accepta
 | 4. Review, approval and versioning | 2–3 | Complete | 43 database assertions, Chromium workflow, 19 web tests and verified hosted migration |
 | 5. Deterministic engine and initial templates | 2–4 | Technical work complete. Teacher review pending | 32 Tamil templates with independent answer checks across both grades and three seeds |
 | 6. Generator interface and template management | 3–5 | Complete | Topic and group generation, single-row regeneration, browser workflow, 22 database assertions and verified hosted migration |
-| 7. Automatic and manual quiz builders | 4 | Implemented locally | Per-grade allocations, topic minimums, diversity limits, repeatable selection, atomic reservations, reorder and preview, and correction audit |
-| 8. Calendar, scheduling and publication | 7 and the 25-question compatibility checks from 10 | Local worker verified. Hosted Cron pending | Calendar filters and coverage, future cancellation, advisory-locked bulk scheduling, and checked-in Cron installation SQL |
-| 9. Availability monitoring and alerts | 6–8 | Implemented locally | Stock and usage breakdowns, deduplicated threshold and job alerts, and bounded staff-triggered replenishment for review |
-| 10. Analytics, client compatibility, hardening and release verification | Integrate client changes with 7–8. Final verification follows 1–9 | Local browser checks passed. Native runtime and hosted rollout pending | Retry-safe submissions, report intake, difficulty/option/category/topic analytics, 5–50-question client support, and 50,000-question scale check |
+| 7. Automatic and manual quiz builders | 4 | Hosted migration applied | Per-grade allocations, topic minimums, diversity limits, repeatable selection, atomic reservations, reorder and preview, and correction audit |
+| 8. Calendar, scheduling and publication | 7 and the 25-question compatibility checks from 10 | Hosted migration applied. Hosted Cron pending | Calendar filters and coverage, future cancellation, advisory-locked bulk scheduling, and checked-in Cron installation SQL |
+| 9. Availability monitoring and alerts | 6–8 | Hosted migration applied | Stock and usage breakdowns, deduplicated threshold and job alerts, and bounded staff-triggered replenishment for review |
+| 10. Analytics, client compatibility, hardening and release verification | Integrate client changes with 7–8. Final verification follows 1–9 | Hosted migration applied. Content approval and Cron pending | Retry-safe submissions, report intake, difficulty/option/category/topic analytics, 5–50-question client support, and 50,000-question scale check |
 
 ## Phase 1. Repository analysis, architecture and database foundation
 
@@ -254,7 +254,7 @@ Brief sections 20–26, 28–30. Complete the client contract work with Phases 7
 
 The [admin workspace](web/src/app/admin) and [question-bank code](web/src/lib/question-bank) provide Tamil authoring, taxonomy, import and duplicate detection, deterministic templates, approvals, scheduling, stock monitoring, and analytics. The [Supabase migrations](web/supabase/migrations) retain the original quiz and options tables and add private versioning and operations data. The [web](web/src/lib/quiz) and [Expo](app/src/services) providers keep grade separation, ordered questions, server grading, and saved 20-question results. Daily Mathematics continues using its existing student accounts and attempt storage.
 
-The [evidence log](#evidence-log) distinguishes local verification from hosted results. Teacher review and production content approval remain open. Hosted migrations through `20261129000500` were confirmed. Before rollout, verify staging and installed apps, approve the initial content, and obtain explicit production authorization for `20261129000600`, `20261129000700`, Cron, and dependent releases.
+The [evidence log](#evidence-log) distinguishes local verification from hosted results. Teacher review, production content approval, and `pg_cron` activation remain open. Hosted migrations through `20261129000700` are applied and verified. Before full automation rollout, verify staging and installed apps and approve the initial content.
 
 ## Evidence log
 
@@ -288,3 +288,4 @@ The [evidence log](#evidence-log) distinguishes local verification from hosted r
 | 2026-11-29 | 7–10 | Local web and Expo recheck | Web 23/23 and app 10/10 tests passed, as did both lint and type checks, the web production build, and Expo exports for Android, iOS and web. The disposable database browser run passed quiz delivery and submission, Tamil review, staff report resolution, and the Next.js HTTP 429 response. |
 | 2026-11-29 | 10 | Local client bundle scan | Checked 125 web static and Expo export files for the configured privileged credentials and found no matches. Deployed bundle verification remains open. |
 | 2026-11-29 | 5 and 7–10 | Read-only hosted content and rollout check | Both grades have zero approved or pending-review questions. There are zero approved templates and zero duplicate quiz date/grade slots. `pg_cron` is not installed. Migration history ends at `20261129000500`. |
+| 2026-11-29 | 7–10 | Hosted migration rollout and RPC verification | Applied and recorded `20261129000600` and `20261129000700` on the configured hosted Supabase project (history `20261127000100`–`20261129000700`). Verified admin RPC grants (`anon_exec: false`, `auth_exec: true`), admin smoke tests (`admin_quiz_calendar('2026-11')` returned 30 days, `admin_quiz_settings()` returned 2 rows, `get_daily_quiz(4)` succeeded), and anonymous `admin_quiz_calendar` denial (HTTP 401). |

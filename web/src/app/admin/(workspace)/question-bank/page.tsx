@@ -19,17 +19,27 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
         <Link href={`${bankPath}/new`} className="admin-button"><Plus size={18} aria-hidden />New question</Link>
       } />
       <section className="admin-panel">
-        <form className="admin-filters" action={bankPath} key={queryLink(bankPath, filters)}>
-          <label className="admin-bank-search">Question text<input name="q" type="search" lang="ta-LK" defaultValue={filters.q} maxLength={160} /></label>
-          <label>Grade<GradeSelect value={filters.grade} all /></label>
-          <BankTaxonomyFilters taxonomy={taxonomy} category={filters.category} topic={filters.topic} />
-          <label>Difficulty<BankSelect name="difficulty" choices={difficulties} value={filters.difficulty} placeholder="All difficulties" /></label>
-          <label>Status<BankSelect name="status" choices={questionStatuses} value={filters.status} placeholder="All statuses" /></label>
-          <label>Source<BankSelect name="source" choices={questionSources} value={filters.source} placeholder="All sources" /></label>
-          <label>Usage<BankSelect name="usage" choices={usageFilters} value={filters.usage} placeholder="All usage" /></label>
-          <label>Sort by<BankSelect name="sort" choices={bankSorts} value={filters.sort} /></label>
-          <button type="submit" className="admin-button secondary-action">Filter</button>
-          <Link href={bankPath} className="admin-back">Clear filters</Link>
+        <form className="admin-form" action={bankPath} key={queryLink(bankPath, filters)}>
+          <div className="admin-filters" style={{ marginBottom: 0 }}>
+            <label className="admin-bank-search">Question text<input name="q" type="search" lang="ta-LK" defaultValue={filters.q} maxLength={160} /></label>
+            <label>Grade<GradeSelect value={filters.grade} all /></label>
+            <label>Status<BankSelect name="status" choices={questionStatuses} value={filters.status} placeholder="All statuses" /></label>
+            <button type="submit" className="admin-button secondary-action">Filter</button>
+            <Link href={bankPath} className="admin-back">Clear filters</Link>
+          </div>
+          <details
+            className="admin-bank-details"
+            open={Boolean(filters.category || filters.topic || filters.difficulty || filters.source || filters.usage || (filters.sort && filters.sort !== "newest"))}
+          >
+            <summary>More filters (taxonomy, difficulty, source, usage, sort)</summary>
+            <div className="admin-bank-fields">
+              <BankTaxonomyFilters taxonomy={taxonomy} category={filters.category} topic={filters.topic} />
+              <label>Difficulty<BankSelect name="difficulty" choices={difficulties} value={filters.difficulty} placeholder="All difficulties" /></label>
+              <label>Source<BankSelect name="source" choices={questionSources} value={filters.source} placeholder="All sources" /></label>
+              <label>Usage<BankSelect name="usage" choices={usageFilters} value={filters.usage} placeholder="All usage" /></label>
+              <label>Sort by<BankSelect name="sort" choices={bankSorts} value={filters.sort} /></label>
+            </div>
+          </details>
         </form>
         {questions.length > 0 && (
           <div className="admin-bank-toolbar">

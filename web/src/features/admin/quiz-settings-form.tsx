@@ -55,26 +55,30 @@ export function QuizSettingsForm({ setting, topics }: { setting: QuizSettingRow;
           </label>
         </div>
 
-        <h3>Category allocations (must sum to question count)</h3>
-        <div className="admin-bank-fields">
-          <label>Mathematics<input name="alloc_mathematics" type="number" min={0} max={50} defaultValue={setting.category_allocations.mathematics ?? 8} /></label>
-          <label>IQ &amp; Logical Reasoning<input name="alloc_logical_reasoning" type="number" min={0} max={50} defaultValue={setting.category_allocations["logical-reasoning"] ?? 7} /></label>
-          <label>Environment<input name="alloc_environment" type="number" min={0} max={50} defaultValue={setting.category_allocations.environment ?? 5} /></label>
-          <label>Tamil Language<input name="alloc_tamil_language" type="number" min={0} max={50} defaultValue={setting.category_allocations["tamil-language"] ?? 3} /></label>
-          <label>General Knowledge<input name="alloc_general_knowledge" type="number" min={0} max={50} defaultValue={setting.category_allocations["general-knowledge"] ?? 2} /></label>
-        </div>
+        <details className="admin-bank-details">
+          <summary>Category allocations (must sum to question count)</summary>
+          <div className="admin-bank-fields">
+            <label>Mathematics<input name="alloc_mathematics" type="number" min={0} max={50} defaultValue={setting.category_allocations.mathematics ?? 8} /></label>
+            <label>IQ &amp; Logical Reasoning<input name="alloc_logical_reasoning" type="number" min={0} max={50} defaultValue={setting.category_allocations["logical-reasoning"] ?? 7} /></label>
+            <label>Environment<input name="alloc_environment" type="number" min={0} max={50} defaultValue={setting.category_allocations.environment ?? 5} /></label>
+            <label>Tamil Language<input name="alloc_tamil_language" type="number" min={0} max={50} defaultValue={setting.category_allocations["tamil-language"] ?? 3} /></label>
+            <label>General Knowledge<input name="alloc_general_knowledge" type="number" min={0} max={50} defaultValue={setting.category_allocations["general-knowledge"] ?? 2} /></label>
+          </div>
+        </details>
 
-        <h3>Difficulty allocations &amp; diversity caps</h3>
-        <div className="admin-bank-fields">
-          <label>Easy<input name="diff_easy" type="number" min={0} max={50} defaultValue={setting.difficulty_allocations.easy ?? 10} /></label>
-          <label>Medium<input name="diff_medium" type="number" min={0} max={50} defaultValue={setting.difficulty_allocations.medium ?? 10} /></label>
-          <label>Hard<input name="diff_hard" type="number" min={0} max={50} defaultValue={setting.difficulty_allocations.hard ?? 5} /></label>
-          <label>Max per topic<input name="topicCap" type="number" min={1} max={50} defaultValue={setting.topic_cap} /></label>
-          <label>Max per template<input name="templateCap" type="number" min={1} max={50} defaultValue={setting.template_cap} /></label>
-          <label>Template cooldown (days)<input name="cooldownDays" type="number" min={0} max={90} defaultValue={setting.template_cooldown_days} /></label>
-        </div>
+        <details className="admin-bank-details">
+          <summary>Difficulty allocations &amp; diversity caps</summary>
+          <div className="admin-bank-fields">
+            <label>Easy<input name="diff_easy" type="number" min={0} max={50} defaultValue={setting.difficulty_allocations.easy ?? 10} /></label>
+            <label>Medium<input name="diff_medium" type="number" min={0} max={50} defaultValue={setting.difficulty_allocations.medium ?? 10} /></label>
+            <label>Hard<input name="diff_hard" type="number" min={0} max={50} defaultValue={setting.difficulty_allocations.hard ?? 5} /></label>
+            <label>Max per topic<input name="topicCap" type="number" min={1} max={50} defaultValue={setting.topic_cap} /></label>
+            <label>Max per template<input name="templateCap" type="number" min={1} max={50} defaultValue={setting.template_cap} /></label>
+            <label>Template cooldown (days)<input name="cooldownDays" type="number" min={0} max={90} defaultValue={setting.template_cooldown_days} /></label>
+          </div>
+        </details>
 
-        <details>
+        <details className="admin-bank-details">
           <summary>Optional topic minimums</summary>
           <div className="admin-bank-fields">
             {topics.filter((topic) => topic.active && topic.grades.includes(setting.grade_id)).map((topic) => (

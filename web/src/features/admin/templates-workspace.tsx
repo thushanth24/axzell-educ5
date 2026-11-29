@@ -39,79 +39,81 @@ function TemplateCard({ template }: { template: TemplateRecord }) {
         </p>
       )}
 
-      <div className="admin-bank-toolbar" style={{ marginTop: "0.75rem" }}>
-        <form action={formAction}>
-          <input type="hidden" name="templateId" value={template.template_id} />
-          <input type="hidden" name="version" value={template.version} />
-          <input type="hidden" name="action" value="sample" />
-          <button className="admin-button secondary-action" type="submit" disabled={pending}>
-            <Play size={15} aria-hidden />Sample preview
-          </button>
-        </form>
-
-        <form action={formAction}>
-          <input type="hidden" name="templateId" value={template.template_id} />
-          <input type="hidden" name="version" value={template.version} />
-          <input type="hidden" name="action" value="multiseed" />
-          <button className="admin-button secondary-action" type="submit" disabled={pending}>
-            <CheckCircle2 size={15} aria-hidden />Multiseed test (5 seeds)
-          </button>
-        </form>
-
-        <form action={formAction}>
-          <input type="hidden" name="templateId" value={template.template_id} />
-          <input type="hidden" name="version" value={template.version} />
-          <input type="hidden" name="action" value={template.enabled ? "disable" : "enable"} />
-          <button className="admin-button secondary-action" type="submit" disabled={pending}>
-            {template.enabled ? "Disable" : "Enable"}
-          </button>
-        </form>
-
-        {template.approval_status !== "approved" ? (
-          <form action={formAction}>
-            <input type="hidden" name="templateId" value={template.template_id} />
-            <input type="hidden" name="version" value={template.version} />
-            <input type="hidden" name="action" value="approve" />
-            <label className="admin-check">
-              <input type="checkbox" name="teacherReviewed" required />Teacher reviewed the sample answers and syllabus fit
-            </label>
-            <button className="admin-button" type="submit" disabled={pending}>
-              <ShieldCheck size={15} aria-hidden />Approve v{template.version}
-            </button>
-          </form>
-        ) : (
-          <button type="button" className="admin-button secondary-action" onClick={() => setRevokeOpen((v) => !v)}>
-            <ShieldAlert size={15} aria-hidden />Revoke approval
-          </button>
-        )}
-      </div>
-
-      {revokeOpen && template.approval_status === "approved" && (
-        <form action={formAction} style={{ marginTop: "0.75rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          <input type="hidden" name="templateId" value={template.template_id} />
-          <input type="hidden" name="version" value={template.version} />
-          <input type="hidden" name="action" value="revoke" />
-          <input name="reason" required maxLength={500} placeholder="Reason for revoking template approval" style={{ flex: "1 1 260px" }} />
-          <button className="admin-button secondary-action" type="submit" disabled={pending}>Confirm revoke</button>
-        </form>
-      )}
-
       <details className="admin-bank-details" style={{ marginTop: "0.75rem" }}>
-        <summary>Safe configuration &amp; audit history ({template.audit_history.length})</summary>
-        <div className="admin-bank-fields" style={{ paddingTop: "0.5rem" }}>
-          {template.template_id === "math-add-two-digit" && <form action={formAction} className="admin-form">
-            <input type="hidden" name="templateId" value={template.template_id} />
-            <input type="hidden" name="version" value={template.version} />
-            <input type="hidden" name="action" value="save_config" />
-            <label>
-              Scale configuration (minScale and maxScale, integers from 1 to 10)
-              <textarea name="config" rows={2} defaultValue={JSON.stringify(template.config ?? {})} />
-            </label>
-            <button className="admin-button secondary-action" type="submit" disabled={pending}>Save configuration</button>
-          </form>}
+        <summary>Actions, sample preview, config &amp; history ({template.audit_history.length})</summary>
+        <div className="admin-bank-fields" style={{ gridTemplateColumns: "1fr", padding: "0.9rem" }}>
+          <div className="admin-bank-toolbar" style={{ marginBottom: 0 }}>
+            <form action={formAction}>
+              <input type="hidden" name="templateId" value={template.template_id} />
+              <input type="hidden" name="version" value={template.version} />
+              <input type="hidden" name="action" value="sample" />
+              <button className="admin-button secondary-action" type="submit" disabled={pending}>
+                <Play size={15} aria-hidden />Sample preview
+              </button>
+            </form>
+
+            <form action={formAction}>
+              <input type="hidden" name="templateId" value={template.template_id} />
+              <input type="hidden" name="version" value={template.version} />
+              <input type="hidden" name="action" value="multiseed" />
+              <button className="admin-button secondary-action" type="submit" disabled={pending}>
+                <CheckCircle2 size={15} aria-hidden />Multiseed test (5 seeds)
+              </button>
+            </form>
+
+            <form action={formAction}>
+              <input type="hidden" name="templateId" value={template.template_id} />
+              <input type="hidden" name="version" value={template.version} />
+              <input type="hidden" name="action" value={template.enabled ? "disable" : "enable"} />
+              <button className="admin-button secondary-action" type="submit" disabled={pending}>
+                {template.enabled ? "Disable" : "Enable"}
+              </button>
+            </form>
+
+            {template.approval_status !== "approved" ? (
+              <form action={formAction} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                <input type="hidden" name="templateId" value={template.template_id} />
+                <input type="hidden" name="version" value={template.version} />
+                <input type="hidden" name="action" value="approve" />
+                <label className="admin-check">
+                  <input type="checkbox" name="teacherReviewed" required />Teacher reviewed sample answers and syllabus fit
+                </label>
+                <button className="admin-button" type="submit" disabled={pending}>
+                  <ShieldCheck size={15} aria-hidden />Approve v{template.version}
+                </button>
+              </form>
+            ) : (
+              <button type="button" className="admin-button secondary-action" onClick={() => setRevokeOpen((v) => !v)}>
+                <ShieldAlert size={15} aria-hidden />Revoke approval
+              </button>
+            )}
+          </div>
+
+          {revokeOpen && template.approval_status === "approved" && (
+            <form action={formAction} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <input type="hidden" name="templateId" value={template.template_id} />
+              <input type="hidden" name="version" value={template.version} />
+              <input type="hidden" name="action" value="revoke" />
+              <input name="reason" required maxLength={500} placeholder="Reason for revoking template approval" style={{ flex: "1 1 260px" }} />
+              <button className="admin-button secondary-action" type="submit" disabled={pending}>Confirm revoke</button>
+            </form>
+          )}
+
+          {template.template_id === "math-add-two-digit" && (
+            <form action={formAction} className="admin-form">
+              <input type="hidden" name="templateId" value={template.template_id} />
+              <input type="hidden" name="version" value={template.version} />
+              <input type="hidden" name="action" value="save_config" />
+              <label>
+                Scale configuration (minScale and maxScale, integers from 1 to 10)
+                <textarea name="config" rows={2} defaultValue={JSON.stringify(template.config ?? {})} />
+              </label>
+              <button className="admin-button secondary-action" type="submit" disabled={pending}>Save configuration</button>
+            </form>
+          )}
 
           {template.audit_history.length > 0 && (
-            <ul style={{ margin: "0.5rem 0 0", paddingLeft: "1.1rem" }}>
+            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
               {template.audit_history.map((h) => (
                 <li key={h.id}>
                   {dateLabel(h.created_at)} — <strong>{h.action}</strong>{h.reason ? `: ${h.reason}` : ""}
