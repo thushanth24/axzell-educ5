@@ -7,11 +7,11 @@ export async function fetchDailyQuiz(grade: GradeLevel, signal: AbortSignal): Pr
   return response.json();
 }
 
-export async function submitDailyQuiz({ quizId, grade, answers }: Submission): Promise<QuizResult> {
+export async function submitDailyQuiz({ quizId, grade, answers, attemptKey }: Submission): Promise<QuizResult> {
   const response = await fetch(`/api/quiz/${grade}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ quizId, answers }),
+    body: JSON.stringify({ quizId, answers, attemptKey }),
     signal: AbortSignal.timeout(18000),
   });
   if (response.status === 404) throw new QuizError("unavailable");

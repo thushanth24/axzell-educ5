@@ -123,6 +123,7 @@ function Review({ attempt, initialFilter }: { attempt: Attempt; initialFilter: R
                   question={question}
                   review={review}
                   number={number}
+                  reportFor={quiz.demo ? undefined : { grade: quiz.grade, quizId: quiz.id }}
                   total={quiz.questions.length}
                 />
               )

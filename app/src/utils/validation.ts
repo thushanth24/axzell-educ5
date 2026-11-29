@@ -1,7 +1,9 @@
 import type { Answers, Quiz, QuizResult } from '../types/education';
 import { isQuizDate } from './date';
 
-export const QUESTION_COUNT = 20;
+export const QUESTION_COUNT = 25;
+export const MIN_COMPATIBLE_QUESTION_COUNT = 5;
+export const MAX_COMPATIBLE_QUESTION_COUNT = 50;
 export const OPTION_COUNT = 4;
 export const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
 export const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -21,7 +23,9 @@ const text = (value: unknown): value is string => typeof value === 'string' && v
 export function isQuiz(value: unknown): value is Quiz {
   if (!isRecord(value) || !validId(value.id) || (value.grade !== 4 && value.grade !== 5) ||
       !isQuizDate(value.quizDate) || typeof value.demo !== 'boolean' ||
-      !Array.isArray(value.questions) || value.questions.length !== QUESTION_COUNT) return false;
+      !Array.isArray(value.questions) ||
+      value.questions.length < MIN_COMPATIBLE_QUESTION_COUNT ||
+      value.questions.length > MAX_COMPATIBLE_QUESTION_COUNT) return false;
   const ids = new Set<string>();
   return value.questions.every((question: unknown) => {
     if (!isRecord(question) || !validId(question.id) || ids.has(question.id) || !text(question.text) ||
@@ -63,5 +67,6 @@ export function isQuizResult(quiz: Quiz, answers: Answers, value: unknown): valu
     return item.status === status && item.selectedOptionId === selected;
   });
   return valid && value.correct === counts.correct && value.incorrect === counts.incorrect &&
-    value.unanswered === counts.unanswered && value.percentage === counts.correct * 5;
+    value.unanswered === counts.unanswered &&
+    value.percentage === Math.round((counts.correct * 100) / quiz.questions.length);
 }

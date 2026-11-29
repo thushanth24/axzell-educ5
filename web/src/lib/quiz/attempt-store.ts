@@ -55,7 +55,9 @@ export function createAttemptStore(
       return lock(keyFor(grade, id), async () => {
         const stored = read(grade, id) ?? newAttempt(quiz);
         if (stored.result) return stored;
-        return write({ ...stored, ...changes, answers: { ...stored.answers, ...changes.answers } });
+        const answers = { ...stored.answers, ...changes.answers };
+        const changed = Object.entries(changes.answers ?? {}).some(([id, option]) => stored.answers[id] !== option);
+        return write({ ...stored, ...changes, answers, attemptKey: changed ? undefined : stored.attemptKey });
       });
     },
     complete(attempt, submit) {
@@ -64,12 +66,12 @@ export function createAttemptStore(
         const stored = read(grade, id) ?? attempt;
         if (stored.result) return stored;
 
-        write(stored);
-        const result = await submit({ quizId: id, grade, answers: stored.answers });
+        const sending = write({ ...stored, attemptKey: stored.attemptKey ?? globalThis.crypto.randomUUID() });
+        const result = await submit({ quizId: id, grade, answers: sending.answers, attemptKey: sending.attemptKey });
         if (result.quizId !== id || result.grade !== grade) throw new QuizError("invalid");
         // Recheck after the network call in browsers without Web Locks.
         const latest = read(grade, id);
-        return latest?.result ? latest : write({ ...stored, result });
+        return latest?.result ? latest : write({ ...sending, result });
       });
     },
   };

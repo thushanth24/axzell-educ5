@@ -32,13 +32,14 @@ export interface QuizResult {
   percentage: number;
   reviews: ReviewedQuestion[];
 }
-export interface Submission { grade: GradeLevel; quizId: string; answers: Answers }
+export interface Submission { grade: GradeLevel; quizId: string; answers: Answers; attemptKey?: string }
 export interface QuizProvider {
   getDailyQuiz(grade: GradeLevel): Promise<Quiz | null>;
   submit(submission: Submission): Promise<QuizResult>;
 }
 export type AttemptStatus = 'ready' | 'in-progress' | 'completed';
 export interface Attempt {
+  attemptKey?: string;
   version: 1;
   quiz: Quiz;
   answers: Answers;

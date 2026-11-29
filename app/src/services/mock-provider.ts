@@ -27,7 +27,7 @@ function score(submission: Submission, quiz: Quiz, solutions: Record<string, Sol
     counts[status]++;
     return { questionId: question.id, selectedOptionId, status, ...solution };
   });
-  return { quizId: quiz.id, grade: quiz.grade, ...counts, percentage: counts.correct * 5, reviews };
+  return { quizId: quiz.id, grade: quiz.grade, ...counts, percentage: Math.round((counts.correct * 100) / quiz.questions.length), reviews };
 }
 
 export function createMockProvider(now = () => new Date()): QuizProvider {

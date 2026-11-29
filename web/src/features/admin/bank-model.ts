@@ -4,6 +4,12 @@ export const generatorPath = "/admin/question-generator";
 export const templatesPath = "/admin/question-templates";
 export const reviewPath = "/admin/question-review";
 export const taxonomyPath = "/admin/question-taxonomy";
+export const builderPath = "/admin/quiz-builder";
+export const calendarPath = "/admin/quiz-calendar";
+export const publishedPath = "/admin/published-quizzes";
+export const alertsPath = "/admin/question-alerts";
+export const analyticsPath = "/admin/question-analytics";
+export const settingsPath = "/admin/quiz-settings";
 
 export type ImportBatchRow = {
   id: string;

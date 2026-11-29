@@ -15,11 +15,13 @@ export function createSupabaseProvider(): QuizProvider {
       validateQuiz(quiz);
       return quiz;
     },
-    async submit({ grade, quizId, answers }) {
+    async submit({ grade, quizId, answers, attemptKey }) {
       if (!uuid.test(quizId) || Object.entries(answers).some(([question, option]) => !uuid.test(question) || !uuid.test(option))) {
         throw new QuizError("invalid");
       }
-      const { data, error } = await supabase.rpc("submit_daily_quiz", { p_grade: grade, p_quiz_id: quizId, p_answers: answers });
+      const { data, error } = await supabase.rpc("submit_daily_quiz", {
+        p_grade: grade, p_quiz_id: quizId, p_answers: answers, ...(attemptKey ? { p_attempt_key: attemptKey } : {}),
+      });
       if (error?.code === "P0002") throw new QuizError("unavailable");
       if (error?.code === "22023") throw new QuizError("invalid");
       if (error) throw error;

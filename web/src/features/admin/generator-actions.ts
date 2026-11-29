@@ -244,6 +244,55 @@ export async function saveGeneratedBatchAction(_: SaveGeneratedState, form: Form
   return { batch: data as SaveGeneratedState["batch"] };
 }
 
+export async function replenishCategoryAction(
+  _: { message?: string; error?: string },
+  form: FormData,
+): Promise<{ message?: string; error?: string }> {
+  const { supabase } = await requireAdmin();
+  const grade = Number(form.get("grade"));
+  const category = String(form.get("category") ?? "");
+  const difficulty = String(form.get("difficulty") ?? "medium");
+  if ((grade !== 4 && grade !== 5) || !validDifficulty(difficulty)) return { error: "Choose a grade and difficulty." };
+
+  const [registry, taxonomy] = await Promise.all([
+    supabase.rpc("admin_list_templates"),
+    supabase.rpc("admin_bank_taxonomy"),
+  ]);
+  if (registry.error || taxonomy.error || !registry.data || !taxonomy.data) return { error: "Could not load the template catalog." };
+  const { templates, settings } = registry.data as {
+    templates: TemplateRecord[];
+    settings: { max_batch_size: number };
+  };
+  const candidates = templates.filter((row) => row.enabled && row.approval_status === "approved"
+    && row.category_slug === category && row.grades.includes(grade) && row.difficulties.includes(difficulty));
+  const limit = Math.min(20, settings.max_batch_size);
+  const baseSeed = randomUUID();
+  const groups = candidates.flatMap((row) => {
+    const spec = getTemplateById(row.template_id);
+    if (!spec || spec.version !== row.version) return [];
+    const ids = resolveTaxonomyBySlugs(taxonomy.data as TaxonomyCatalog, grade, spec.categorySlug, spec.topicSlug, spec.subtopicSlug ?? null);
+    if (!ids.ok) return [];
+    return [generateFromTemplate(spec, {
+      grade, difficulty, count: limit, baseSeed, config: row.config as TemplateSafeConfig,
+    }).variations.map((variation) => ({
+      template_id: spec.id, template_version: spec.version, category_id: ids.categoryId, topic_id: ids.topicId,
+      text: variation.text, options: variation.options, correct: variation.correct, explanation: variation.explanation,
+      seed: variation.seed, parameters: variation.parameters,
+    }))];
+  });
+  const rows = Array.from({ length: limit }, (_, index) => groups.flatMap((group) => group[index] ? [group[index]] : []))
+    .flat().slice(0, limit);
+  if (!rows.length) return { error: "No eligible approved template produced questions for this category and difficulty." };
+  const { data, error } = await supabase.rpc("admin_save_replenishment", {
+    p_grade: grade, p_category: category, p_difficulty: difficulty, p_seed: baseSeed, p_rows: rows,
+  });
+  if (error) return { error: error.message };
+  revalidatePath(bankPath);
+  revalidatePath(reviewPath);
+  revalidatePath("/admin/question-alerts");
+  return { message: `${data.saved_count} questions added to the review queue.` };
+}
+
 export async function updateTemplateAction(
   _: TemplateActionState,
   form: FormData,

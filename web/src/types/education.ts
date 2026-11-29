@@ -48,6 +48,7 @@ export interface QuizResult {
 }
 
 export interface Submission {
+  attemptKey?: string;
   quizId: string;
   grade: GradeLevel;
   answers: Answers;
@@ -59,6 +60,7 @@ export interface QuizProvider {
 }
 
 export interface Attempt {
+  attemptKey?: string;
   version: 1;
   quiz: Quiz;
   answers: Answers;

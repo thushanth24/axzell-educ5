@@ -1,10 +1,10 @@
 import { ArrowRight, Check, CircleMinus, Trophy, X } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useActionState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ta } from "@/constants/tamil";
 import { formatQuizDate } from "@/lib/quiz/date";
-import type { AnswerStatus, Attempt, Question, ReviewedQuestion } from "@/types/education";
+import type { AnswerStatus, Attempt, GradeLevel, Question, ReviewedQuestion } from "@/types/education";
 import { resultPath } from "./daily-quiz-card";
 import { QuestionImage } from "./quiz-controls";
 import { VideoExplanation } from "./video-explanation";
@@ -90,11 +90,13 @@ export function AnswerReviewCard({
   review,
   number,
   total,
+  reportFor,
 }: {
   question: Question;
   review: ReviewedQuestion;
   number: number;
   total: number;
+  reportFor?: { grade: GradeLevel; quizId: string };
 }) {
   const StatusIcon = answerStates[review.status].icon;
 
@@ -142,6 +144,35 @@ export function AnswerReviewCard({
         <p>{review.explanation}</p>
       </div>
       <VideoExplanation id={review.youtubeId} />
+      {reportFor && <QuestionReportForm {...reportFor} questionId={question.id} />}
     </article>
+  );
+}
+
+function QuestionReportForm({ grade, quizId, questionId }: { grade: GradeLevel; quizId: string; questionId: string }) {
+  const [status, action, pending] = useActionState(async (_previous: "idle" | "sent" | "error", form: FormData) => {
+    try {
+      const response = await fetch(`/api/quiz/${grade}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: true, quizId, questionId, reason: form.get("reason") }),
+        signal: AbortSignal.timeout(18000),
+      });
+      return response.ok ? "sent" : "error";
+    } catch {
+      return "error";
+    }
+  }, "idle");
+  return (
+    <details>
+      <summary>வினாவில் உள்ள பிழையைத் தெரிவிக்க</summary>
+      {status === "sent" ? <p role="status">உங்கள் அறிக்கை அனுப்பப்பட்டது.</p> : (
+        <form action={action}>
+          <label>பிழை பற்றிய விவரம்<textarea name="reason" required maxLength={500} /></label>
+          {status === "error" && <p role="alert">{ta.error}</p>}
+          <button type="submit" className="button secondary" disabled={pending}>{pending ? ta.sending : ta.submit}</button>
+        </form>
+      )}
+    </details>
   );
 }

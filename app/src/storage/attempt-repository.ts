@@ -11,6 +11,14 @@ const root = 'arivuchittu:v1';
 const dayPrefix = (grade: GradeLevel, date: string) => `${root}:${grade}:${date}:`;
 const address = (quiz: Quiz) => [quiz.grade, quiz.quizDate, quiz.id] as const;
 
+function newAttemptKey() {
+  // This key identifies an anonymous retry. It grants no permissions.
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (kind) => {
+    const digit = Math.floor(Math.random() * 16);
+    return (kind === 'x' ? digit : (digit & 3) | 8).toString(16);
+  });
+}
+
 function decode(raw: string | null): Attempt | null {
   if (!raw) return null;
   try {
@@ -90,17 +98,18 @@ export function createAttemptRepository(storage: PersistentStorage): AttemptRepo
           return write({ ...attempt, index: change.index, status: 'in-progress' });
         }
         if (!isQuizAnswers(quiz, { [change.questionId]: change.optionId })) throw new QuizError('invalid');
-        return write({ ...attempt, answers: { ...attempt.answers, [change.questionId]: change.optionId }, status: 'in-progress' });
+        const attemptKey = attempt.answers[change.questionId] === change.optionId ? attempt.attemptKey : undefined;
+        return write({ ...attempt, answers: { ...attempt.answers, [change.questionId]: change.optionId }, attemptKey, status: 'in-progress' });
       });
     },
     complete(quiz, submit) {
       return exclusive(quiz, async () => {
         const attempt = await readOrCreate(quiz);
         if (attempt.status === 'completed') return attempt;
-        await write({ ...attempt, status: 'in-progress' });
-        const result = await submit({ grade: quiz.grade, quizId: quiz.id, answers: attempt.answers });
+        const sending = await write({ ...attempt, attemptKey: attempt.attemptKey ?? newAttemptKey(), status: 'in-progress' });
+        const result = await submit({ grade: quiz.grade, quizId: quiz.id, answers: sending.answers, attemptKey: sending.attemptKey });
         if (!isQuizResult(quiz, attempt.answers, result)) throw new QuizError('invalid');
-        return write({ ...attempt, result, status: 'completed' });
+        return write({ ...sending, result, status: 'completed' });
       });
     },
   };

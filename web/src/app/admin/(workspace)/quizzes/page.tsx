@@ -13,8 +13,8 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   const today = colomboDate();
   return (
     <>
-      <Header title="Scholarship quizzes" description="Prepare and publish daily 20-question practice quizzes." action={
-        <Link href="/admin/quizzes/new" className="admin-button"><Plus size={18} aria-hidden />New quiz</Link>
+      <Header title="Scholarship quizzes" description="Prepare and publish daily scholarship practice quizzes." action={
+        <Link href="/admin/quiz-builder" className="admin-button"><Plus size={18} aria-hidden />New quiz</Link>
       } />
       <section className="admin-panel">
         <form className="admin-filters" action="/admin/quizzes">
@@ -25,7 +25,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         </form>
         <Table label="Scholarship quizzes" headings={["Quiz date", "Grade", "Questions", "Status", ""]}>
           {quizzes.slice(0, pageSize).map((quiz) => (
-            <tr key={quiz.id}><th scope="row">{dateLabel(quiz.date)}</th><td>Grade {quiz.grade}</td><td>{quiz.count} / 20</td>
+            <tr key={quiz.id}><th scope="row">{dateLabel(quiz.date)}</th><td>Grade {quiz.grade}</td><td>{quiz.count}</td>
               <td><Badge tone={quiz.publishedAt && !quiz.needsReplacement ? "green" : "gold"}>
                 {quiz.needsReplacement ? "Needs replacement" : quiz.publishedAt ? (quiz.date > today || new Date(quiz.publishedAt) > new Date() ? "Scheduled" : "Published") : "Draft"}
               </Badge></td>

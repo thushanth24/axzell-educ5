@@ -1,6 +1,8 @@
 import type { Answers, AnswerStatus, Quiz, QuizResult, Solution, Submission } from "../../types/education";
 
-export const QUESTION_COUNT = 20;
+export const QUESTION_COUNT = 25;
+export const MIN_COMPATIBLE_QUESTION_COUNT = 5;
+export const MAX_COMPATIBLE_QUESTION_COUNT = 50;
 export const OPTION_COUNT = 4;
 
 export class QuizError extends Error {
@@ -10,8 +12,9 @@ export class QuizError extends Error {
 }
 
 export function validateQuiz(quiz: Quiz, solutions?: Record<string, Solution>) {
-  if (quiz.questions.length !== QUESTION_COUNT ||
-      new Set(quiz.questions.map((question) => question.id)).size !== QUESTION_COUNT) {
+  if (quiz.questions.length < MIN_COMPATIBLE_QUESTION_COUNT ||
+      quiz.questions.length > MAX_COMPATIBLE_QUESTION_COUNT ||
+      new Set(quiz.questions.map((question) => question.id)).size !== quiz.questions.length) {
     throw new QuizError("invalid");
   }
 
@@ -34,7 +37,7 @@ export function validateQuiz(quiz: Quiz, solutions?: Record<string, Solution>) {
 
 export function isAnswers(value: unknown): value is Answers {
   return !!value && typeof value === "object" && !Array.isArray(value) &&
-    Object.entries(value).length <= QUESTION_COUNT &&
+    Object.entries(value).length <= MAX_COMPATIBLE_QUESTION_COUNT &&
     Object.entries(value).every(([key, option]) =>
       /^[a-zA-Z0-9-]{1,100}$/.test(key) && typeof option === "string" && /^[a-zA-Z0-9-]{1,100}$/.test(option));
 }
