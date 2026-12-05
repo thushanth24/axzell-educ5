@@ -1,7 +1,6 @@
-/*
-!/app/
-!/shared/
-
+/.git/
+/.next/
+/web/
 /app/.*/
 /app/.env*
 /app/android/
