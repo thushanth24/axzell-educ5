@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "axzell education",
+    "owner": "thushanth",
     "slug": "scholarship-learning-platform",
     "version": "1.0.0",
     "orientation": "default",
@@ -11,6 +12,9 @@
       "bundleIdentifier": "lk.arivuchittu.scholarship",
       "icon": "./assets/images/icon.png",
       "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyCollectedDataTypes": [
@@ -86,6 +90,7 @@
       "expo-secure-store"
     ],
     "extra": {
+      "eas": { "projectId": "1e6c71ee-02d3-47a1-830e-2df956d81aff" },
       "academy": {
         "name": "",
         "logo": "",

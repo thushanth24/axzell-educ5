@@ -1,0 +1,18 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "categories": ["EDUCATION"],
+    "info": {
+      "en-US": {
+        "title": "Axzell Education",
+        "subtitle": "Tamil Scholarship Practice",
+        "description": "Practice for Sri Lanka’s Grade 5 Scholarship Examination in Tamil with exercises for Grades 4 and 5. Work through daily quizzes at your own pace, check your score, and review correct answers with written explanations.\n\nChoose your grade, resume an unfinished quiz, or revisit completed practice on your device. Students enrolled in Daily Mathematics can also access assigned exercises and submitted results.",
+        "keywords": ["Tamil", "scholarship", "Sri Lanka", "Grade 4", "Grade 5", "quiz", "math", "practice", "exam"],
+        "promoText": "Practise in Tamil with daily quizzes, scores, and written explanations for Sri Lanka’s Grade 5 Scholarship Examination.",
+        "marketingUrl": "https://axzelledu.com",
+        "supportUrl": "https://axzelledu.com/support",
+        "privacyPolicyUrl": "https://axzelledu.com/privacy"
+      }
+    }
+  }
+}
