@@ -58,6 +58,8 @@ function AppNavigator() {
               <Stack.Screen name="review/[grade]" options={{ title: ta.review }} />
               <Stack.Screen name="+not-found" options={{ title: ta.notFound }} />
             </Stack.Protected>
+            <Stack.Screen name="privacy" options={{ title: ta.privacy }} />
+            <Stack.Screen name="support" options={{ title: ta.support }} />
           </Stack>
         )}
       </View>}

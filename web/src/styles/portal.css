@@ -132,6 +132,23 @@
   padding-block: clamp(1.85rem, 4.4vw, 3.4rem) clamp(2.8rem, 6vw, 5rem);
 }
 
+.app-information {
+  display: grid;
+  gap: 1.6rem;
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+
+.app-information h2 {
+  font-size: 1.14rem;
+  margin-bottom: 0.5rem;
+}
+
+.app-information a {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
 .portal-next {
   margin-top: 1.85rem;
   display: flex;

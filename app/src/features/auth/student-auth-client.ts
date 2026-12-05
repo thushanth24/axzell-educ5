@@ -6,7 +6,7 @@ import { createAppClient } from '@/lib/supabase/client';
 
 let client: SupabaseClient | undefined;
 
-export function studentAuth() {
+export function studentClient() {
   client ??= createAppClient({
     detectSessionInUrl: false,
     persistSession: true,
@@ -17,5 +17,9 @@ export function studentAuth() {
       removeItem: SecureStore.deleteItemAsync,
     },
   });
-  return client.auth;
+  return client;
+}
+
+export function studentAuth() {
+  return studentClient().auth;
 }

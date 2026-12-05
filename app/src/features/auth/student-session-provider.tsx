@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { AppState, Platform } from 'react-native';
+import { clearMathProfileData } from '@/features/daily-math/math-client';
 import { hasSupabaseSetting } from '@/lib/supabase/client';
+import { clearProfileAttempts } from '@/storage/local-attempts';
 import {
-  clearStudentSession, createStudentProfile, enterExistingProfile, normalizePhone, setStudentGrade, type StudentProfile,
+  clearStudentSession, createStudentProfile, enterExistingProfile, markProfileDeleted, normalizePhone,
+  readDeletedProfile, removeStudentProfile, setStudentGrade, type StudentProfile,
 } from '@/storage/student-session';
 import type { GradeLevel } from '@/types/education';
-import { studentAuth } from './student-auth-client';
+import { studentAuth, studentClient } from './student-auth-client';
 
 type SessionState = {
   status: 'loading' | 'error' | 'ready';
@@ -19,10 +22,16 @@ type StudentSession = SessionState & {
   register: (name: string, grade: GradeLevel) => Promise<void>;
   changeGrade: (grade: GradeLevel) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 };
 
 const Context = createContext<StudentSession | null>(null);
 const signedOut: SessionState = { status: 'ready', profile: null, verifiedPhone: null };
+
+async function clearDeletedProfile(profile: { id: number; userId: string }) {
+  await clearProfileAttempts(profile.id);
+  await clearMathProfileData(profile.id, profile.userId);
+}
 
 export function StudentSessionProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<SessionState>({ ...signedOut, status: 'loading' });
@@ -30,13 +39,28 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
   const loadSession = useCallback(() => {
     const currentRevision = ++revision.current;
     async function load() {
-      if (!hasSupabaseSetting) return signedOut;
-      const { data, error } = await studentAuth().getSession();
+      const deletedProfile = await readDeletedProfile();
+      if (deletedProfile) await clearDeletedProfile(deletedProfile);
+      if (!hasSupabaseSetting) {
+        if (deletedProfile) await removeStudentProfile(deletedProfile.id);
+        return signedOut;
+      }
+      const auth = studentAuth();
+      const { data, error } = await auth.getSession();
       if (error) throw error;
       const user = data.session?.user;
+      if (deletedProfile) {
+        const deletedActiveUser = user?.id === deletedProfile.userId;
+        if (deletedActiveUser) {
+          const { error: signOutError } = await auth.signOut({ scope: 'local' });
+          if (signOutError) throw signOutError;
+        }
+        await removeStudentProfile(deletedProfile.id);
+        if (deletedActiveUser) return signedOut;
+      }
       const verifiedPhone = user?.phone_confirmed_at && user.phone ? normalizePhone(user.phone) : null;
-      if (!verifiedPhone) return signedOut;
-      const profile = await enterExistingProfile(verifiedPhone);
+      if (!user || !verifiedPhone) return signedOut;
+      const profile = await enterExistingProfile(user.id, verifiedPhone);
       return { ...signedOut, verifiedPhone, profile };
     }
     return load().then((session) => {
@@ -97,7 +121,7 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
     if (!user?.phone_confirmed_at || normalizePhone(user.phone ?? '') !== verifiedPhone) {
       throw new Error('The verified phone changed');
     }
-    const profile = await createStudentProfile(verifiedPhone, name, grade);
+    const profile = await createStudentProfile(user.id, verifiedPhone, name, grade);
     setState((current) => current.verifiedPhone === verifiedPhone ? { ...current, profile } : current);
   }
 
@@ -114,7 +138,29 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
     await clearStudentSession();
   }
 
-  return <Context.Provider value={{ ...state, restore, requestCode, confirmPhone, register, changeGrade, signOut }}>{children}</Context.Provider>;
+  async function deleteAccount() {
+    const { profile, verifiedPhone } = state;
+    if (!verifiedPhone) throw new Error('Student sign-in required');
+    const { data, error: sessionError } = await studentAuth().getSession();
+    if (sessionError) throw sessionError;
+    const user = data.session?.user;
+    if (!user?.phone_confirmed_at || normalizePhone(user.phone ?? '') !== verifiedPhone ||
+      (profile && profile.userId !== user.id)) {
+      throw new Error('The active student changed');
+    }
+
+    const { error } = await studentClient().rpc('delete_my_student_account', { expected_user_id: user.id });
+    if (error) throw error;
+
+    if (!profile) return signOut();
+    const deletedProfile = { id: profile.id, userId: user.id };
+    await markProfileDeleted(deletedProfile);
+    await clearDeletedProfile(deletedProfile);
+    await signOut();
+    await removeStudentProfile(deletedProfile.id);
+  }
+
+  return <Context.Provider value={{ ...state, restore, requestCode, confirmPhone, register, changeGrade, signOut, deleteAccount }}>{children}</Context.Provider>;
 }
 
 export function useStudentSession() {

@@ -1,8 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GradeLevel } from '@/types/education';
 
-export type StudentProfile = { id: number; phone: string; name: string; grade: GradeLevel };
-type StoredSession = { profiles: StudentProfile[]; activeId: number | null };
+export type StudentProfile = { id: number; userId?: string; phone: string; name: string; grade: GradeLevel };
+type DeletedProfile = { id: number; userId: string };
+type StoredSession = {
+  profiles: StudentProfile[]; activeId: number | null; nextId?: number; deletedProfile?: DeletedProfile;
+};
 
 const key = '@axzell/local-student-session-v1';
 let pending = Promise.resolve();
@@ -30,19 +33,27 @@ function update<T>(change: (state: StoredSession) => T) {
   return operation;
 }
 
-export function enterExistingProfile(phone: string) {
+export function enterExistingProfile(userId: string, phone: string) {
   return update((state) => {
-    const profile = state.profiles.find((student) => student.phone === phone);
-    if (profile) state.activeId = profile.id;
-    return profile ?? null;
+    const index = state.profiles.findIndex((student) => student.userId === userId ||
+      (!student.userId && student.phone === phone));
+    if (index < 0) return null;
+    const profile = { ...state.profiles[index], userId, phone };
+    state.profiles[index] = profile;
+    state.activeId = profile.id;
+    return profile;
   });
 }
 
-export function createStudentProfile(phone: string, name: string, grade: GradeLevel) {
+export function createStudentProfile(userId: string, phone: string, name: string, grade: GradeLevel) {
   return update((state) => {
-    const existing = state.profiles.find((student) => student.phone === phone);
-    const profile = existing ?? { id: state.profiles.length + 1, phone, name, grade };
-    if (!existing) state.profiles.push(profile);
+    const existing = state.profiles.find((student) => student.userId === userId);
+    const id = state.nextId ?? Math.max(0, ...state.profiles.map((student) => student.id)) + 1;
+    const profile = existing ?? { id, userId, phone, name, grade };
+    if (!existing) {
+      state.profiles.push(profile);
+      state.nextId = id + 1;
+    }
     state.activeId = profile.id;
     return profile;
   });
@@ -60,5 +71,23 @@ export function setStudentGrade(id: number, grade: GradeLevel) {
 
 export function clearStudentSession() {
   return update((state) => { state.activeId = null; });
+}
+
+export function removeStudentProfile(id: number) {
+  return update((state) => {
+    state.nextId ??= Math.max(0, ...state.profiles.map((student) => student.id)) + 1;
+    state.profiles = state.profiles.filter((student) => student.id !== id);
+    if (state.activeId === id) state.activeId = null;
+    if (state.deletedProfile?.id === id) delete state.deletedProfile;
+  });
+}
+
+export function markProfileDeleted(profile: DeletedProfile) {
+  return update((state) => { state.deletedProfile = profile; });
+}
+
+export async function readDeletedProfile() {
+  await pending;
+  return (await read()).deletedProfile;
 }
 

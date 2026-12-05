@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, Notice, ui } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
@@ -8,7 +8,7 @@ import { Player } from './player';
 import { isVideoId } from './player-config';
 
 export function VideoExplanation({ id, watch }: { id: string | null; watch: (key: string) => void }) {
-  if (!isVideoId(id)) return null;
+  if (Platform.OS === 'ios' || !isVideoId(id)) return null;
   return <View style={ui.stackSmall}>
     <AppText variant="label">{ta.video}</AppText>
     <Button label={ta.watch} icon="play-circle-outline" variant="secondary" onPress={() => watch(id)} />

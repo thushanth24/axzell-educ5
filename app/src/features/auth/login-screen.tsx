@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -21,6 +22,7 @@ import { GradeSelection } from '@/features/grades/grade-selection';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { normalizePhone } from '@/storage/student-session';
 import type { GradeLevel } from '@/types/education';
+import { DeleteAccountControl } from './delete-account-control';
 import { useStudentSession } from './student-session-provider';
 
 const mark: number = require('../../../assets/images/axzell-mark.webp');
@@ -40,6 +42,7 @@ function isRateLimited(error: unknown) {
 
 export function LoginScreen() {
   const { requestCode, confirmPhone, register, signOut, verifiedPhone } = useStudentSession();
+  const router = useRouter();
   const [phoneStep, setPhoneStep] = useState<'phone' | 'code'>('phone');
   const step = verifiedPhone ? 'profile' : phoneStep;
   const [phone, setPhone] = useState('');
@@ -257,6 +260,7 @@ export function LoginScreen() {
 
             {step === 'phone' ? (
               <View style={ui.stackSmall}>
+                <AppText variant="label" color={colors.textStrong}>{ta.parentPhone}</AppText>
                 <View style={[styles.inputBox, focusedField === 'phone' && styles.inputBoxFocused]}>
                   <Icon
                     name="call-outline"
@@ -266,7 +270,7 @@ export function LoginScreen() {
                   <View style={styles.inputDivider} />
                   <TextInput
                     style={styles.textInput}
-                    accessibilityLabel={ta.phoneNumber}
+                    accessibilityLabel={ta.parentPhone}
                     placeholder="077 123 4567"
                     placeholderTextColor={colors.muted}
                     autoComplete="tel"
@@ -373,6 +377,11 @@ export function LoginScreen() {
                 style={styles.resend}
               />
             ) : null}
+            {step === 'profile' ? <DeleteAccountControl disabled={busy} /> : null}
+            <View style={ui.wrap}>
+              <Button label={ta.privacy} variant="plain" disabled={busy} onPress={() => router.push('/privacy')} />
+              <Button label={ta.support} variant="plain" disabled={busy} onPress={() => router.push('/support')} />
+            </View>
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>

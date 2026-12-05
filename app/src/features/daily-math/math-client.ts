@@ -12,6 +12,21 @@ const secureStorage = {
   removeItem: SecureStore.deleteItemAsync,
 };
 
+const authStorage = Platform.OS === 'web' ? AsyncStorage : secureStorage;
+
+function mathStorageKey(url: string, profileId: number) {
+  const project = new URL(url).hostname.replace(/[^a-z0-9.-]/gi, '-');
+  return `sb-${project}-math-profile-${profileId}`;
+}
+
+export async function clearMathProfileData(profileId: number, userId: string) {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+  if (url) await authStorage.removeItem(mathStorageKey(url, profileId));
+  const draftPrefix = `axzell-math:${userId}:`;
+  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(draftPrefix));
+  if (keys.length) await AsyncStorage.multiRemove(keys);
+}
+
 export function newMathSession(profileId: number) {
   let client: SupabaseClient | undefined;
   const api = createMathApi(() => {
@@ -22,12 +37,11 @@ export function newMathSession(profileId: number) {
         !(/^https:\/\//i.test(url) || (__DEV__ && /^http:\/\//i.test(url)))) {
       throw new Error('Public Supabase credentials required');
     }
-    const project = new URL(url).hostname.replace(/[^a-z0-9.-]/gi, '-');
     client = createClient(url, key, {
       auth: {
         detectSessionInUrl: false,
-        storage: Platform.OS === 'web' ? AsyncStorage : secureStorage,
-        storageKey: `sb-${project}-math-profile-${profileId}`,
+        storage: authStorage,
+        storageKey: mathStorageKey(url, profileId),
         autoRefreshToken: Platform.OS === 'web' || AppState.currentState === 'active',
       },
       global: {

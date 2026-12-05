@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
@@ -7,12 +8,14 @@ import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
 import { colors, radius } from '@/constants/theme';
+import { DeleteAccountControl } from '@/features/auth/delete-account-control';
 import { useStudentSession } from '@/features/auth/student-session-provider';
 
 const mark: number = require('../../../assets/images/axzell-mark.webp');
 
 export function AboutScreen() {
   const { profile, signOut } = useStudentSession();
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -40,6 +43,7 @@ export function AboutScreen() {
           </View>
           {error ? <Notice alert>{ta.profileStorageError}</Notice> : null}
           <Button label={ta.signOut} variant="secondary" icon="log-out-outline" busy={busy} onPress={() => void leaveProfile()} />
+          <DeleteAccountControl disabled={busy} />
         </Panel>
       ) : null}
       <BrandSurface style={styles.identity}>
@@ -84,6 +88,10 @@ export function AboutScreen() {
         </View>
       </View>
 
+      <View style={ui.stackSmall}>
+        <Button label={ta.privacy} variant="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
+        <Button label={ta.support} variant="secondary" icon="help-circle-outline" onPress={() => router.push('/support')} />
+      </View>
       <TeacherIntroduction />
     </ScreenContainer>
   );

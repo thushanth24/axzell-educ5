@@ -7,8 +7,8 @@ export interface PersistentStorage {
   getAllKeys(): Promise<readonly string[]>;
 }
 
-const root = 'arivuchittu:v1';
-const dayPrefix = (grade: GradeLevel, date: string) => `${root}:${grade}:${date}:`;
+export const attemptKeyPrefix = 'arivuchittu:v1:';
+const dayPrefix = (grade: GradeLevel, date: string) => `${attemptKeyPrefix}${grade}:${date}:`;
 const address = (quiz: Quiz) => [quiz.grade, quiz.quizDate, quiz.id] as const;
 
 function newAttemptKey() {
