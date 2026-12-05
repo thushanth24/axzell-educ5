@@ -3,15 +3,15 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Icon, type IconName } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
-import { colors, font, radius } from '@/constants/theme';
-import { math } from '@math/tamil';
+import { colors, radius } from '@/constants/theme';
+import { math } from '@/constants/math-copy';
 
 function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
   return {
     title,
     tabBarAccessibilityLabel: title,
     tabBarIcon: ({ focused }: { focused: boolean }) => (
-      <View style={styles.iconPill}>
+      <View style={[styles.iconPill, focused && styles.activeIconPill]}>
         <Icon
           name={focused ? activeIcon : inactiveIcon}
           color={focused ? colors.primaryDark : colors.textStrong}
@@ -44,7 +44,6 @@ export default function PrimaryTabs() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.primaryDark,
-        tabBarActiveBackgroundColor: colors.sage,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
@@ -54,16 +53,11 @@ export default function PrimaryTabs() {
           borderRadius: 30,
           marginHorizontal: 14,
           marginBottom: 8,
-          boxShadow: '0 6px 20px #193b2912',
-          height: 60 + bottomPad + Math.max(0, fontScale - 1) * 26,
-          paddingTop: 6,
+          boxShadow: '0 5px 18px #15151814',
+          height: 68 + bottomPad + Math.max(0, fontScale - 1) * 24,
+          paddingTop: 4,
           paddingBottom: bottomPad,
           paddingHorizontal: 8,
-        },
-        tabBarItemStyle: {
-          borderRadius: radius.pill,
-          paddingVertical: 2,
-          gap: 2,
         },
       }}
     >
@@ -78,18 +72,20 @@ export default function PrimaryTabs() {
 const styles = StyleSheet.create({
   iconPill: {
     width: 54,
-    height: 30,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
   },
+  activeIconPill: { backgroundColor: colors.sage },
   label: {
     textAlign: 'center',
-    fontFamily: font.medium,
     fontSize: 11,
     lineHeight: 15,
+    fontWeight: '500',
+    flexShrink: 0,
   },
   labelActive: {
-    fontFamily: font.bold,
+    fontWeight: '700',
   },
 });

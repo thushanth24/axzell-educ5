@@ -2,7 +2,7 @@ import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText, Button, DemoNotice, Icon, IconTile, Panel, ui } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
 import type { Attempt } from '@/types/education';
 import { formatQuizDate } from '@/utils/date';
 
@@ -28,12 +28,12 @@ export function DailyQuizCard({ date, attempt, open, retry }: {
         <Icon name="calendar-outline" size={16} color={colors.primaryDark} />
         <AppText color={colors.muted} style={ui.grow}>{formatQuizDate(date)}</AppText>
       </View>
-      <Panel style={styles.card}>
+      <Panel style={[styles.card, !!attempt && !completed && styles.featured]}>
         <View style={styles.summary}>
           <View style={[ui.grow, ui.stack]}>
             <IconTile name={completed ? 'trophy-outline' : 'book-outline'} tone={completed ? 'yellow' : 'mint'} />
             <AppText accessibilityRole="header" variant="title" color={colors.textStrong}>{status}</AppText>
-            {attempt && !completed && !inProgress ? <AppText color={colors.muted}>{ta.total} · {total}</AppText> : null}
+            {attempt && !completed && !inProgress ? <AppText color={colors.muted}>{total} {ta.total.toLowerCase()}</AppText> : null}
           </View>
           {showIllustration && <Image source={practiceArt} resizeMode="contain" accessible={false} style={styles.art} />}
         </View>
@@ -66,9 +66,10 @@ export function DailyQuizCard({ date, attempt, open, retry }: {
 }
 
 const styles = StyleSheet.create({
-  date: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 3 },
-  card: { gap: 16, padding: 17 },
+  date: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  card: { gap: 20, padding: 18, borderRadius: radius.hero },
+  featured: { backgroundColor: '#f2faf5', borderColor: '#d7e8dd' },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  art: { width: '34%', maxWidth: 142, height: 96 },
+  art: { width: '40%', maxWidth: 156, height: 112 },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
 });

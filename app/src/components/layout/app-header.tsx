@@ -22,7 +22,7 @@ export function AppHeader({
 }) {
   const { width, fontScale } = useWindowDimensions();
   const showBrand = !title && !back;
-  const supportingText = subtitle;
+  const largeTitle = tabTitle && !showBrand;
   const stackedActions = !!right && fontScale > 1.25 && width / fontScale < 340;
   const narrowTabTitle = tabTitle && !!right && !stackedActions && width < 360;
 
@@ -43,20 +43,20 @@ export function AppHeader({
         ) : null}
         <View style={ui.grow}>
           <AppText
-            variant="heading"
-            color={tabTitle ? colors.forest : colors.textStrong}
+            variant={largeTitle ? 'hero' : 'heading'}
+            color={colors.textStrong}
             accessibilityRole="header"
             style={[
-              tabTitle && styles.tabTitle,
+              largeTitle && styles.tabTitle,
               narrowTabTitle && styles.narrowTabTitle,
               showBrand && styles.brandTitle,
             ]}
           >
             {title ?? academy.name}
           </AppText>
-          {supportingText ? (
+          {subtitle ? (
             <AppText variant="small" color={colors.muted} style={styles.subtitle}>
-              {supportingText}
+              {subtitle}
             </AppText>
           ) : null}
         </View>
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 56,
     gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingVertical: 5,
   },
   narrow: { paddingHorizontal: 12, gap: 6 },
@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   logo: { width: '100%', height: '100%', backgroundColor: colors.white },
-  tabTitle: { fontSize: 21, lineHeight: 29 },
-  narrowTabTitle: { fontSize: 18, lineHeight: 26 },
+  tabTitle: { marginTop: 10, marginBottom: 2 },
+  narrowTabTitle: { fontSize: 26, lineHeight: 33 },
   brandTitle: { fontSize: 17, lineHeight: 25 },
   subtitle: { fontSize: 12, lineHeight: 17 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -7,9 +7,9 @@ import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, Icon, IconButton, Notice, Panel, ui, type IconName } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { QuestionGrid } from '@/components/ui/question-grid';
-import { colors, font, radius } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
 import type { Result } from '@math/session';
-import { math } from '@math/tamil';
+import { math } from '@/constants/math-copy';
 import { newMathSession } from './math-client';
 
 const mathArt: number = require('../../../assets/images/mathematics-art.webp');
@@ -61,7 +61,6 @@ export function MathScreen({ profileId }: { profileId: number }) {
     <>
       <ScreenContainer
         tab
-        decorated
         title={inExercise ? `${math.question} ${state.index + 1} / ${exercise.questions.length}` : math.tab}
         subtitle={inExercise ? `${math.answered} ${answered} / ${exercise.questions.length}` : undefined}
         back={inExercise ? () => { if (!state.busy) session.back(); } : undefined}
@@ -429,8 +428,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingVertical: 9,
     color: colors.text,
-    fontFamily: font.regular,
-    fontSize: 15,
+    fontSize: 17,
   },
   history: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingTop: 10 },
   explanation: {

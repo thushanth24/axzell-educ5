@@ -37,13 +37,30 @@ export function IconTile({ name, tone = 'sage', compact = false }: { name: IconN
 }
 
 type Variant = 'body' | 'small' | 'label' | 'heading' | 'title' | 'hero';
+const tamilCharacters = /[\u0b80-\u0bff]/u;
+
+function containsTamil(children: ReactNode): boolean {
+  if (typeof children === 'string') return tamilCharacters.test(children);
+  return Array.isArray(children) && children.some(containsTamil);
+}
+
 export function AppText({
   variant = 'body',
   color = colors.text,
   style,
+  children,
   ...props
 }: TextProps & { variant?: Variant; color?: string }) {
-  return <Text accessibilityLanguage="ta-LK" {...props} style={[styles[variant], { color }, style]} />;
+  const tamil = containsTamil(children);
+  return (
+    <Text
+      accessibilityLanguage={tamil ? 'ta-LK' : 'en-LK'}
+      {...props}
+      style={[(tamil ? tamilText : systemText)[variant], { color }, style]}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export type ButtonProps = {
@@ -75,6 +92,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLanguage={containsTamil(accessibilityLabel ?? label) ? 'ta-LK' : 'en-LK'}
       accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
       disabled={disabled || busy}
       onPress={onPress}
@@ -112,6 +130,7 @@ export function IconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityLanguage={containsTamil(label) ? 'ta-LK' : 'en-LK'}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -123,7 +142,7 @@ export function IconButton({
         disabled && styles.disabled,
       ]}
     >
-      <Icon name={icon} size={tone === 'ghost' ? 22 : 19} color={tone === 'tint' ? colors.primaryDark : colors.textStrong} />
+      <Icon name={icon} size={tone === 'ghost' ? 22 : 19} color={tone === 'neutral' ? colors.textStrong : colors.primaryDark} />
     </Pressable>
   );
 }
@@ -154,29 +173,26 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[styles.panel, style]}>{children}</View>;
 }
 
-export function Notice({ children, alert = false }: { children: ReactNode; alert?: boolean }) {
+export function Notice({ children, title, alert = false }: { children: ReactNode; title?: string; alert?: boolean }) {
+  const color = alert ? colors.red : colors.yellowText;
   return (
     <View accessibilityRole={alert ? 'alert' : undefined} style={[styles.notice, alert && styles.noticeAlert]}>
       <Icon
         name={alert ? 'alert-circle-outline' : 'information-circle-outline'}
         size={18}
-        color={alert ? colors.red : colors.yellowText}
+        color={color}
       />
-      <AppText variant="small" color={alert ? colors.red : colors.yellowText} style={styles.noticeText}>
-        {children}
-      </AppText>
+      <View style={ui.grow}>
+        {title ? <AppText variant="label" color={color}>{title}</AppText> : null}
+        <AppText variant="small" color={color}>{children}</AppText>
+      </View>
     </View>
   );
 }
 
 export function DemoNotice() {
   return (
-    <Notice>
-      <AppText variant="small" color={colors.yellowText} style={styles.boldInline}>
-        {ta.demoTitle}:{' '}
-      </AppText>
-      {ta.demo}
-    </Notice>
+    <Notice title={ta.demoTitle}>{ta.demo}</Notice>
   );
 }
 
@@ -190,24 +206,26 @@ export const ui = StyleSheet.create({
   centerText: { textAlign: 'center' },
 });
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: '#0b1e16',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  android: { elevation: 1 },
-  default: { boxShadow: '0 2px 8px #0b1e160b' },
-});
-
-const styles = StyleSheet.create({
+const tamilText = StyleSheet.create({
   body: { fontFamily: font.regular, fontSize: 15, lineHeight: 23 },
   small: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 19 },
   label: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
   heading: { fontFamily: font.bold, fontSize: 18, lineHeight: 27 },
   title: { fontFamily: font.bold, fontSize: 21, lineHeight: 31 },
   hero: { fontFamily: font.bold, fontSize: 24, lineHeight: 34 },
+});
+
+const systemFont = Platform.OS === 'web' ? 'system-ui, sans-serif' : undefined;
+const systemText = StyleSheet.create({
+  body: { fontFamily: systemFont, fontSize: 17, lineHeight: 24 },
+  small: { fontFamily: systemFont, fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: systemFont, fontSize: 16, lineHeight: 21, fontWeight: '600' },
+  heading: { fontFamily: systemFont, fontSize: 20, lineHeight: 26, fontWeight: '600' },
+  title: { fontFamily: systemFont, fontSize: 23, lineHeight: 29, fontWeight: '700', letterSpacing: -0.4 },
+  hero: { fontFamily: systemFont, fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.8 },
+});
+
+const styles = StyleSheet.create({
   iconTile: {
     width: 42,
     height: 42,
@@ -217,7 +235,8 @@ const styles = StyleSheet.create({
   },
   iconCompact: { width: 34, height: 34, borderRadius: 10 },
   button: {
-    minHeight: 50,
+    minWidth: 44,
+    minHeight: 48,
     borderRadius: radius.control,
     paddingHorizontal: 14,
     paddingVertical: 9,
@@ -228,11 +247,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  primary: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
-  secondary: { backgroundColor: colors.paper, borderColor: colors.lineStrong },
+  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+  secondary: { backgroundColor: colors.sage },
   plain: { backgroundColor: 'transparent' },
   buttonLabel: { textAlign: 'center', flexShrink: 1 },
-  pressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
+  pressed: { opacity: 0.78 },
   disabled: { opacity: 0.5 },
   badge: {
     alignSelf: 'flex-start',
@@ -266,12 +285,11 @@ const styles = StyleSheet.create({
   },
   panel: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
+    borderColor: colors.line,
     borderRadius: radius.card,
     backgroundColor: colors.paper,
     padding: 16,
     gap: 12,
-    ...cardShadow,
   },
   notice: {
     flexDirection: 'row',
@@ -285,6 +303,4 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   noticeAlert: { backgroundColor: colors.rose, borderColor: colors.redLine },
-  noticeText: { flex: 1 },
-  boldInline: { fontFamily: font.bold },
 });

@@ -108,13 +108,12 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
   return (
     <ScreenContainer
       tab
-      decorated
       headerRight={gradeButton}
       refreshControl={Platform.OS !== 'web' ? (
         <RefreshControl refreshing={refreshing} onRefresh={() => void pullToRefresh()} tintColor={colors.primary} colors={[colors.primary]} />
       ) : undefined}
     >
-      <AppText accessibilityRole="header" variant="hero" color={colors.forest}>{ta.today}</AppText>
+      <AppText accessibilityRole="header" variant="hero" color={colors.textStrong}>{ta.today}</AppText>
       {error ? <Notice alert>{error}</Notice> : null}
       {state.state === 'loading' ? <LoadingState /> : state.state === 'error' ? (
         <ErrorState message={errorMessage(state.error)} retry={retry} />
@@ -133,7 +132,7 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
 const styles = StyleSheet.create({
   gradeButton: {
     minHeight: 44, paddingHorizontal: 12, paddingVertical: 7, flexDirection: 'row', alignItems: 'center',
-    gap: 6, borderWidth: 1, borderRadius: radius.pill,
+    gap: 6, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill,
   },
   gradePressed: { opacity: 0.7 },
 });

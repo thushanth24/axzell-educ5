@@ -13,7 +13,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MintWaves } from '@/components/layout/mint-waves';
 import { AppText, Button, Icon, IconButton, Notice, ui } from '@/components/ui/primitives';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
@@ -189,8 +188,6 @@ export function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <MintWaves tall />
-      <MintWaves edge="bottom" tall />
       <View style={styles.topBar}>
         <View style={styles.topBarSide}>
           {step !== 'phone' ? (
@@ -244,9 +241,8 @@ export function LoginScreen() {
               {step === 'phone' ? (
                 <>
                   <Image source={practiceArt} resizeMode="contain" accessible={false} style={styles.practiceArt} />
-                  <AppText variant="title" accessibilityRole="header" color={colors.primaryDark} style={styles.signInName}>
-                    {academy.name.toLocaleLowerCase('en')}
-                  </AppText>
+                  <AppText variant="label" color={colors.primaryDark} style={ui.centerText}>{academy.name}</AppText>
+                  <AppText variant="hero" accessibilityRole="header" color={colors.textStrong} style={ui.centerText}>{ta.signIn}</AppText>
                   <AppText color={colors.muted} style={styles.intro}>{ta.homeIntro}</AppText>
                 </>
               ) : step === 'code' ? (
@@ -337,7 +333,7 @@ export function LoginScreen() {
                       color={focusedField === 'name' ? colors.primaryDark : colors.muted}
                     />
                     <TextInput
-                      style={styles.textInput}
+                      style={[styles.textInput, styles.studentNameInput]}
                       accessibilityLabel={ta.studentName}
                       autoComplete="name"
                       autoCapitalize="words"
@@ -378,7 +374,7 @@ export function LoginScreen() {
               />
             ) : null}
             {step === 'profile' ? <DeleteAccountControl disabled={busy} /> : null}
-            <View style={ui.wrap}>
+            <View style={[ui.wrap, styles.helpLinks]}>
               <Button label={ta.privacy} variant="plain" disabled={busy} onPress={() => router.push('/privacy')} />
               <Button label={ta.support} variant="plain" disabled={busy} onPress={() => router.push('/support')} />
             </View>
@@ -401,7 +397,7 @@ const cardShadow = Platform.select({
 });
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.page },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -429,9 +425,14 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   cardWrap: {
-    gap: 19,
+    gap: 18,
+    padding: 20,
+    backgroundColor: colors.paper,
+    borderColor: colors.line,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.hero,
   },
-  authSpacing: { gap: 25 },
+  authSpacing: { gap: 20 },
   brandHeader: { alignItems: 'center', gap: 4 },
   markTile: {
     width: 63,
@@ -446,8 +447,7 @@ const styles = StyleSheet.create({
     ...cardShadow,
   },
   mark: { width: 45, height: 45 },
-  headerBlock: { gap: 12, alignItems: 'center' },
-  signInName: { textAlign: 'center', fontSize: 23, lineHeight: 32 },
+  headerBlock: { gap: 7, alignItems: 'center' },
   intro: { textAlign: 'center', maxWidth: 300 },
   practiceArt: { width: '58%', maxWidth: 190, height: 105 },
   otpArt: { width: 94, height: 79 },
@@ -472,10 +472,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingVertical: 10,
-    fontFamily: font.medium,
-    fontSize: 16,
+    fontSize: 17,
     color: colors.textStrong,
   },
+  studentNameInput: { fontFamily: font.medium },
+  helpLinks: { justifyContent: 'center' },
   otpRow: { position: 'relative' },
   otpCells: {
     flexDirection: 'row',
