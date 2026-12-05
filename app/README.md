@@ -4,7 +4,7 @@ A native Tamil scholarship practice app for Sri Lankan Grade 4 and Grade 5 stude
 
 ## Start developing
 
-The mobile app opens with a local phone sign-in prototype. Enter any numeric code on the OTP screen. The app sends no SMS and saves the number, name, and grade only on the device. Use the sign-out button in About to try another number on the same device.
+The mobile app signs in with a Sri Lankan mobile number and a six-digit SMS code. Supabase Auth creates and verifies the code, and the project's Send SMS Auth Hook delivers it through Text.lk. After verification, the app reuses any local profile for that number, including its grade and saved practice attempts. It asks for a name and grade on devices without a matching profile. Use the sign-out button in About to switch numbers.
 
 **Daily Mathematics** is available under **கணிதம்**. It uses the same Supabase account, grade assignment, Colombo schedule, and submitted history as the website. Configure the public Supabase URL and key even when the separate scholarship quiz is running in mock mode. See the [backend setup and publication steps](../web/README.md#daily-mathematics).
 
@@ -33,7 +33,15 @@ Copy `.env.example` to `.env.local` and restart Metro after editing it.
 | `EXPO_PUBLIC_SUPABASE_URL` | URL of the **same** project configured in the website. |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The same public publishable key. A legacy anonymous JWT is accepted on runtimes with Base64 decoding support. |
 
-Development without a mode or Supabase settings opens the labelled demo. Each grade has the same 25 Tamil demo questions, choice order, and explanations as the web fixture. Keep `src/services/mock-content.ts` in sync with the web fixture when reviewed demo content changes. Mock scoring runs locally, and the choices payload contains only questions and options. Production defaults to Supabase. Missing credentials display a Tamil configuration error, and failed production calls stay in production mode. Expo public variables are embedded in shipped builds. Supply only a publishable or anonymous key. [Expo environment variables](https://docs.expo.dev/guides/environment-variables/)
+Phone sign-in requires the Supabase URL and publishable key in every build. Set the quiz data mode to `mock` to use demo questions after signing in. Each grade has the same 25 Tamil demo questions, choice order, and explanations as the web fixture. Keep `src/services/mock-content.ts` in sync with the web fixture when reviewed demo content changes. Mock scoring runs locally, and the choices payload contains only questions and options. Production quiz data defaults to Supabase. Expo public variables are embedded in shipped builds. Supply only a publishable or anonymous key. [Expo environment variables](https://docs.expo.dev/guides/environment-variables/)
+
+### Text.lk phone OTP setup
+
+1. From `web`, deploy the Supabase Edge Function with `npx supabase functions deploy send-sms --remote=<project-ref> --use-api --no-verify-jwt`. The function verifies Supabase's signed webhook requests before contacting Text.lk.
+2. In Supabase Authentication > Hooks, configure **Send SMS** as an HTTP hook pointing to `https://<project-ref>.supabase.co/functions/v1/send-sms`. Use the hook's signing secret as the Edge Function secret `SEND_SMS_HOOK_SECRET`.
+3. In Supabase Edge Functions > Secrets, set `TEXTLK_API_TOKEN` and `TEXTLK_SENDER_ID`. Use a sender ID approved for OTPs by Text.lk. TextLKDemo is for non-OTP testing. [Text.lk sender ID requirements](https://text.lk/docs/)
+4. Enable the Send SMS hook and Phone sign-in in Supabase. Require SMS confirmation and keep the OTP length at six digits. Keep the resend interval at least 30 seconds on the server to match the app timer. [Supabase Send SMS Auth Hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook)
+5. Start Expo and test with a Sri Lankan mobile number you control. Verify that an incorrect code cannot sign in, the received code works, and signing out requires verification again.
 
 ### Shared Supabase project
 
@@ -102,4 +110,4 @@ TypeScript, ESLint, all ten automated tests, Expo package compatibility, and Exp
 
 Device release checks include Tamil wrapping at larger accessibility fonts, Android hardware back, iOS back gesture, native splash and launcher artwork, persistence across process restart, offline review after restart, retry on a weak connection, and fullscreen YouTube playback with an approved embeddable video. Confirm direct production RPC access against the approved Supabase project. Teacher review and an approved privacy policy are required ahead of public store distribution.
 
-The `AttemptRepository` and `QuizProvider` interfaces are the integration points for later authenticated synchronization. Parent accounts, multiple profiles, Text.lk phone OTP, progress history, notification support, and payment features are future work.
+The `AttemptRepository` and `QuizProvider` interfaces are the integration points for later authenticated synchronization. Parent accounts, multiple profiles, progress history, notification support, and payment features are future work.

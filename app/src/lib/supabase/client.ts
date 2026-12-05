@@ -1,5 +1,5 @@
 import 'react-native-url-polyfill/auto';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClientOptions } from '@supabase/supabase-js';
 import { QuizError } from '@/utils/validation';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
@@ -19,12 +19,16 @@ function isPublicKey(value: string) {
   }
 }
 
-export function createQuizClient() {
+export function createAppClient(auth: SupabaseClientOptions<'public'>['auth'] = {
+  persistSession: false,
+  autoRefreshToken: false,
+  detectSessionInUrl: false,
+}) {
   if (!url || !key || !isPublicKey(key)) throw new QuizError('configuration');
   if (!/^https:\/\//i.test(url) && !(__DEV__ && /^http:\/\//i.test(url))) throw new QuizError('configuration');
   try {
     return createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      auth,
       global: {
         fetch: async (input, init) => {
           const timer = new AbortController();

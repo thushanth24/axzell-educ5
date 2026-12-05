@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -30,9 +30,18 @@ const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
 const STEPS = ['phone', 'code', 'profile'] as const;
 
+function hasErrorCode(error: unknown, code: string) {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === code;
+}
+
+function isRateLimited(error: unknown) {
+  return typeof error === 'object' && error !== null && 'status' in error && error.status === 429;
+}
+
 export function LoginScreen() {
-  const { confirmPhone, register } = useStudentSession();
-  const [step, setStep] = useState<'phone' | 'code' | 'profile'>('phone');
+  const { requestCode, confirmPhone, register, signOut, verifiedPhone } = useStudentSession();
+  const [phoneStep, setPhoneStep] = useState<'phone' | 'code'>('phone');
+  const step = verifiedPhone ? 'profile' : phoneStep;
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
@@ -72,26 +81,34 @@ export function LoginScreen() {
     return () => entrance.stop();
   }, [fade, slide, stepIndex, reduceMotion]);
 
-  function back() {
+  const back = useCallback(async () => {
     if (pending.current) return;
     Keyboard.dismiss();
     setFocusedField(null);
     setError(undefined);
-    setStep(step === 'profile' ? 'code' : 'phone');
-  }
+    setPhoneStep('phone');
+    if (!verifiedPhone) return;
+
+    pending.current = true;
+    setBusy(true);
+    try {
+      await signOut();
+    } catch {
+      setError(ta.profileStorageError);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }, [signOut, verifiedPhone]);
 
   useEffect(() => {
     if (step === 'phone' || Platform.OS !== 'android') return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!pending.current) {
-        setError(undefined);
-        setFocusedField(null);
-        setStep(step === 'profile' ? 'code' : 'phone');
-      }
+      void back();
       return true;
     });
     return () => subscription.remove();
-  }, [step]);
+  }, [back, step]);
 
   useEffect(() => {
     if (step !== 'code' || !resendAt) return;
@@ -108,31 +125,39 @@ export function LoginScreen() {
     setResendSeconds(RESEND_SECONDS);
   }
 
-  function resend() {
-    if (pending.current || Date.now() < resendAt) return;
-    setCode('');
+  async function sendCode(number: string) {
+    pending.current = true;
+    setBusy(true);
     setError(undefined);
-    startResendTimer();
+    try {
+      await requestCode(number);
+      setCode('');
+      startResendTimer();
+      setPhoneStep('code');
+    } catch (cause) {
+      setError(isRateLimited(cause) ? ta.otpRateLimited : ta.otpSendError);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
   async function submit() {
     if (pending.current) return;
     setError(undefined);
-    if (!phoneNumber) {
+    if (step !== 'profile' && !phoneNumber) {
       setError(ta.invalidPhone);
       return;
     }
-    if (step === 'phone') {
+    if (step === 'phone' && phoneNumber) {
       Keyboard.dismiss();
       setFocusedField(null);
-      setCode('');
       setName('');
       setGrade(undefined);
-      startResendTimer();
-      setStep('code');
+      await sendCode(phoneNumber);
       return;
     }
-    if (step === 'code' && !/^\d+$/.test(code)) return;
+    if (step === 'code' && code.length !== OTP_LENGTH) return;
     if (step === 'profile' && (!fullName || !grade)) return;
 
     Keyboard.dismiss();
@@ -140,20 +165,24 @@ export function LoginScreen() {
     pending.current = true;
     setBusy(true);
     try {
-      if (step === 'code') {
-        if (!(await confirmPhone(phoneNumber))) setStep('profile');
-      } else if (grade) {
-        await register(phoneNumber, fullName, grade);
+      if (step === 'code' && phoneNumber) {
+        await confirmPhone(phoneNumber, code);
+        setPhoneStep('phone');
+      } else if (step === 'profile' && grade) {
+        await register(fullName, grade);
       }
-    } catch {
-      setError(ta.profileStorageError);
+    } catch (cause) {
+      if (step === 'profile') setError(ta.profileStorageError);
+      else if (isRateLimited(cause)) setError(ta.otpRateLimited);
+      else if (hasErrorCode(cause, 'otp_expired')) setError(ta.otpInvalid);
+      else setError(ta.otpVerifyError);
     } finally {
       pending.current = false;
       setBusy(false);
     }
   }
 
-  const disabled = step === 'phone' ? !phone.trim() : step === 'code' ? !code : !fullName || !grade;
+  const disabled = step === 'phone' ? !phone.trim() : step === 'code' ? code.length !== OTP_LENGTH : !fullName || !grade;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -163,11 +192,11 @@ export function LoginScreen() {
         <View style={styles.topBarSide}>
           {step !== 'phone' ? (
             <IconButton
-              label={step === 'code' ? ta.editPhone : ta.back}
+              label={ta.editPhone}
               icon="chevron-back"
               tone="ghost"
               disabled={busy}
-              onPress={back}
+              onPress={() => void back()}
             />
           ) : null}
         </View>
@@ -242,6 +271,7 @@ export function LoginScreen() {
                     placeholderTextColor={colors.muted}
                     autoComplete="tel"
                     keyboardType="phone-pad"
+                    editable={!busy}
                     maxLength={26}
                     selectionColor={colors.primary}
                     onFocus={() => setFocusedField('phone')}
@@ -337,7 +367,9 @@ export function LoginScreen() {
                 variant="plain"
                 label={resendSeconds > 0 ? `${ta.resendCode} · 00:${String(resendSeconds).padStart(2, '0')}` : ta.resendCode}
                 disabled={resendSeconds > 0 || busy}
-                onPress={resend}
+                onPress={() => {
+                  if (phoneNumber && !pending.current && Date.now() >= resendAt) void sendCode(phoneNumber);
+                }}
                 style={styles.resend}
               />
             ) : null}

@@ -9,9 +9,9 @@ let pending = Promise.resolve();
 
 export function normalizePhone(input: string) {
   const value = input.trim().replace(/[\s().-]/g, '');
-  if (/^0[1-9]\d{8}$/.test(value)) return `+94${value.slice(1)}`;
-  if (/^94[1-9]\d{8}$/.test(value)) return `+${value}`;
-  return /^\+[1-9]\d{6,14}$/.test(value) ? value : null;
+  if (/^07\d{8}$/.test(value)) return `+94${value.slice(1)}`;
+  const digits = value.replace(/^\+/, '');
+  return /^947\d{8}$/.test(digits) ? `+${digits}` : null;
 }
 
 async function read(): Promise<StoredSession> {
@@ -28,11 +28,6 @@ function update<T>(change: (state: StoredSession) => T) {
   });
   pending = operation.then(() => {}, () => {});
   return operation;
-}
-
-export async function readStudentSession() {
-  const state = await read();
-  return state.profiles.find(({ id }) => id === state.activeId) ?? null;
 }
 
 export function enterExistingProfile(phone: string) {
