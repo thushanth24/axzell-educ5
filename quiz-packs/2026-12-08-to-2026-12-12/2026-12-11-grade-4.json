@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "arithmetic",
+      "difficulty": "easy",
+      "question": "ஒரு பெட்டியில் 23 பயிற்சித் தாள்கள் உள்ளன. இதே எண்ணிக்கையில் பொருட்கள் உள்ள 6 பெட்டிகளில் மொத்தம் எத்தனை?",
+      "options": [
+        "161",
+        "138",
+        "144",
+        "115"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "ஒவ்வொரு பெட்டியிலும் ஒரே எண்ணிக்கை உள்ளது. 23 × 6 = 138.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "environment",
+      "topic": "plants-and-animals",
+      "difficulty": "hard",
+      "question": "ஒரு தோட்டத்தின் மலர்கள் குறைந்தபோது தேனீக்களும் குறைந்தன. இந்த இரண்டிற்கும் உள்ள தொடர்பை எது விளக்குகிறது?",
+      "options": [
+        "மலர்கள் நீரைப் பனியாக்குகின்றன",
+        "மலர்கள் தேனீக்களுக்கு உணவூற்றாக உள்ளன",
+        "தேனீக்கள் மழையை நிறுத்துகின்றன",
+        "தேனீக்கள் கற்களை உண்கின்றன"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "மலர்கள் தேனீக்களுக்கு உணவூற்று. தேனீக்கள் மலரிலிருந்து மலருக்குச் செல்லும்போது மகரந்தம் பரவவும் உதவலாம்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "time-and-calendar",
+      "difficulty": "medium",
+      "question": "விளையாட்டுப் பயிற்சி காலை 8:46 மணிக்குத் தொடங்கியது. 49 நிமிடங்கள் கழித்து அது எந்த நேரத்தில் முடிந்தது?",
+      "options": [
+        "9:45",
+        "9:25",
+        "9:35",
+        "9:40"
+      ],
+      "correctAnswerIndex": 2,
+      "explanation": "8:46 உடன் 49 நிமிடங்களைச் சேர்த்தால் 9:35 கிடைக்கும்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "tamil-language",
+      "topic": "grammar",
+      "difficulty": "medium",
+      "question": "‘அம்மா கடிதம் எழுதினார்.’ கடிதத்தை எழுதியவர் யார்?",
+      "options": [
+        "கடிதம்",
+        "அஞ்சல்காரர்",
+        "எழுதினார்",
+        "அம்மா"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "‘அம்மா’ என்பது செயலைச் செய்தவரின் பெயரைக் குறிக்கிறது.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "measurement",
+      "difficulty": "easy",
+      "question": "5 மீற்றரும் 29 சென்ரிமீற்றரும் சேர்ந்து எத்தனை சென்ரிமீற்றர்?",
+      "options": [
+        "629",
+        "522",
+        "529",
+        "539"
+      ],
+      "correctAnswerIndex": 2,
+      "explanation": "ஒரு மீற்றர் 100 சென்ரிமீற்றர். 5 × 100 + 29 = 529 சென்ரிமீற்றர்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "arithmetic",
+      "difficulty": "medium",
+      "question": "129 மணிகளை ஒரு பைக்கு 8 வீதம் வைத்தால் எத்தனை முழுப் பைகளும் எத்தனை மீதி மணிகளும் கிடைக்கும்?",
+      "options": [
+        "16 பைகள், மீதி 1",
+        "15 பைகள், மீதி 1",
+        "17 பைகள், மீதி 0",
+        "16 பைகள், மீதி 2"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "16 × 8 = 128. 129 − 128 = 1 மணிகள் மீதி.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "geometry",
+      "difficulty": "medium",
+      "question": "14 cm நீளமும் 6 cm அகலமும் கொண்ட செவ்வக அட்டையைச் சுற்றி ஒருமுறை நூல் வைக்க வேண்டும். தேவையான நூலின் நீளம் என்ன?",
+      "options": [
+        "44 cm",
+        "20 cm",
+        "36 cm",
+        "40 cm"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "எதிர்ப்பக்கங்களின் நீளங்கள் சமம். சுற்றளவு 2 × (14 + 6) = 40 cm.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "environment",
+      "topic": "weather",
+      "difficulty": "medium",
+      "question": "பகலில் வெயில் இருந்தாலும் காற்று குளிராக இருக்கலாம். இதை எந்தக் கருவியால் உறுதிப்படுத்தலாம்?",
+      "options": [
+        "வெப்பமானியால்",
+        "திசைகாட்டியால்",
+        "தராசால்",
+        "மழைமானியால்"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "ஒரே கருவியையும் இடத்தையும் பயன்படுத்தினால் நேரத்தால் ஏற்படும் வெப்பநிலை வேறுபாட்டைச் சிறப்பாக ஒப்பிடலாம்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "environment",
+      "topic": "weather",
+      "difficulty": "easy",
+      "question": "பலத்த காற்று வீசும்போது பறக்க எளிதானது எது?",
+      "options": [
+        "உலோகத் தூண்",
+        "தளர்ந்த காகிதம்",
+        "செங்கல் சுவர்",
+        "தரையில் பதித்த கல்"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "நகரும் காற்று இலகுவான அல்லது தளர்ந்த பொருட்களை அசைக்கிறது.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "arithmetic",
+      "difficulty": "hard",
+      "question": "யாழினி 7 பொதிகளைத் திறந்தார். ஒவ்வொன்றிலும் 31 பயிற்சிப் புத்தகங்கள் இருந்தன. 16 புத்தகங்களை ஒதுக்கி, பின்னர் 29 புத்தகங்களைச் சேர்த்தார். இப்போது பயன்படுத்த எத்தனை புத்தகங்கள் உள்ளன?",
+      "options": [
+        "246",
+        "201",
+        "214",
+        "230"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "முதலில் 7 × 31 = 217. ஒதுக்கியவற்றைக் கழித்துப் புதியவற்றைச் சேர்த்தால் 217 − 16 + 29 = 230.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "patterns",
+      "difficulty": "easy",
+      "question": "புள்ளிகள் கொண்ட அட்டைகளில் 37, 43, 49, 55 என எண்ணிக்கை அதிகரிக்கிறது. ஒவ்வொரு முறையும் ஒரே எண்ணிக்கையைச் சேர்த்தால் அடுத்த அட்டையில் எத்தனை புள்ளிகள்?",
+      "options": [
+        "61",
+        "67",
+        "60",
+        "62"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "ஒவ்வொரு முறையும் 6 புள்ளிகள் சேர்கின்றன. 55 + 6 = 61.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "directions",
+      "difficulty": "medium",
+      "question": "யாழினி ஒரு வரிசையின் முன்னால் இருந்து 6 ஆவது இடத்திலும் பின்னால் இருந்து 11 ஆவது இடத்திலும் நிற்கிறார். வரிசையில் மொத்தம் எத்தனை பேர்?",
+      "options": [
+        "18",
+        "15",
+        "16",
+        "17"
+      ],
+      "correctAnswerIndex": 2,
+      "explanation": "யாழினி இரு எண்ணிக்கையிலும் சேர்க்கப்பட்டுள்ளார். 6 + 11 − 1 = 16 பேர்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "patterns",
+      "difficulty": "hard",
+      "question": "ஒரு படிக்கட்டு வடிவத்தில் புள்ளிகளின் எண்ணிக்கை 19, 24, 34, 49, 69 எனக் கொடுக்கப்பட்டுள்ளது. அடுத்த அடுக்கின் புள்ளிகள் எத்தனை?",
+      "options": [
+        "89",
+        "95",
+        "94",
+        "99"
+      ],
+      "correctAnswerIndex": 2,
+      "explanation": "தொடரின் வேறுபாடுகள் 5, 10, 15, 20. அடுத்த வேறுபாடு 25. எனவே 69 + 25 = 94.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "tamil-language",
+      "topic": "vocabulary",
+      "difficulty": "easy",
+      "question": "‘மலர்’ என்ற சொல்லுக்கு ஒத்த பொருள் தரும் சொல் எது?",
+      "options": [
+        "வேர்",
+        "கிளை",
+        "பூ",
+        "இலை"
+      ],
+      "correctAnswerIndex": 2,
+      "explanation": "‘பூ’ என்ற சொல் ‘மலர்’ என்ற சொல்லுக்கு ஒத்த பொருளைக் கொடுக்கிறது.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "directions",
+      "difficulty": "hard",
+      "question": "யாழினி தொடக்க இடத்திலிருந்து வடக்கே 7, கிழக்கே 10, தெற்கே 9, மேற்கே 12 கட்டங்கள் நகர்ந்தார். தொடக்க இடத்திலிருந்து இப்போது எந்தத் திசையில் உள்ளார்?",
+      "options": [
+        "வடகிழக்கு",
+        "வடமேற்கு",
+        "தென்கிழக்கு",
+        "தென்மேற்கு"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "இறுதியில் 2 கட்டங்கள் தெற்கு நோக்கியும் 2 கட்டங்கள் மேற்கு நோக்கியும் உள்ளன. இணைந்த திசை தென்மேற்கு.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "money",
+      "difficulty": "easy",
+      "question": "நூல் நிலையத்தில் ரூ. 76 விலையுள்ள ஒரு பொருளுக்கு ரூ. 100 கொடுத்தால் மீதி என்ன?",
+      "options": [
+        "ரூ. 34",
+        "ரூ. 24",
+        "ரூ. 29",
+        "ரூ. 21"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "கொடுத்த பணத்திலிருந்து விலையைக் கழிக்க வேண்டும். 100 − 76 = ரூ. 24.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "patterns",
+      "difficulty": "medium",
+      "question": "மஞ்சள், சிவப்பு, பச்சை என்ற ஒழுங்கில் கொடிகள் மீண்டும் மீண்டும் வைக்கப்படுகின்றன. 14 ஆவது கொடியின் நிறம் எது?",
+      "options": [
+        "சிவப்பு",
+        "நீலம்",
+        "பச்சை",
+        "மஞ்சள்"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "ஒவ்வொரு மூன்று கொடிகளுக்கும் ஒழுங்கு திரும்புகிறது. 14 ஆவது இடம் சுற்றின் 2 ஆவது நிறமான சிவப்பு.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "tamil-language",
+      "topic": "vocabulary",
+      "difficulty": "easy",
+      "question": "‘உலர்ந்த’ என்ற சொல்லின் எதிர்ச்சொல்லைத் தேர்ந்தெடுக்கவும்.",
+      "options": [
+        "சிறிய",
+        "மென்மையான",
+        "ஈரமான",
+        "இலகுவான"
+      ],
+      "correctAnswerIndex": 2,
+      "explanation": "‘உலர்ந்த’ என்ற சொல்லுக்கு மாறான பொருளைக் குறிக்கும் சொல் ‘ஈரமான’.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "directions",
+      "difficulty": "easy",
+      "question": "யாழினி மேற்கு நோக்கி நிற்கிறார். இடப்புறமாக 90° திரும்பினால் எந்தத் திசையை நோக்குவார்?",
+      "options": [
+        "தெற்கு",
+        "வடக்கு",
+        "கிழக்கு",
+        "மேற்கு"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "90° என்பது 1 கால் வட்டத் திருப்பம். இறுதித் திசை தெற்கு.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "environment",
+      "topic": "plants-and-animals",
+      "difficulty": "easy",
+      "question": "புல் எந்த வகை உயிரினம்?",
+      "options": [
+        "தாவரம்",
+        "மீன்",
+        "பறவை",
+        "பூச்சி"
+      ],
+      "correctAnswerIndex": 0,
+      "explanation": "புல் ஒரு பச்சைத் தாவரம். அது ஒளியைப் பயன்படுத்தி உணவு தயாரிக்கிறது.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "general-knowledge",
+      "topic": "community",
+      "difficulty": "medium",
+      "question": "பாடசாலையில் சேகரிக்கப்படும் மறுசுழற்சிக்குரிய காகிதத்தை எவ்வாறு ஒதுக்கி வைக்கலாம்?",
+      "options": [
+        "அதைத் தண்ணீரில் ஊறவிடலாம்",
+        "சுத்தமான உலர்ந்த காகிதத்தைப் பிரித்துச் சேகரிக்கலாம்",
+        "அதைத் திறந்த கால்வாயில் வீசலாம்",
+        "அதை உணவுக் கழிவுகளுடன் கலக்கலாம்"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "உலர்ந்த காகிதத்தைத் தனியாகச் சேகரிப்பதால் அதை மறுசுழற்சி செய்வது எளிதாகும்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "environment",
+      "topic": "plants-and-animals",
+      "difficulty": "medium",
+      "question": "வண்ணத்துப்பூச்சி உருவாகும் வாழ்க்கைச் சுழற்சியில் கம்பளிப்பூச்சிக்குப் பிறகு வரும் நிலை எது?",
+      "options": [
+        "விதை நிலை",
+        "கூட்டுப்புழு நிலை",
+        "முட்டை நிலை",
+        "வேர்நிலை"
+      ],
+      "correctAnswerIndex": 1,
+      "explanation": "வண்ணத்துப்பூச்சியின் நிலைகள் முட்டை, இளம் புழு, கூட்டுப்புழு, முழுவளர்ச்சி பெற்ற பூச்சி.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "general-knowledge",
+      "topic": "sri-lanka",
+      "difficulty": "easy",
+      "question": "அனுராதபுரம் இலங்கையின் எந்த மாகாணத்தில் உள்ளது?",
+      "options": [
+        "தென் மாகாணம்",
+        "மேல் மாகாணம்",
+        "வட மாகாணம்",
+        "வட மத்திய மாகாணம்"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "அனுராதபுரம் வட மத்திய மாகாணத்தின் ஒரு நகரம்.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "logical-reasoning",
+      "topic": "patterns",
+      "difficulty": "hard",
+      "question": "9, 14, 28, 33, 66 என்ற தொடரில் இரண்டு செயல்கள் மாறி மாறிச் செய்யப்படுகின்றன. ஏழாவது எண் என்ன?",
+      "options": [
+        "144",
+        "71",
+        "137",
+        "142"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "மாறி மாறி 5 கூட்டப்படுகிறது அல்லது 2 ஆல் பெருக்கப்படுகிறது. ஆறாவது எண் 71. ஏழாவது எண் 142.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    },
+    {
+      "grade": 4,
+      "language": "ta",
+      "category": "mathematics",
+      "topic": "fractions",
+      "difficulty": "medium",
+      "question": "64 விளையாட்டு அட்டைகளில் 2/8 பங்கு பச்சை நிறம். பச்சை அட்டைகள் எத்தனை?",
+      "options": [
+        "24",
+        "17",
+        "8",
+        "16"
+      ],
+      "correctAnswerIndex": 3,
+      "explanation": "ஒரு பங்கு 64 ÷ 8 = 8. 2 பங்கு 8 × 2 = 16.",
+      "sourceType": "manual",
+      "sourceReference": "Axzell daily practice - 2026-12-11 - Grade 4",
+      "sourcePermission": "Original Axzell educational practice content; authorized for the Axzell project."
+    }
+  ]
+}
