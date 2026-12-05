@@ -11,7 +11,8 @@
         "image": "auto"
       },
       "env": {
-        "EXPO_PUBLIC_QUIZ_DATA_MODE": "supabase"
+        "EXPO_PUBLIC_QUIZ_DATA_MODE": "supabase",
+        "EXPO_PUBLIC_HIDE_EXTERNAL_VIDEO": "true"
       }
     }
   },
@@ -19,6 +20,9 @@
     "production": {
       "ios": {
         "ascAppId": "6843333378"
+      },
+      "android": {
+        "track": "internal"
       }
     }
   }

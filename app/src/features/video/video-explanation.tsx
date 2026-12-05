@@ -8,7 +8,7 @@ import { Player } from './player';
 import { isVideoId } from './player-config';
 
 export function VideoExplanation({ id, watch }: { id: string | null; watch: (key: string) => void }) {
-  if (Platform.OS === 'ios' || !isVideoId(id)) return null;
+  if (Platform.OS === 'ios' || process.env.EXPO_PUBLIC_HIDE_EXTERNAL_VIDEO === 'true' || !isVideoId(id)) return null;
   return <View style={ui.stackSmall}>
     <AppText variant="label">{ta.video}</AppText>
     <Button label={ta.watch} icon="play-circle-outline" variant="secondary" onPress={() => watch(id)} />

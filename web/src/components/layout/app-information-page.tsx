@@ -28,6 +28,7 @@ export function AppInformationPage({ privacy = false }: { privacy?: boolean }) {
             <h2>தொடர்புக்கு</h2>
             <p><a href={`mailto:${email}`}>{email}</a></p>
           </section>
+          <Link href="/delete-account">கணக்கு நீக்கத்தைக் கோருங்கள்</Link>
           <Link href={privacy ? "/support" : "/privacy"}>{privacy ? "செயலி உதவி" : "தனியுரிமைக் கொள்கை"}</Link>
         </div>
       </PageContainer>
