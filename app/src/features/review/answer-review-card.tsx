@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
   },
-  chipText: { flexShrink: 1, fontSize: 12, lineHeight: 17 },
+  chipText: { flexShrink: 1 },
   box: {
     padding: 9,
     borderRadius: radius.control,
@@ -119,8 +119,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.page,
   },
   letter: {
-    width: 28,
-    height: 28,
+    minWidth: 28,
+    minHeight: 28,
+    paddingHorizontal: 6,
     borderRadius: 8,
     backgroundColor: colors.white,
     alignItems: 'center',

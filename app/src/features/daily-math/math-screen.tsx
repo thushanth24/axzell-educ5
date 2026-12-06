@@ -10,6 +10,7 @@ import { QuestionGrid } from '@/components/ui/question-grid';
 import { colors, radius } from '@/constants/theme';
 import type { Result } from '@math/session';
 import { math } from '@/constants/math-copy';
+import { formatQuizDate } from '@/utils/date';
 import { newMathSession } from './math-client';
 
 const mathArt: number = require('../../../assets/images/mathematics-art.webp');
@@ -205,7 +206,7 @@ export function MathScreen({ profileId }: { profileId: number }) {
               ) : (
                 <>
                   <AppText color={colors.muted}>
-                    {math.day(exercise.day)} · {exercise.date}
+                    {math.day(exercise.day)} · {formatQuizDate(exercise.date)}
                   </AppText>
                   <Button
                     label={exercise.submitted ? math.review : answered ? math.resume : math.begin}
@@ -233,7 +234,7 @@ export function MathScreen({ profileId }: { profileId: number }) {
                       {math.grade(item.grade)} · {math.day(item.day)}
                     </AppText>
                     <AppText variant="small">
-                      {item.date} · {math.marks(item.marks)}
+                      {formatQuizDate(item.date)} · {math.marks(item.marks)}
                     </AppText>
                     <AppText variant="small" color={colors.muted}>
                       {math.correct} {item.correct} · {math.incorrect} {item.incorrect}
@@ -349,7 +350,7 @@ function ResultView({ result, back }: { result: Result; back: () => void }) {
           <AppText accessibilityRole="header" variant="heading" color={colors.white}>{math.result}</AppText>
         </View>
         <AppText variant="small" color={colors.onForest}>
-          {math.grade(result.grade)} · {math.day(result.day)} · {result.date}
+          {math.grade(result.grade)} · {math.day(result.day)} · {formatQuizDate(result.date)}
         </AppText>
         <AppText variant="hero" color={colors.goldLight}>
           {math.marks(result.marks)}

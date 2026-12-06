@@ -55,7 +55,7 @@ export function AppHeader({
             {title ?? academy.name}
           </AppText>
           {subtitle ? (
-            <AppText variant="small" color={colors.muted} style={styles.subtitle}>
+            <AppText variant="small" color={colors.muted}>
               {subtitle}
             </AppText>
           ) : null}
@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
   tabTitle: { marginTop: 12, marginBottom: 0 },
   narrowTabTitle: { fontSize: 26, lineHeight: 33 },
   brandTitle: { fontSize: 17, lineHeight: 25 },
-  subtitle: { fontSize: 12, lineHeight: 17 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rightStacked: { alignSelf: 'flex-end' },
 });

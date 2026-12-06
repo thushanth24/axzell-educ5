@@ -4,7 +4,7 @@ const day = 86_400_000;
 const colomboClock = new Intl.DateTimeFormat('en-CA', {
   timeZone: quizTimezone, year: 'numeric', month: '2-digit', day: '2-digit',
 });
-const quizDateLabel = new Intl.DateTimeFormat('en-GB', {
+const quizDateLabel = new Intl.DateTimeFormat('ta-LK-u-nu-latn', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 });
 
@@ -33,5 +33,6 @@ export function dayOfWeek(date: string) {
 }
 
 export function formatQuizDate(date: string) {
-  return quizDateLabel.format(new Date(date));
+  const time = Date.parse(date);
+  return Number.isFinite(time) ? quizDateLabel.format(time) : date;
 }

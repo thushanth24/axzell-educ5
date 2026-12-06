@@ -37,6 +37,14 @@ export function IconTile({ name, tone = 'sage', compact = false }: { name: IconN
 }
 
 type Variant = 'body' | 'small' | 'label' | 'heading' | 'title' | 'hero';
+const textSize: Record<Variant, number> = {
+  body: 17,
+  small: 13,
+  label: 16,
+  heading: 20,
+  title: 24,
+  hero: 34,
+};
 const tamilCharacters = /[\u0b80-\u0bff]/u;
 
 function containsTamil(children: ReactNode): boolean {
@@ -56,7 +64,7 @@ export function AppText({
     <Text
       accessibilityLanguage={tamil ? 'ta-LK' : 'en-LK'}
       {...props}
-      style={[(tamil ? tamilText : systemText)[variant], { color }, style]}
+      style={[(tamil ? tamilText : systemText)[variant], { color, fontSize: textSize[variant] }, style]}
     >
       {children}
     </Text>
@@ -206,23 +214,24 @@ export const ui = StyleSheet.create({
   centerText: { textAlign: 'center' },
 });
 
+// Use the shared sizes with extra line spacing for Tamil vowel signs.
 const tamilText = StyleSheet.create({
-  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 28 },
-  small: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 19 },
-  label: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
-  heading: { fontFamily: font.bold, fontSize: 18, lineHeight: 27 },
-  title: { fontFamily: font.bold, fontSize: 21, lineHeight: 31 },
-  hero: { fontFamily: font.bold, fontSize: 24, lineHeight: 34 },
+  body: { fontFamily: font.regular, lineHeight: 26 },
+  small: { fontFamily: font.regular, lineHeight: 20 },
+  label: { fontFamily: font.medium, lineHeight: 24 },
+  heading: { fontFamily: font.bold, lineHeight: 29 },
+  title: { fontFamily: font.bold, lineHeight: 34 },
+  hero: { fontFamily: font.bold, lineHeight: 46 },
 });
 
 const systemFont = Platform.OS === 'web' ? 'system-ui, sans-serif' : undefined;
 const systemText = StyleSheet.create({
-  body: { fontFamily: systemFont, fontSize: 17, lineHeight: 24 },
-  small: { fontFamily: systemFont, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: systemFont, fontSize: 16, lineHeight: 21, fontWeight: '600' },
-  heading: { fontFamily: systemFont, fontSize: 20, lineHeight: 25, fontWeight: '600' },
-  title: { fontFamily: systemFont, fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.45 },
-  hero: { fontFamily: systemFont, fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.8 },
+  body: { fontFamily: systemFont, lineHeight: 24 },
+  small: { fontFamily: systemFont, lineHeight: 18 },
+  label: { fontFamily: systemFont, lineHeight: 21, fontWeight: '600' },
+  heading: { fontFamily: systemFont, lineHeight: 25, fontWeight: '600' },
+  title: { fontFamily: systemFont, lineHeight: 30, fontWeight: '700', letterSpacing: -0.45 },
+  hero: { fontFamily: systemFont, lineHeight: 41, fontWeight: '700', letterSpacing: -0.8 },
 });
 
 const styles = StyleSheet.create({

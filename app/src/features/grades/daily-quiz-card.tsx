@@ -41,7 +41,7 @@ export function DailyQuizCard({ date, attempt, open, retry }: {
               <AppText accessibilityRole="header" variant="title" color={colors.textStrong}>{status}</AppText>
               {!attempt ? <AppText color={colors.muted}>{ta.unavailableHelp}</AppText> : null}
               {attempt && !completed && !inProgress ? (
-                <AppText color={colors.muted}>{total} {ta.total.toLowerCase()} · Tamil medium</AppText>
+                <AppText color={colors.muted}>{ta.quizDetails(total)}</AppText>
               ) : null}
             </View>
             {showIllustration ? <Image source={practiceArt} resizeMode="contain" accessible={false} style={styles.art} /> : null}
