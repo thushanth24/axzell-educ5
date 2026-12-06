@@ -37,7 +37,7 @@ export default function PrimaryTabs() {
       <NativeTabs.Trigger name="math" disableAutomaticContentInsets={disableAutomaticContentInsets}>
         <NativeTabs.Trigger.Label>{math.tab}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf="function"
+          sf={{ default: 'plusminus.circle', selected: 'plusminus.circle.fill' }}
           src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="calculator-outline" />}
         />
       </NativeTabs.Trigger>

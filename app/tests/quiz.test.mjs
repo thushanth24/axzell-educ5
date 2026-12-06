@@ -74,7 +74,7 @@ test('Colombo midnight switches the daily quiz regardless of the device time zon
   assert.equal(colomboDate(now), '2026-12-31');
   assert.equal(colomboDate(edge), '2027-01-01');
   assert.equal(nextColomboMidnight(now), edge.getTime());
-  assert.match(formatQuizDate('2027-01-01'), /ஜனவரி/u);
+  assert.match(formatQuizDate('2027-01-01'), /^Friday,? 1 January 2027$/u);
   assert.equal(isQuizDate('2027-02-30'), false);
   const provider = createMockProvider(() => now);
   const old = await provider.getDailyQuiz(4);

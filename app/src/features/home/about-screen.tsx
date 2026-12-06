@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, Button, Icon, Notice, Panel, ui } from '@/components/ui/primitives';
+import { AppText, Button, Icon, Notice, Panel, ui, type IconName } from '@/components/ui/primitives';
 import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
@@ -35,11 +35,16 @@ export function AboutScreen() {
   return (
     <ScreenContainer tab title={ta.aboutTab}>
       {profile ? (
-        <Panel>
-          <AppText variant="heading" accessibilityRole="header">{ta.profileTitle}</AppText>
-          <View style={ui.stackSmall}>
-            <AppText variant="label">{profile.name}</AppText>
-            <AppText variant="small" color={colors.muted}>{ta.grade(profile.grade)}</AppText>
+        <Panel style={styles.profile}>
+          <View style={ui.row}>
+            <View style={styles.avatar}>
+              <Icon name="person" size={23} color={colors.primaryDark} />
+            </View>
+            <View style={ui.grow}>
+              <AppText variant="small" color={colors.muted}>{ta.profileTitle}</AppText>
+              <AppText variant="heading" accessibilityRole="header">{profile.name}</AppText>
+              <AppText variant="small" color={colors.muted}>{ta.grade(profile.grade)}</AppText>
+            </View>
           </View>
           {error ? <Notice alert>{ta.profileStorageError}</Notice> : null}
           <Button label={ta.signOut} variant="secondary" icon="log-out-outline" busy={busy} onPress={() => void leaveProfile()} />
@@ -74,6 +79,7 @@ export function AboutScreen() {
       </View>
 
       <View style={styles.section}>
+        <AppText variant="heading" accessibilityRole="header">{ta.support}</AppText>
         <View style={styles.grouped}>
           {academy.contact ? <InfoRow icon="mail-outline" title={ta.contact} text={academy.contact} /> : null}
           {academy.privacy ? (
@@ -85,12 +91,9 @@ export function AboutScreen() {
             text={academy.version}
             divider={!!academy.contact || !!academy.privacy}
           />
+          <InfoRow icon="shield-checkmark-outline" title={ta.privacy} divider onPress={() => router.push('/privacy')} />
+          <InfoRow icon="help-circle-outline" title="Get Help" divider onPress={() => router.push('/support')} />
         </View>
-      </View>
-
-      <View style={ui.stackSmall}>
-        <Button label={ta.privacy} variant="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
-        <Button label={ta.support} variant="secondary" icon="help-circle-outline" onPress={() => router.push('/support')} />
       </View>
       <TeacherIntroduction />
     </ScreenContainer>
@@ -102,43 +105,51 @@ function InfoRow({
   title,
   text,
   divider = false,
+  onPress,
 }: {
-  icon: 'book-outline' | 'phone-portrait-outline' | 'mail-outline' | 'shield-checkmark-outline' | 'information-circle-outline';
+  icon: IconName;
   title?: string;
-  text: string;
+  text?: string;
   divider?: boolean;
+  onPress?: () => void;
 }) {
+  const content = (
+    <>
+      <View style={styles.iconBox}>
+        <Icon name={icon} size={17} color={colors.primaryDark} />
+      </View>
+      <View style={ui.grow}>
+        {title ? <AppText variant="label" color={colors.textStrong}>{title}</AppText> : null}
+        {text ? <AppText variant="small" color={colors.muted}>{text}</AppText> : null}
+      </View>
+      {onPress ? <Icon name="chevron-forward" size={16} color={colors.muted} /> : null}
+    </>
+  );
+
   return (
     <View>
       {divider ? <View style={styles.insetDivider} /> : null}
-      <View style={styles.row}>
-        <View style={styles.iconBox}>
-          <Icon name={icon} size={18} color={colors.primary} />
-        </View>
-        <View style={ui.grow}>
-          {title ? (
-            <AppText variant="label" color={colors.textStrong}>
-              {title}
-            </AppText>
-          ) : null}
-          <AppText variant="small" color={colors.muted}>
-            {text}
-          </AppText>
-        </View>
-      </View>
+      {onPress ? (
+        <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+          {content}
+        </Pressable>
+      ) : <View style={styles.row}>{content}</View>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  profile: { gap: 14 },
+  avatar: {
+    width: 56, height: 56, borderRadius: radius.pill,
+    backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center',
+  },
   identity: { alignItems: 'center', paddingVertical: 24, gap: 5 },
   logoFrame: {
     width: 70,
     height: 70,
     borderRadius: 20,
     backgroundColor: colors.paper,
-    borderWidth: 2,
-    borderColor: colors.goldLight,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 9,
@@ -149,21 +160,26 @@ const styles = StyleSheet.create({
   grouped: {
     borderRadius: radius.card,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
+    borderColor: colors.line,
     backgroundColor: colors.paper,
     overflow: 'hidden',
   },
   insetDivider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.line,
-    marginStart: 52,
+    marginStart: 58,
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
+    minHeight: 52,
   },
-  iconBox: { width: 24, alignItems: 'center', paddingTop: 1 },
+  iconBox: {
+    width: 30, height: 30, borderRadius: 8, backgroundColor: colors.sage,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  pressed: { backgroundColor: colors.input },
 });

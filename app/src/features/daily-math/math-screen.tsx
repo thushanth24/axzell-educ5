@@ -124,15 +124,10 @@ export function MathScreen({ profileId }: { profileId: number }) {
           <>
             <MathPracticeBanner />
             <Panel>
-              <View style={styles.accountBadge}>
-                <Icon name="key-outline" size={14} color={colors.yellowText} />
-                <AppText variant="small" color={colors.yellowText}>
-                  {math.schoolAccountRequired}
-                </AppText>
-              </View>
               <AppText accessibilityRole="header" variant="title" color={colors.forest}>
                 {math.signIn}
               </AppText>
+              <AppText color={colors.muted}>{math.accountHint}</AppText>
               <View style={ui.stackSmall}>
                 <AppText variant="label">{math.email}</AppText>
                 <View style={styles.field}>
@@ -325,23 +320,23 @@ function MathPracticeBanner({ grade }: { grade?: 4 | 5 }) {
   ];
 
   return (
-    <BrandSurface style={styles.studyBanner}>
+    <Panel style={styles.studyBanner}>
       <View style={ui.row}>
-        <View style={styles.bannerIcon}><Icon name="calculator-outline" size={23} color={colors.onForest} /></View>
-        <AppText accessibilityRole="header" variant="title" color={colors.white} style={ui.grow}>{math.title}</AppText>
+        <View style={styles.bannerIcon}><Icon name="calculator-outline" size={23} color={colors.primaryDark} /></View>
+        <AppText accessibilityRole="header" variant="title" color={colors.textStrong} style={ui.grow}>{math.title}</AppText>
       </View>
       <View style={styles.bannerDetails}>
         <View style={[ui.grow, ui.stackSmall]}>
           {details.map(([icon, label]) => (
             <View key={icon} style={ui.row}>
-              <Icon name={icon} size={17} color={colors.onForest} />
-              <AppText variant="small" color={colors.onForest} style={ui.grow}>{label}</AppText>
+              <Icon name={icon} size={17} color={colors.primaryDark} />
+              <AppText variant="small" color={colors.text} style={ui.grow}>{label}</AppText>
             </View>
           ))}
         </View>
         {showArt && <Image source={mathArt} resizeMode="contain" accessible={false} style={styles.mathArt} />}
       </View>
-    </BrandSurface>
+    </Panel>
   );
 }
 
@@ -389,10 +384,10 @@ function ResultView({ result, back }: { result: Result; back: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  studyBanner: { backgroundColor: '#10503d', padding: 17, gap: 10 },
+  studyBanner: { backgroundColor: colors.sage, borderRadius: radius.hero, padding: 20, gap: 14 },
   bannerIcon: {
-    width: 44, height: 44, borderRadius: radius.icon, borderWidth: 1, borderColor: colors.forestLine,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff14',
+    width: 44, height: 44, borderRadius: radius.icon,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper,
   },
   bannerDetails: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mathArt: { width: '35%', maxWidth: 150, height: 87 },
@@ -400,18 +395,6 @@ const styles = StyleSheet.create({
   navRow: { flexDirection: 'row', gap: 10 },
   prevBtn: { flex: 1, minWidth: 0 },
   nextBtn: { flex: 1.35, minWidth: 0 },
-  accountBadge: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-    backgroundColor: colors.yellow,
-    borderWidth: 1,
-    borderColor: colors.yellowLine,
-  },
   field: {
     minHeight: 50,
     flexDirection: 'row',

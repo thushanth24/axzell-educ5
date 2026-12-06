@@ -1,7 +1,4 @@
-import { math as tamilMath } from '@math/tamil';
-
 export const math = {
-  ...tamilMath,
   title: 'Daily Maths',
   tab: 'Maths',
   supportedGrades: 'Grades 4 and 5',
@@ -13,7 +10,11 @@ export const math = {
   password: 'Password',
   showPassword: 'Show Password',
   hidePassword: 'Hide Password',
-  schoolAccountRequired: 'School Account Required',
+  accountHint: 'Use the student account provided by your school.',
+  credentialsHelp: 'Ask your teacher or school office if you need help with your email or password.',
+  noGrade: 'Ask your teacher to add a grade to your account.',
+  noExercise: 'Today’s maths exercise isn’t ready yet.',
+  noHistory: 'Your completed exercises will appear here.',
   today: "Today's Exercise",
   history: 'Practice History',
   begin: 'Start Exercise',
@@ -37,9 +38,20 @@ export const math = {
   correctAnswer: 'Correct Answer',
   explanation: 'Explanation',
   submit: 'Submit Answers',
+  confirm: 'Once you submit, your answers are final.',
   cancel: 'Keep Practising',
   blank: 'Unanswered',
+  letters: ['அ', 'ஆ', 'இ', 'ஈ'],
   grade: (value: number) => `Grade ${value}`,
   day: (value: number) => `Day ${value}`,
   marks: (value: number) => `${value} / 100 marks`,
+  issues: {
+    loading: 'Couldn’t load your exercise. Check your internet connection.',
+    signIn: 'Couldn’t sign in. Check your email and password.',
+    signOut: 'Couldn’t sign out. Try again.',
+    save: 'Couldn’t save your answers. Check your connection and try again.',
+    submit: 'Couldn’t submit your answers. The exercise may have closed.',
+    conflict: 'Your answers changed on another device. Check them here and submit again.',
+    result: 'Couldn’t load your results. Try again.',
+  },
 } as const;

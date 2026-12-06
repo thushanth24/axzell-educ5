@@ -1,10 +1,11 @@
-import { ta } from '../constants/tamil';
-
 export const quizTimezone = 'Asia/Colombo';
 const sriLankaOffset = 330 * 60_000;
 const day = 86_400_000;
 const colomboClock = new Intl.DateTimeFormat('en-CA', {
   timeZone: quizTimezone, year: 'numeric', month: '2-digit', day: '2-digit',
+});
+const quizDateLabel = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 });
 
 // Daily quizzes operate on the contemporary Sri Lankan calendar (UTC+05:30).
@@ -32,6 +33,5 @@ export function dayOfWeek(date: string) {
 }
 
 export function formatQuizDate(date: string) {
-  const value = new Date(date);
-  return `${value.getUTCDate()} ${ta.months[value.getUTCMonth()]} ${value.getUTCFullYear()}, ${ta.weekdays[value.getUTCDay()]}`;
+  return quizDateLabel.format(new Date(date));
 }

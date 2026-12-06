@@ -6,7 +6,7 @@ import { Overlay } from '@/components/ui/overlay';
 import { AppText, Icon, Notice } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, gradeColors, radius } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
 import { useStudentSession } from '@/features/auth/student-session-provider';
 import { DailyQuizCard } from '@/features/grades/daily-quiz-card';
 import { GradeSelection } from '@/features/grades/grade-selection';
@@ -55,26 +55,22 @@ export function HomeScreen() {
   return (
     <>
       <TodayPractice
-          key={grade}
-          grade={grade}
-          error={choosing ? undefined : error}
-          gradeButton={(
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${ta.changeGrade} · ${ta.grade(grade)}`}
-              accessibilityState={{ disabled: saving }}
-              disabled={saving}
-              onPress={() => openGradePicker(grade)}
-              style={({ pressed }) => [
-                styles.gradeButton,
-                { backgroundColor: gradeColors[grade].tint, borderColor: gradeColors[grade].accent },
-                (pressed || saving) && styles.gradePressed,
-              ]}
-            >
-              <AppText variant="label" color={gradeColors[grade].ink}>{ta.grade(grade)}</AppText>
-              <Icon name="chevron-down" size={14} color={gradeColors[grade].ink} />
-            </Pressable>
-          )}
+        key={grade}
+        grade={grade}
+        error={choosing ? undefined : error}
+        gradeButton={(
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${ta.changeGrade} · ${ta.grade(grade)}`}
+            accessibilityState={{ disabled: saving }}
+            disabled={saving}
+            onPress={() => openGradePicker(grade)}
+            style={({ pressed }) => [styles.gradeButton, (pressed || saving) && styles.gradePressed]}
+          >
+            <AppText variant="label" color={colors.primaryDark} style={styles.gradeLabel}>{ta.grade(grade)}</AppText>
+            <Icon name="chevron-down" size={13} color={colors.primaryDark} />
+          </Pressable>
+        )}
       />
       {choosing ? (
         <Overlay title={ta.changeGrade} close={() => setChoosing(false)} dismissible={!saving} sheet>
@@ -131,8 +127,10 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
 
 const styles = StyleSheet.create({
   gradeButton: {
-    minHeight: 44, paddingHorizontal: 12, paddingVertical: 7, flexDirection: 'row', alignItems: 'center',
-    gap: 6, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill,
+    minHeight: 44, minWidth: 44, paddingHorizontal: 14, paddingVertical: 8,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    backgroundColor: colors.sage, borderRadius: radius.pill,
   },
+  gradeLabel: { flexShrink: 1 },
   gradePressed: { opacity: 0.7 },
 });

@@ -59,7 +59,6 @@ export function ScreenContainer({
         ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         refreshControl={refreshControl}
@@ -71,7 +70,7 @@ export function ScreenContainer({
 }
 
 export const screenStyles = StyleSheet.create({
-  content: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', padding: 20, gap: 18 },
+  content: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', padding: 20, gap: 20 },
   toolbarProgress: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 2, paddingBottom: 8 },
 });
 

@@ -43,7 +43,7 @@ export function AppHeader({
         ) : null}
         <View style={ui.grow}>
           <AppText
-            variant={largeTitle ? 'hero' : 'heading'}
+            variant={largeTitle ? 'hero' : 'label'}
             color={colors.textStrong}
             accessibilityRole="header"
             style={[
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   logo: { width: '100%', height: '100%', backgroundColor: colors.white },
-  tabTitle: { marginTop: 10, marginBottom: 2 },
+  tabTitle: { marginTop: 12, marginBottom: 0 },
   narrowTabTitle: { fontSize: 26, lineHeight: 33 },
   brandTitle: { fontSize: 17, lineHeight: 25 },
   subtitle: { fontSize: 12, lineHeight: 17 },

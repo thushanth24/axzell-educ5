@@ -249,7 +249,7 @@ export function LoginScreen() {
                 <>
                   <Image source={otpArt} resizeMode="contain" accessible={false} style={styles.otpArt} />
                   <AppText variant="hero" accessibilityRole="header" color={colors.forest} style={ui.centerText}>{ta.otpCode}</AppText>
-                  <AppText color={colors.muted} style={styles.number}>{phoneNumber}</AppText>
+                  <AppText color={colors.muted} style={styles.number}>{ta.otpPrompt} {phoneNumber}</AppText>
                 </>
               ) : <AppText variant="hero" accessibilityRole="header" color={colors.forest} style={ui.centerText}>{ta.profileSetup}</AppText>}
             </View>
@@ -354,9 +354,7 @@ export function LoginScreen() {
             {error ? <Notice alert>{error}</Notice> : null}
 
             <Button
-              label={step === 'phone' ? ta.continueLabel : step === 'code' ? ta.confirmCode : ta.createProfile}
-              icon={step === 'profile' ? 'checkmark-circle-outline' : 'arrow-forward'}
-              iconPosition="end"
+              label={step === 'phone' ? ta.sendCode : step === 'code' ? ta.confirmCode : ta.createProfile}
               style={styles.action}
               disabled={disabled}
               busy={busy}
@@ -425,8 +423,9 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   cardWrap: {
-    gap: 18,
-    padding: 20,
+    gap: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
     backgroundColor: colors.paper,
     borderColor: colors.line,
     borderWidth: StyleSheet.hairlineWidth,
@@ -509,7 +508,7 @@ const styles = StyleSheet.create({
     color: 'transparent',
   },
   profileSection: { gap: 16 },
-  action: { marginTop: 2, minHeight: 52, borderRadius: 17 },
+  action: { marginTop: 2, minHeight: 52 },
   resend: { marginTop: -10, minHeight: 44, alignSelf: 'center' },
   number: { textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

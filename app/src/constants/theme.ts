@@ -2,15 +2,15 @@ export const colors = {
   page: '#f2f2f7',
   paper: '#ffffff',
   white: '#ffffff',
-  text: '#28282d',
-  textStrong: '#151518',
-  muted: '#585861',
-  primary: '#146c43',
+  text: '#242725',
+  textStrong: '#171a18',
+  muted: '#5b625e',
+  primary: '#176748',
   primaryBright: '#198754',
   primaryDark: '#0e4f31',
-  sage: '#eaf5ee',
+  sage: '#e8f4ee',
   input: '#f4f4f8',
-  line: '#e4e4eb',
+  line: '#dedee6',
   lineStrong: '#d1d1db',
   forest: '#0f2d23',
   forestLight: '#1b4638',
@@ -34,7 +34,7 @@ export const colors = {
 } as const;
 
 export const font = { regular: 'TamilRegular', medium: 'TamilMedium', bold: 'TamilBold' } as const;
-export const radius = { card: 18, hero: 24, control: 13, icon: 11, pill: 999 } as const;
+export const radius = { card: 16, hero: 28, control: 14, icon: 10, pill: 999 } as const;
 export const contentWidth = 680;
 export const gradeColors = {
   4: { tint: '#eaf6ef', ink: '#0e4f31', accent: '#9fd6b7', icon: '#d5efe0' },

@@ -207,7 +207,7 @@ export const ui = StyleSheet.create({
 });
 
 const tamilText = StyleSheet.create({
-  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 23 },
+  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 28 },
   small: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 19 },
   label: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
   heading: { fontFamily: font.bold, fontSize: 18, lineHeight: 27 },
@@ -220,8 +220,8 @@ const systemText = StyleSheet.create({
   body: { fontFamily: systemFont, fontSize: 17, lineHeight: 24 },
   small: { fontFamily: systemFont, fontSize: 13, lineHeight: 18 },
   label: { fontFamily: systemFont, fontSize: 16, lineHeight: 21, fontWeight: '600' },
-  heading: { fontFamily: systemFont, fontSize: 20, lineHeight: 26, fontWeight: '600' },
-  title: { fontFamily: systemFont, fontSize: 23, lineHeight: 29, fontWeight: '700', letterSpacing: -0.4 },
+  heading: { fontFamily: systemFont, fontSize: 20, lineHeight: 25, fontWeight: '600' },
+  title: { fontFamily: systemFont, fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.45 },
   hero: { fontFamily: systemFont, fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.8 },
 });
 
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+  primary: { backgroundColor: colors.primary, borderColor: colors.primary, minHeight: 50 },
   secondary: { backgroundColor: colors.sage },
   plain: { backgroundColor: 'transparent' },
   buttonLabel: { textAlign: 'center', flexShrink: 1 },
