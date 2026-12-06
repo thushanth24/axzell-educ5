@@ -79,7 +79,7 @@ export function AboutScreen() {
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">{ta.support}</AppText>
         <View style={styles.grouped}>
-          <AboutRow icon="help-circle-outline" title="Get Help" href="/support" />
+          <AboutRow icon="help-circle-outline" title={ta.getHelp} href="/support" />
           <AboutRow icon="shield-checkmark-outline" title={ta.privacy} text={academy.privacy} divider href="/privacy" />
           {academy.contact ? <AboutRow icon="mail-outline" title={ta.contact} text={academy.contact} divider /> : null}
         </View>
@@ -87,7 +87,7 @@ export function AboutScreen() {
 
       {profile ? (
         <View style={styles.section}>
-          <AppText variant="heading" accessibilityRole="header">Account</AppText>
+          <AppText variant="heading" accessibilityRole="header">{ta.account}</AppText>
           {error ? <Notice alert>{ta.signOutError}</Notice> : null}
           <View style={styles.grouped}>
             <AboutRow icon="log-out-outline" title={ta.signOut} busy={busy} onPress={() => void leaveProfile()} />

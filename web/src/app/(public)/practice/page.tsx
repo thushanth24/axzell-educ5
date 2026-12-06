@@ -7,7 +7,7 @@ import { GradeCard } from "@/components/ui/grade-card";
 import { GRADE_OPTIONS } from "@/constants/grades";
 import { ta } from "@/constants/tamil";
 import { PracticeSteps } from "@/features/home/components/practice-steps";
-import { math } from "@math/tamil";
+import { math } from "@math/copy";
 
 export const metadata: Metadata = { title: ta.practiceHub, description: ta.practiceHubIntro };
 

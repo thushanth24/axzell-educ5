@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronRight, ClipboardList, House, Info, Map, Menu, X } from "lucide-react";
+import { BookOpen, Calculator, ChevronRight, ClipboardList, House, Info, Map, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { Brand, type BrandProps } from "./brand";
 const navigationIcons = {
   "/": House,
   "/practice": ClipboardList,
+  "/math": Calculator,
   "/resources": BookOpen,
   "/guide": Map,
   "/about": Info,
@@ -75,6 +76,7 @@ export function Header({ name, logo }: BrandProps) {
                   href={href}
                   key={href}
                   onClick={close}
+                  lang="en"
                   className={active ? "active" : undefined}
                   aria-current={path === href ? "page" : undefined}
                 >

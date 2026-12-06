@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { AppInformationPage } from "@/components/layout/app-information-page";
+import { ta } from "@/constants/tamil";
 
-export const metadata: Metadata = { title: "செயலி உதவி" };
+export const metadata: Metadata = { title: ta.support };
 
 export default function SupportPage() {
   return <AppInformationPage />;

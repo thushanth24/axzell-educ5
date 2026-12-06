@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Icon, type IconName } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
 import { colors, radius } from '@/constants/theme';
-import { math } from '@/constants/math-copy';
+import { math } from '@math/copy';
 
 function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
   return {

@@ -9,7 +9,7 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { QuestionGrid } from '@/components/ui/question-grid';
 import { colors, radius } from '@/constants/theme';
 import type { Result } from '@math/session';
-import { math } from '@/constants/math-copy';
+import { math } from '@math/copy';
 import { formatQuizDate } from '@/utils/date';
 import { newMathSession } from './math-client';
 

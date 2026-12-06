@@ -1,7 +1,8 @@
 import { ta } from "./tamil";
+import { math } from "@math/copy";
 
 export const siteLinks = [
-  ["/", ta.home], ["/practice", ta.practiceNav], ["/resources", ta.resources],
+  ["/", ta.home], ["/practice", ta.practiceNav], ["/math", math.tab], ["/resources", ta.resources],
   ["/guide", ta.guideNav], ["/about", ta.about],
 ] as const;
 

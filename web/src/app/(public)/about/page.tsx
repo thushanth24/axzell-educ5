@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, CalendarCheck, CircleCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarCheck, ChevronRight, CircleCheck, LifeBuoy, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
@@ -57,6 +57,23 @@ export default function AboutPage() {
           </Link>
         </section>
         <TeacherIntroduction />
+        <section className="about-support" aria-labelledby="about-support-title" data-reveal="">
+          <div className="section-heading">
+            <h2 id="about-support-title" lang="en">{ta.support}</h2>
+          </div>
+          <div className="about-support-links">
+            <Link href="/support" lang="en">
+              <span className="about-support-icon"><LifeBuoy size={19} aria-hidden="true" /></span>
+              <span>{ta.getHelp}</span>
+              <ChevronRight size={17} aria-hidden="true" />
+            </Link>
+            <Link href="/privacy" lang="en">
+              <span className="about-support-icon"><ShieldCheck size={19} aria-hidden="true" /></span>
+              <span>{ta.privacy}</span>
+              <ChevronRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
       </PageContainer>
     </>
   );

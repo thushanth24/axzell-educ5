@@ -3,7 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform } from 'react-native';
 import { ta } from '@/constants/tamil';
 import { colors } from '@/constants/theme';
-import { math } from '@/constants/math-copy';
+import { math } from '@math/copy';
 
 export default function PrimaryTabs() {
   // The iOS screen frame applies the tab bar inset to both the scroll view and its footer.

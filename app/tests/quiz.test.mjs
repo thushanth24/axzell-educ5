@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildMockQuiz, createMockProvider } from '../.expo/unit/services/mock-provider.js';
-import { createSupabaseProvider } from '../.expo/unit/services/supabase-provider.js';
-import { createAttemptRepository } from '../.expo/unit/storage/attempt-repository.js';
-import { colomboDate, formatQuizDate, isQuizDate, nextColomboMidnight } from '../.expo/unit/utils/date.js';
-import { isQuiz, isQuizAnswers, isQuizResult } from '../.expo/unit/utils/validation.js';
-import { canNavigate, embedUrl, playerPage } from '../.expo/unit/features/video/player-config.js';
+import { buildMockQuiz, createMockProvider } from '../.expo/unit/app/src/services/mock-provider.js';
+import { createSupabaseProvider } from '../.expo/unit/app/src/services/supabase-provider.js';
+import { createAttemptRepository } from '../.expo/unit/app/src/storage/attempt-repository.js';
+import { colomboDate, formatQuizDate, isQuizDate, nextColomboMidnight } from '../.expo/unit/app/src/utils/date.js';
+import { isQuiz, isQuizAnswers, isQuizResult } from '../.expo/unit/app/src/utils/validation.js';
+import { canNavigate, embedUrl, playerPage } from '../.expo/unit/app/src/features/video/player-config.js';
 
 const date = '2026-11-27';
 const fixed = () => new Date('2026-11-27T12:00:00Z');

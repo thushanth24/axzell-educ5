@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createMathApi, isPublicKey, readDraft } from "@math/api";
 import { createMathSession, type Result } from "@math/session";
-import { math } from "@math/tamil";
+import { math } from "@math/copy";
+import { formatQuizDate } from "@/lib/quiz/date";
 import styles from "./math.module.css";
 
 let client: SupabaseClient | undefined;
@@ -65,12 +66,12 @@ export function MathScreen() {
       const form = new FormData(event.currentTarget);
       void session.signIn(String(form.get("email")), String(form.get("password")));
     }}>
-      <h2>{math.signIn}</h2>
+      <h2 lang="en">{math.signIn}</h2>
       <p>{math.accountHint}</p>
       <p className={styles.hint}>{math.credentialsHelp}</p>
-      <label>{math.email}<input name="email" type="email" autoComplete="username" maxLength={320} required /></label>
-      <label>{math.password}<input name="password" type="password" autoComplete="current-password" required /></label>
-      <button className="button primary" disabled={state.busy}>{state.busy ? math.loading : math.signIn}</button>
+      <label lang="en">{math.email}<input name="email" type="email" autoComplete="username" maxLength={320} required /></label>
+      <label lang="en">{math.password}<input name="password" type="password" autoComplete="current-password" required /></label>
+      <button className="button primary" disabled={state.busy} lang="en">{state.busy ? math.loading : math.signIn}</button>
       <div className={styles.freeLessonBox}>
         <p>{math.lessonPrompt}</p>
         <Link className="button secondary" href="/resources/math">{math.lessonLink}</Link>
@@ -86,7 +87,7 @@ export function MathScreen() {
           <p>{math.noExercise}</p>
           <button className="button secondary" onClick={() => void session.start()}>{math.retry}</button>
         </> : <>
-          <p>{math.day(exercise.day)} · <time dateTime={exercise.date}>{exercise.date}</time></p>
+          <p>{math.day(exercise.day)} · <time dateTime={exercise.date}>{formatQuizDate(exercise.date)}</time></p>
           <button className="button primary" disabled={state.busy} onClick={() => {
             if (exercise.submitted) void session.review(exercise.id);
             else { setConfirming(false); session.open(); }
@@ -98,7 +99,7 @@ export function MathScreen() {
         {!dashboard.history.length && <p>{math.noHistory}</p>}
         {dashboard.history.map((item) => <div key={item.id} className={styles.historyRow}>
           <div><strong>{math.grade(item.grade)} · {math.day(item.day)}</strong>
-            <p><time dateTime={item.date}>{item.date}</time> · {math.marks(item.marks)}</p>
+            <p><time dateTime={item.date}>{formatQuizDate(item.date)}</time> · {math.marks(item.marks)}</p>
             <p className="muted">{math.correct} {item.correct} · {math.incorrect} {item.incorrect}</p>
           </div>
           <button className="button secondary" disabled={state.busy}
@@ -161,7 +162,7 @@ function ResultView({ result, back }: { result: Result; back: () => void }) {
   return <>
     <section className={`panel ${styles.panel} ${styles.score}`}>
       <div className={styles.row}><h2>{math.result}</h2><button className="button secondary" onClick={back}>{math.back}</button></div>
-      <p>{math.grade(result.grade)} · {math.day(result.day)} · <time dateTime={result.date}>{result.date}</time></p>
+      <p>{math.grade(result.grade)} · {math.day(result.day)} · <time dateTime={result.date}>{formatQuizDate(result.date)}</time></p>
       <strong>{math.marks(result.marks)}</strong>
       <p>{math.correct} {result.correct} · {math.incorrect} {result.incorrect} · {math.unanswered} {result.unanswered}</p>
     </section>
