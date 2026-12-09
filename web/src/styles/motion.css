@@ -1,27 +1,62 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-enter],
   [data-revealed] {
-    animation: section-enter var(--enter-duration, 380ms) var(--ease-out) var(--enter-delay, 0ms) backwards;
+    animation: section-enter var(--enter-duration, 520ms) var(--ease-soft-out, var(--ease-out)) var(--enter-delay, 0ms) backwards;
   }
 
   [data-enter="photo"] {
-    --enter-delay: 60ms;
-    --enter-duration: 460ms;
-    --enter-y: 10px;
-    --enter-scale: 0.985;
+    --enter-delay: 80ms;
+    --enter-duration: 620ms;
+    --enter-y: 16px;
+    --enter-scale: 0.975;
+  }
+
+  .landing-notebook {
+    animation: notebook-settle 650ms var(--ease-soft-out, ease-out) 240ms both;
+  }
+
+  .landing-notebook-rule {
+    animation: notebook-write 320ms ease-out 720ms both;
+  }
+
+  .landing-notebook-rule:nth-child(2) { animation-delay: 890ms; }
+  .landing-notebook-rule:nth-child(3) { animation-delay: 1060ms; }
+
+  .landing-notebook-check {
+    animation: notebook-write 300ms ease-out 1360ms both;
+  }
+
+  .landing-hero h1 em {
+    animation: study-underline 680ms ease-out 520ms backwards;
   }
 
   [data-reveal="feature"] {
-    --enter-duration: 420ms;
-    --enter-y: 10px;
-    --enter-scale: 0.99;
+    --enter-duration: 540ms;
+    --enter-y: 18px;
+    --enter-scale: 0.985;
   }
 
-  [data-reveal-items] > :nth-child(2) { --enter-delay: 45ms; }
-  [data-reveal-items] > :nth-child(3) { --enter-delay: 90ms; }
-  [data-reveal-items] > :nth-child(4) { --enter-delay: 135ms; }
-  [data-reveal-items] > :nth-child(5) { --enter-delay: 180ms; }
-  [data-reveal-items] > :nth-child(n + 6) { --enter-delay: 210ms; }
+  [data-reveal-items] > :nth-child(1) { --enter-delay: 0ms; }
+  [data-reveal-items] > :nth-child(2) { --enter-delay: 75ms; }
+  [data-reveal-items] > :nth-child(3) { --enter-delay: 150ms; }
+  [data-reveal-items] > :nth-child(4) { --enter-delay: 225ms; }
+  [data-reveal-items] > :nth-child(5) { --enter-delay: 280ms; }
+  [data-reveal-items] > :nth-child(n + 6) { --enter-delay: 320ms; }
+
+  /* YMH-inspired springy icon entrance when cards/sections reveal */
+  [data-revealed] [data-pop-icon] {
+    animation: icon-pop-enter 560ms var(--ease-back, var(--ease-out)) 120ms backwards;
+  }
+
+  /* Gentle floating badge in hero */
+  [data-float] {
+    animation: float-gentle 5.5s ease-in-out infinite;
+  }
+
+  /* Subtle pulse dot in eyebrow */
+  [data-pulse-dot] {
+    animation: dot-pulse 2.6s ease-in-out infinite;
+  }
 
   [data-enter]:focus-within,
   [data-revealed]:focus-within {
@@ -31,7 +66,7 @@
 
   .faq-list details[open] > p {
     --enter-y: 4px;
-    animation: section-enter 200ms var(--ease-out);
+    animation: section-enter 240ms var(--ease-soft-out, var(--ease-out));
   }
 
   .submit-dialog[open] {
@@ -41,15 +76,60 @@
   }
 }
 
+@keyframes notebook-settle {
+  from { opacity: 0; transform: translateY(12px) rotate(-6deg); }
+  to { opacity: 1; transform: translateY(0) rotate(9deg); }
+}
+
+@keyframes notebook-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes study-underline {
+  from { background-size: 0% .12em; }
+}
+
 @keyframes section-enter {
   from {
-    opacity: 0.3;
-    translate: 0 var(--enter-y, 8px);
-    scale: var(--enter-scale, 1);
+    opacity: 0;
+    translate: 0 var(--enter-y, 14px);
+    scale: var(--enter-scale, 0.99);
   }
   to {
     opacity: 1;
     translate: 0 0;
     scale: 1;
+  }
+}
+
+@keyframes icon-pop-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-32deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 0.7;
   }
 }

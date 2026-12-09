@@ -77,7 +77,7 @@ test("the quiz date rolls over at Colombo midnight, including across years", asy
   assert.equal(colomboDate(before), "2026-12-31");
   assert.equal(colomboDate(midnight), "2027-01-01");
   assert.equal(nextColomboMidnight("2026-12-31"), midnight.getTime());
-  assert.match(formatQuizDate("2027-01-01"), /ஜனவரி/u);
+  assert.match(formatQuizDate("2027-01-01"), /January/u);
 
   let now = before;
   const provider = createMockProvider(() => now);

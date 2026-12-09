@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Calculator, ChevronRight, ClipboardList, House, Info, Map, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronRight, House, Info, LogIn, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,10 +10,7 @@ import { Brand, type BrandProps } from "./brand";
 
 const navigationIcons = {
   "/": House,
-  "/practice": ClipboardList,
-  "/math": Calculator,
-  "/resources": BookOpen,
-  "/guide": Map,
+  "/login": LogIn,
   "/about": Info,
 };
 
@@ -52,6 +49,9 @@ export function Header({ name, logo }: BrandProps) {
       >
         <div className="shell header-inner">
           <Brand name={name} logo={logo} onClick={close} />
+          <Link className="mobile-login-link" href="/login" onClick={close} aria-current={path === "/login" ? "page" : undefined}>
+            Login
+          </Link>
           <button
             ref={menuButton}
             className="menu-toggle"
@@ -70,6 +70,7 @@ export function Header({ name, logo }: BrandProps) {
           >
             {siteLinks.map(([href, label]) => {
               const active = isSiteSectionActive(path, href);
+              const isLogin = href === "/login";
               const Icon = navigationIcons[href];
               return (
                 <Link
@@ -77,12 +78,13 @@ export function Header({ name, logo }: BrandProps) {
                   key={href}
                   onClick={close}
                   lang="en"
-                  className={active ? "active" : undefined}
+                  className={isLogin ? "site-nav-login" : active ? "active" : undefined}
                   aria-current={path === href ? "page" : undefined}
                 >
                   <Icon className="mobile-nav-icon" size={19} aria-hidden="true" />
                   <span>{label}</span>
-                  <ChevronRight className="mobile-nav-chevron" size={16} aria-hidden="true" />
+                  {isLogin ? <ArrowRight size={19} aria-hidden="true" />
+                    : <ChevronRight className="mobile-nav-chevron" size={16} aria-hidden="true" />}
                 </Link>
               );
             })}

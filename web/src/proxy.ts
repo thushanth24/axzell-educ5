@@ -5,6 +5,35 @@ import { adminCookie, adminCookieOptions, adminFetch, adminSupabaseConfig } from
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const config = adminSupabaseConfig();
+  if (!request.nextUrl.pathname.startsWith("/admin")) {
+    const protectedPage = /^\/(dashboard|grade-[45]|quiz|math|resources)(\/|$)/.test(request.nextUrl.pathname);
+    const protectedApi = /^\/api\/quiz(\/|$)/.test(request.nextUrl.pathname);
+    if (!protectedPage && !protectedApi) return response;
+    let verified = false;
+    if (config) {
+      const supabase = createServerClient(config.url, config.key, {
+        cookieOptions: { name: "axzell-student-session", sameSite: "lax" },
+        cookies: {
+          getAll: () => request.cookies.getAll(),
+          setAll(entries) {
+            for (const { name, value } of entries) request.cookies.set(name, value);
+            response = NextResponse.next({ request });
+            for (const { name, value, options } of entries) response.cookies.set(name, value, options);
+          },
+        },
+      });
+      const { data: { user } } = await supabase.auth.getUser();
+      verified = !!user?.phone && !!user.phone_confirmed_at;
+    }
+    if (!verified) {
+      if (protectedApi) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+      const login = new URL("/login", request.url);
+      login.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
+      return NextResponse.redirect(login);
+    }
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   if (config && request.cookies.getAll().some(({ name }) => name === adminCookie || name.startsWith(`${adminCookie}.`))) {
     const supabase = createServerClient(config.url, config.key, {
       cookieOptions: adminCookieOptions,
@@ -25,4 +54,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: "/admin/:path*" };
+export const config = { matcher: ["/dashboard/:path*", "/admin/:path*", "/grade-4/:path*", "/grade-5/:path*", "/quiz/:path*", "/math/:path*", "/resources/:path*", "/api/quiz/:path*"] };

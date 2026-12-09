@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, CircleCheck, ClipboardList, Clock3, ListChecks, Play } from "lucide-react";
+import { CalendarDays, CircleCheck, ClipboardList, Clock3, ListChecks, Play } from "lucide-react";
 import Link from "next/link";
 import { quizPath } from "@/constants/grades";
 import { ta } from "@/constants/tamil";
@@ -21,7 +21,6 @@ export function DailyQuizCard({
   const status = !quiz ? ta.unavailable : attempt?.result ? ta.completed : attempt ? ta.inProgress : null;
   const StatusIcon = !quiz ? CalendarDays : attempt?.result ? CircleCheck : attempt ? Clock3 : ClipboardList;
   const href = attempt?.result ? resultPath(attempt) : quizPath(grade);
-  const lessonHref = `/resources/math#grade-${grade}`;
 
   return (
     <article className="panel daily-card" data-completed={!!attempt?.result}>
@@ -75,12 +74,7 @@ export function DailyQuizCard({
           )}
           {attempt?.result ? ta.viewResult : attempt ? ta.resume : ta.start}
         </Link>
-      ) : (
-        <Link className="button primary" href={lessonHref}>
-          <BookOpen size={17} aria-hidden="true" />
-          {ta.practiceLessonAction}
-        </Link>
-      )}
+      ) : null}
     </article>
   );
 }
