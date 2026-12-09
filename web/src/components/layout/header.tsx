@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronRight, House, Info, LogIn, Menu, X } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumnIncreasing, ChevronRight, House, Info, LayoutDashboard, LogIn, Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,16 @@ const navigationIcons = {
   "/": House,
   "/login": LogIn,
   "/about": Info,
+  "/dashboard": LayoutDashboard,
+  "/dashboard/results": ChartNoAxesColumnIncreasing,
+  "/dashboard/account": UserRound,
 };
+
+const studentLinks = [
+  ["/dashboard", "Dashboard"],
+  ["/dashboard/results", "Results"],
+  ["/dashboard/account", "Account"],
+] as const;
 
 export function Header({ name, logo }: BrandProps) {
   const path = usePathname();
@@ -20,6 +29,7 @@ export function Header({ name, logo }: BrandProps) {
   const [scrolled, setScrolled] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const inQuiz = /^\/quiz\/[45]$/.test(path);
+  const inStudentArea = /^\/(dashboard|grade-[45]|quiz)(\/|$)/.test(path);
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -45,13 +55,16 @@ export function Header({ name, logo }: BrandProps) {
       <header
         className="site-header"
         data-quiz={inQuiz || undefined}
+        data-student={inStudentArea || undefined}
         data-scrolled={scrolled || undefined}
       >
         <div className="shell header-inner">
           <Brand name={name} logo={logo} onClick={close} />
-          <Link className="mobile-login-link" href="/login" onClick={close} aria-current={path === "/login" ? "page" : undefined}>
-            Login
-          </Link>
+          {!inStudentArea && (
+            <Link className="mobile-login-link" href="/login" onClick={close} aria-current={path === "/login" ? "page" : undefined}>
+              Login
+            </Link>
+          )}
           <button
             ref={menuButton}
             className="menu-toggle"
@@ -64,12 +77,14 @@ export function Header({ name, logo }: BrandProps) {
             {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
           </button>
           <nav
-            aria-label={ta.navigation}
+            aria-label={inStudentArea ? "Student navigation" : ta.navigation}
             id="site-navigation"
             className={open ? "site-nav is-open" : "site-nav"}
           >
-            {siteLinks.map(([href, label]) => {
-              const active = isSiteSectionActive(path, href);
+            {(inStudentArea ? studentLinks : siteLinks).map(([href, label]) => {
+              const active = href === "/dashboard"
+                ? path === href || /^\/(grade-[45]|quiz)(\/|$)/.test(path)
+                : isSiteSectionActive(path, href);
               const isLogin = href === "/login";
               const Icon = navigationIcons[href];
               return (

@@ -271,11 +271,11 @@
 .member-home { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); padding-block: 1.5rem 4rem; }
 .member-top { display: flex; justify-content: space-between; align-items: center; color: #286647; font-size: .8rem; font-weight: 800; letter-spacing: .08em; }
 .member-top span { display: flex; align-items: center; gap: .5rem; }
-.member-hero { display: grid; grid-template-columns: 1fr 0.9fr; min-height: 440px; border-radius: 28px; overflow: hidden; background: #e7f2e7; }
+.member-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); border-radius: 24px; overflow: hidden; background: #e7f2e7; }
 .member-hero-copy { align-self: center; padding: clamp(1.5rem, 5vw, 4rem); }
 .member-hero-copy .button { margin-top: 1.5rem; }
-.member-photo { position: relative; min-height: 280px; }
-.member-photo img { object-fit: cover; }
+.member-photo { position: relative; min-height: 200px; }
+.member-photo img { object-fit: cover; object-position: center 67%; }
 .member-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.2rem; }
 .member-section-heading h2 { font-size: clamp(1.35rem, 2.5vw, 2rem); }
 .member-section-heading > p { color: var(--muted); }
@@ -289,7 +289,51 @@
 .member-grade-text strong { font-size: 1.7rem; }
 .member-grade-text span { color: #54715c; }
 .member-home .how-section, .member-home .whatsapp-groups { margin-block: 0; }
-@media (max-width: 760px) { .member-hero { grid-template-columns: 1fr; } .member-hero { min-height: 0; } .member-photo { min-height: 220px; } }
+.member-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.member-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  min-height: 56px;
+  padding: .85rem 1rem;
+  color: #235b3d;
+  font-weight: 700;
+}
+.member-shortcut:hover { border-color: #5a9470; background: #f0f6ea; }
+.member-home #whatsapp-groups-title { scroll-margin-top: calc(var(--header-height) + 1.25rem); }
+
+.student-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 820px;
+  padding-block: clamp(1.8rem, 5vw, 4rem);
+}
+.student-page h1 { font-size: clamp(1.8rem, 4vw, 3rem); }
+.student-page > p { color: var(--muted); }
+.student-panel { display: grid; gap: .7rem; padding: clamp(1rem, 3vw, 1.65rem); }
+.student-panel .button { justify-self: start; }
+.student-account-links, .student-results-list { margin: 0; padding: 0; list-style: none; }
+.student-account-links a { display: inline-flex; align-items: center; min-height: 44px; color: #235b3d; text-decoration: underline; text-underline-offset: .2em; }
+.student-session-error { margin-top: .5rem; color: #a32828; }
+.student-results-list { display: grid; gap: .65rem; }
+.student-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .8rem;
+  padding: .9rem 1.1rem;
+}
+.student-result strong, .student-result time { display: block; }
+.student-result time { color: var(--muted); font-size: .85rem; }
+.student-result-score { color: #235b3d; font-weight: 700; font-size: .9rem; }
+.student-result:hover { border-color: #5a9470; }
+
+@media (max-width: 760px) {
+  .member-hero { grid-template-columns: minmax(0, 1fr); }
+  .member-photo { min-height: 0; aspect-ratio: 2.1; }
+  .member-shortcuts { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 520px) { .member-grade-grid { grid-template-columns: 1fr; } }
 
 .member-grade-4 { background-image: linear-gradient(90deg, #f0f6ea 48%, #f0f6eadb 72%, #f0f6ea9c), url('/images/hero-practice.jpg'); background-size: cover; background-position: center; }
