@@ -11,7 +11,7 @@ import { colors, radius } from '@/constants/theme';
 import { DeleteAccountControl } from '@/features/auth/delete-account-control';
 import { useStudentSession } from '@/features/auth/student-session-provider';
 
-const mark: number = require('../../../assets/images/axzell-mark.webp');
+const logo: number = require('../../../assets/images/axzell-logo.webp');
 
 export function AboutScreen() {
   const { profile, signOut } = useStudentSession();
@@ -36,7 +36,7 @@ export function AboutScreen() {
       <BrandSurface style={styles.identity}>
         <View style={styles.logoFrame}>
           <Image
-            source={academy.logo ? { uri: academy.logo } : mark}
+            source={academy.logo ? { uri: academy.logo } : logo}
             style={styles.logo}
             resizeMode="contain"
             accessible={false}
@@ -181,13 +181,13 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 112, gap: 14 },
   identityText: { flexBasis: 146, flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 4 },
   logoFrame: {
-    width: 62,
-    height: 62,
+    width: 84,
+    height: 108,
     borderRadius: 17,
     backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 9,
+    padding: 5,
   },
   logo: { width: '100%', height: '100%' },
   section: { gap: 9 },

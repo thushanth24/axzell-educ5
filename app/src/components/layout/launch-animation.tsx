@@ -101,7 +101,7 @@ export function LaunchAnimation({ ready, fontsLoaded, onFinish }: {
           </Animated.View>
           <Animated.View style={[styles.crest, { opacity: crestOpacity, transform: [{ scale: crestScale }] }]}>
             <View style={styles.crestFace}>
-              <Image source={mark} style={styles.mark} resizeMode="contain" accessible={false} />
+              <Image source={academy.logo ? { uri: academy.logo } : mark} style={styles.mark} resizeMode="contain" accessible={false} />
               <Animated.View style={[styles.sweep, { transform: [{ translateX: sweepOffset }, { rotate: '30deg' }] }]} />
             </View>
           </Animated.View>

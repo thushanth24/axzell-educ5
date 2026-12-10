@@ -38,6 +38,7 @@ export default function AboutPage() {
           <Image src="/images/study-together.webp" alt="Illustration of two children writing in a workbook" width={1000} height={667} sizes="(max-width: 760px) 92vw, 42vw" />
         </div>
         <div>
+          <Image className="about-story-logo" src="/images/axzell-logo.webp" alt="Axzell Education" width={96} height={133} unoptimized />
           <p className="about-story-label">Who we are</p>
           <h2 id="about-identity-title">Helping every child learn with confidence.</h2>
           <p>We build online learning tools for Sri Lankan families. Students can practise in Tamil, see their results, and learn from each answer.</p>

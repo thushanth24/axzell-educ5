@@ -70,6 +70,7 @@
 .about-story-hero-image img { object-position: center 65%; }
 .about-story-illustration { overflow: hidden; border-radius: 5rem 1.5rem 1.5rem 1.5rem; }
 .about-story-illustration img { display: block; width: 100%; height: auto; }
+.about-story-logo { display: block; height: auto; margin-bottom: 1rem; }
 
 .about-story-values, .about-story-features {
   list-style: none;
