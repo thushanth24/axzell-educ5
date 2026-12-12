@@ -4,7 +4,7 @@ import { bankDetail, bankTaxonomy } from "@/features/admin/bank-data";
 import { bankPath, difficulties, questionSources, questionStatuses } from "@/features/admin/bank-model";
 import { BankArchiveForm, BankQuestionEditor, BankQuestionPreview, BankReviewPanel } from "@/features/admin/bank-question";
 import { pageSize, readPage } from "@/features/admin/data";
-import { Badge, dateLabel, Header, Pagination, queryLink, Table, type Filters } from "@/features/admin/ui";
+import { DetailDialog, Badge, dateLabel, Header, Pagination, queryLink, Table, type Filters } from "@/features/admin/ui";
 
 export default async function BankQuestionPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<Filters>;
@@ -99,8 +99,7 @@ export default async function BankQuestionPage({ params, searchParams }: {
           </div>
         </details>
       </section>
-      <section className="admin-panel">
-        <h2>Quiz usage history</h2>
+      <DetailDialog title="Quiz usage history">
         <p className="admin-muted">
           {question.published_count} published · {question.scheduled_count} scheduled
           {question.last_published_date && ` · Last published ${dateLabel(question.last_published_date)}`}
@@ -116,7 +115,7 @@ export default async function BankQuestionPage({ params, searchParams }: {
           {question.usage.length === 0 && <tr><td className="admin-empty" colSpan={5}>No quiz usage on this page.</td></tr>}
         </Table>
         <Pagination path={`${bankPath}/${id}`} page={page} next={question.usage.length > pageSize} filters={{}} />
-      </section>
+      </DetailDialog>
     </>
   );
 }

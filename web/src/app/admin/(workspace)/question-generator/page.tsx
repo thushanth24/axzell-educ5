@@ -4,7 +4,7 @@ import { generatorPath, templatesPath, type GenerationBatchRow } from "@/feature
 import { adminRead, pageSize, readPage } from "@/features/admin/data";
 import { syncAndListTemplates } from "@/features/admin/generator-actions";
 import { GeneratorWorkspace } from "@/features/admin/generator-workspace";
-import { Badge, dateLabel, Header, Pagination, Table, type Filters } from "@/features/admin/ui";
+import { DetailDialog, Badge, dateLabel, Header, Pagination, Table, type Filters } from "@/features/admin/ui";
 import { getTemplateById } from "@/lib/question-bank/templates/registry";
 
 export default async function QuestionGeneratorPage({ searchParams }: { searchParams: Promise<Filters> }) {
@@ -29,8 +29,7 @@ export default async function QuestionGeneratorPage({ searchParams }: { searchPa
 
       <GeneratorWorkspace templates={templates.filter((row) => getTemplateById(row.template_id)?.version === row.version)} settings={settings} />
 
-      <section className="admin-panel" style={{ marginTop: "1.5rem" }}>
-        <h2>Generation batch history</h2>
+      <DetailDialog title="Generation batch history">
         <Table
           label="Generation batch history"
           headings={["Date", "Template", "Grade", "Difficulty", "Seed", "Requested", "Saved", "Duplicates", "Status"]}
@@ -59,7 +58,7 @@ export default async function QuestionGeneratorPage({ searchParams }: { searchPa
           )}
         </Table>
         <Pagination path={generatorPath} page={page} next={batches.length > pageSize} filters={{}} />
-      </section>
+      </DetailDialog>
     </>
   );
 }

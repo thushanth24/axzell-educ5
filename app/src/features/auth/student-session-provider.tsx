@@ -121,6 +121,8 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
     if (!user?.phone_confirmed_at || normalizePhone(user.phone ?? '') !== verifiedPhone) {
       throw new Error('The verified phone changed');
     }
+    const { error: nameError } = await studentAuth().updateUser({ data: { student_name: name } });
+    if (nameError) throw nameError;
     const profile = await createStudentProfile(user.id, verifiedPhone, name, grade);
     setState((current) => current.verifiedPhone === verifiedPhone ? { ...current, profile } : current);
   }

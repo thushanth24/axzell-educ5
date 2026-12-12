@@ -2,7 +2,7 @@ import Link from "next/link";
 import { bankPath } from "@/features/admin/bank-model";
 import { adminRead, readGrade } from "@/features/admin/data";
 import { ResolveQuestionReportButton } from "@/features/admin/ops-triggers";
-import { Badge, dateLabel, GradeSelect, Header, picked, Table, type Filters } from "@/features/admin/ui";
+import { DetailDialog, Badge, dateLabel, GradeSelect, Header, picked, Table, type Filters } from "@/features/admin/ui";
 
 type AnalyticsData = {
   submissions: { total_attempts: number; average_percentage: number | null };
@@ -43,18 +43,6 @@ export default async function QuestionAnalyticsPage({ searchParams }: { searchPa
         description="Aggregate Scholarship Quiz submitted-attempt metrics, empirical difficulty flags, and student question reports."
       />
       <section className="admin-panel">
-        <h2>Submitted attempts by date</h2>
-        <Table label="Submitted attempts in the last 30 days" headings={["Colombo date", "Grade", "Attempts", "Average score"]}>
-          {data.daily_participation.map((day) => (
-            <tr key={`${day.quiz_date}:${day.grade_id}`}>
-              <td>{dateLabel(day.quiz_date)}</td><td>{day.grade_id}</td><td>{day.attempts}</td><td>{day.average_percentage}%</td>
-            </tr>
-          ))}
-          {data.daily_participation.length === 0 && <tr><td colSpan={4} className="admin-empty">No submissions recorded in the last 30 days.</td></tr>}
-        </Table>
-      </section>
-
-      <section className="admin-panel">
         <form className="admin-filters" action="/admin/question-analytics">
           <label>Grade<GradeSelect value={grade ?? ""} all /></label>
           <label>Minimum selections for review<input name="sample" type="number" min={1} max={10000} defaultValue={sampleMinimum} /></label>
@@ -74,8 +62,18 @@ export default async function QuestionAnalyticsPage({ searchParams }: { searchPa
         </div>
       </section>
 
-      <section className="admin-panel">
-        <h2>Category and topic performance</h2>
+      <DetailDialog title="Submitted attempts by date">
+        <Table label="Submitted attempts in the last 30 days" headings={["Colombo date", "Grade", "Attempts", "Average score"]}>
+          {data.daily_participation.map((day) => (
+            <tr key={`${day.quiz_date}:${day.grade_id}`}>
+              <td>{dateLabel(day.quiz_date)}</td><td>{day.grade_id}</td><td>{day.attempts}</td><td>{day.average_percentage}%</td>
+            </tr>
+          ))}
+          {data.daily_participation.length === 0 && <tr><td colSpan={4} className="admin-empty">No submissions recorded in the last 30 days.</td></tr>}
+        </Table>
+      </DetailDialog>
+
+      <DetailDialog title="Category and topic performance">
         <Table label="Category and topic performance" headings={["Grade", "Category", "Topic", "Selections", "Correct %"]}>
           {data.by_category_topic.map((row) => (
             <tr key={`${row.grade_id}:${row.category}:${row.topic}`}>
@@ -85,10 +83,9 @@ export default async function QuestionAnalyticsPage({ searchParams }: { searchPa
           ))}
           {data.by_category_topic.length === 0 && <tr><td colSpan={5} className="admin-empty">No selections recorded yet.</td></tr>}
         </Table>
-      </section>
+      </DetailDialog>
 
-      <section className="admin-panel">
-        <h2>Question performance</h2>
+      <DetailDialog title="Question performance">
         <Table label="Question performance" headings={["Grade", "Question", "Official", "Selections", "Correct %", "Published quizzes", "Review"]}>
           {data.question_stats.map((qs) => (
             <tr key={qs.question_id}>
@@ -111,7 +108,7 @@ export default async function QuestionAnalyticsPage({ searchParams }: { searchPa
             <tr><td colSpan={7} className="admin-empty">No questions meet the selected criteria.</td></tr>
           )}
         </Table>
-      </section>
+      </DetailDialog>
 
       <section className="admin-panel">
         <h2>Open question reports</h2>

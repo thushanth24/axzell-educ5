@@ -1,6 +1,6 @@
 import { adminRead } from "@/features/admin/data";
 import { AutomationTriggerForm, EvaluateAlertsButton, ReplenishCategoryForm, ResolveAlertButton } from "@/features/admin/ops-triggers";
-import { Badge, dateLabel, Header, Table } from "@/features/admin/ui";
+import { DetailDialog, Badge, dateLabel, Header, Table } from "@/features/admin/ui";
 
 type OverviewData = {
   grades: {
@@ -119,8 +119,7 @@ export default async function QuestionAlertsPage() {
         </Table>
       </section>
 
-      <section className="admin-panel">
-        <h2>Recent content batches</h2>
+      <DetailDialog title="Recent content batches">
         <Table label="Recent content batches" headings={["Created", "Source", "Status", "Saved", "Duplicates", "Errors"]}>
           {overview.recent_batches.map((batch) => (
             <tr key={batch.id}>
@@ -130,7 +129,7 @@ export default async function QuestionAlertsPage() {
           ))}
           {overview.recent_batches.length === 0 && <tr><td colSpan={6} className="admin-empty">No content batches recorded yet.</td></tr>}
         </Table>
-      </section>
+      </DetailDialog>
     </>
   );
 }
