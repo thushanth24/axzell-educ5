@@ -1,169 +1,182 @@
 .about-story {
-  --about-ink: #122519;
-  --about-green: #106637;
-  --about-sage: #e9f1e3;
-  --about-space: clamp(3.2rem, 8vw, 7rem);
+  --about-ink: #182a23;
+  --about-text: #45594f;
+  --about-accent: #1b5c44;
+  --about-divider: #d9e3dc;
   display: grid;
-  gap: var(--about-space);
-  padding-block: clamp(2rem, 6vw, 5rem) clamp(2.5rem, 6vw, 5rem);
+  gap: clamp(2.75rem, 6vw, 5.5rem);
+  padding-block: clamp(2rem, 5vw, 4.75rem) clamp(3rem, 6vw, 5.5rem);
   color: var(--about-ink);
 }
 
-.about-story-split {
+.about-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.5rem, 5vw, 4.5rem);
+  gap: clamp(1.75rem, 5vw, 5rem);
+  align-items: stretch;
 }
-
-.about-story h1, .about-story-identity h2, .about-story .whatsapp-groups h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 700;
-  letter-spacing: -.04em;
-  line-height: 1.04;
-}
-
-.about-story h1 { font-size: clamp(2.3rem, 4.5vw, 4.45rem); }
-.about-story h2 { font-size: clamp(1.65rem, 3.25vw, 3.15rem); line-height: 1.1; }
-.about-story em { color: var(--about-green); font-style: normal; }
-.about-story p { max-width: 46ch; }
-.about-story h1 + p, .about-story h2 + p { margin-top: .9rem; }
-
-.about-story-label {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  margin-bottom: .85rem;
-  color: var(--about-green);
-  font-size: .78rem;
+.about-intro { align-self: center; padding-block: .65rem; }
+.about-brand {
+  margin-bottom: 1rem;
+  color: var(--about-accent);
+  font-size: .8rem;
   font-weight: 800;
-  letter-spacing: .12em;
+  letter-spacing: .11em;
   text-transform: uppercase;
 }
-
-.about-story-label::after {
-  width: 1.55rem;
-  height: 2px;
-  background: #d28a30;
-  content: "";
+.about-story h1, .about-story h2 {
+  color: var(--about-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
-
-.about-story-hero {
-  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
-  padding-bottom: var(--about-space);
-  border-bottom: 1px solid #cfdfca;
+.about-story h1 { max-width: 16ch; font-size: clamp(2.4rem, 4.8vw, 4.65rem); line-height: 1.04; }
+.about-story h2 { font-size: clamp(1.7rem, 3vw, 2.65rem); line-height: 1.15; }
+.about-intro h1 + p, .about-programme-intro h2 + p {
+  max-width: 48ch;
+  margin-top: 1rem;
+  color: var(--about-text);
+  font-size: clamp(.98rem, 1.3vw, 1.1rem);
+  line-height: 1.7;
 }
-.about-story-hero .button { margin-top: 1.55rem; border-radius: 9px; }
-
-.about-story-image {
+.about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.2rem; margin-top: 1.65rem; }
+.about-actions .button { border-radius: .45rem; }
+.about-text-link {
+  color: var(--about-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.about-text-link:hover { color: var(--about-ink); }
+.about-photo {
   position: relative;
+  min-height: clamp(20rem, 34vw, 33rem);
   overflow: hidden;
-  aspect-ratio: 1.68;
-  border-radius: 1.15rem;
-  background: var(--about-sage);
+  border: 1px solid var(--about-divider);
+  border-radius: .65rem;
+  background: #e9e8dc;
 }
-.about-story-image img { object-fit: cover; }
-.about-story-hero-image {
-  aspect-ratio: 1.48;
-  border-start-start-radius: clamp(3rem, 9vw, 8rem);
-}
-.about-story-hero-image img { object-position: center 65%; }
-.about-story-illustration { overflow: hidden; border-radius: 5rem 1.5rem 1.5rem 1.5rem; }
-.about-story-illustration img { display: block; width: 100%; height: auto; }
-.about-story-logo { display: block; height: auto; margin-bottom: 1rem; }
+.about-photo img { object-fit: cover; object-position: 62% center; }
 
-.about-story-values, .about-story-features {
-  list-style: none;
-  padding: 0;
-  margin: 1.25rem 0 0;
-}
-.about-story-values { display: grid; gap: .5rem; }
-.about-story-values li, .about-story-features li {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-}
-.about-story-values li { font-weight: 700; }
-.about-story-values svg, .about-story-features svg { color: var(--about-green); }
-
-.about-story-purpose {
+.about-programme {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 1.6rem);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(1.25rem, 5vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--about-divider);
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
-.about-story-purpose article {
-  padding: clamp(1.45rem, 3vw, 2.65rem);
-  border-radius: 1.1rem;
+.about-programme-details { margin: 0; }
+.about-programme-details > div {
+  padding: .95rem 0;
+  border-bottom: 1px solid var(--about-divider);
 }
-.about-story-purpose h2 { margin-top: .6rem; font-size: clamp(1.65rem, 2.5vw, 2.5rem); }
-.about-story-purpose h2 + p { margin-top: .45rem; }
-.about-story-mission { background: #164c34; color: #fff; }
-.about-story .about-story-mission h2 { color: inherit; }
-.about-story-vision { background: var(--about-sage); }
-.about-story-vision svg { color: var(--about-green); }
-
-.about-story-programme { scroll-margin-top: calc(var(--header-height) + 1.5rem); }
-.about-story-features { display: flex; flex-wrap: wrap; gap: .55rem; }
-.about-story-features li {
-  border-radius: 8px;
-  padding: .45rem .65rem;
-  background: var(--about-sage);
-  font-size: .82rem;
-}
-.about-story-programme-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin-top: 1.2rem;
-  color: var(--about-green);
-  font-weight: 800;
-}
-.about-story-programme-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.about-programme-details > div:first-child { padding-top: 0; }
+.about-programme-details dt { margin-bottom: .25rem; font-size: 1.02rem; font-weight: 750; }
+.about-programme-details dd { margin: 0; color: var(--about-text); line-height: 1.6; }
 
 .about-story .whatsapp-groups {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  margin: 0;
-  padding: clamp(1.3rem, 3.4vw, 3rem);
-  border: 0;
-  border-radius: 1.6rem;
-  background: var(--about-sage);
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  padding: clamp(1.2rem, 3.5vw, 2.5rem);
+  border: 1px solid var(--about-divider);
+  border-radius: .65rem;
+  background: #f0f5f1;
   box-shadow: none;
 }
-.about-story .whatsapp-groups h2 { font-size: clamp(1.8rem, 3.5vw, 3.2rem); }
-.about-story .whatsapp-groups p + p { margin-top: .45rem; color: #43594b; font-size: .9rem; }
-.about-story .whatsapp-group-links {
-  display: grid;
-  gap: .65rem;
-  padding-inline-start: 1.5rem;
-  border-inline-start: 1px solid #cbdcc6;
-}
+.about-story .whatsapp-groups h2 { font-size: clamp(1.55rem, 2.4vw, 2.25rem); }
+.about-story .whatsapp-groups p { margin-top: .4rem; color: var(--about-text); }
+.about-story .whatsapp-group-links { display: grid; gap: .5rem; }
 .about-story .whatsapp-group-links .button {
   justify-content: flex-start;
-  border: 1px solid var(--about-green);
-  border-radius: 9px;
-  background: transparent;
-  color: var(--about-green);
+  border: 1px solid #c4d6cb;
+  border-radius: .45rem;
+  background: white;
+  color: var(--about-accent);
   text-align: start;
 }
-.about-story .whatsapp-group-links .button:hover { background: #dbead5; }
+.about-story .whatsapp-group-links .button:hover { background: #e6efe9; }
+.about-story .whatsapp-group-links .button svg { flex-shrink: 0; }
 .about-story .whatsapp-group-links .button svg:last-child { margin-inline-start: auto; }
 
+.about-contact {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 1.5rem clamp(1.25rem, 5vw, 5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--about-divider);
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+.about-contact p { margin-top: .5rem; color: var(--about-text); }
+.about-contact-links { display: grid; justify-items: start; gap: .65rem; margin-top: 1rem; }
+.about-contact-email {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--about-accent);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.about-contact-email svg { flex-shrink: 0; }
+.about-contact-email:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+.about-contact-form {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--about-divider);
+  border-radius: .65rem;
+  background: #fff;
+}
+.about-contact-form h3 { font-size: 1.15rem; }
+.about-contact-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+  margin: 1rem 0;
+}
+.about-contact-fields label { display: grid; gap: .35rem; font-size: .9rem; font-weight: 700; }
+.about-contact-message { grid-column: 1 / -1; }
+.about-contact-fields input, .about-contact-fields textarea {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .55rem .65rem;
+  border: 1px solid #b8c9bf;
+  border-radius: .4rem;
+  background: #fff;
+  color: var(--about-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.about-contact-fields textarea { resize: vertical; }
+.about-contact-form .about-contact-error { margin-bottom: .75rem; color: #992c2c; }
+
+.about-contact-samples {
+  grid-column: 1 / -1;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--about-divider);
+  border-radius: .55rem;
+}
+.about-contact-samples h3 { margin-bottom: .7rem; font-size: .9rem; }
+.about-contact-samples dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 2rem;
+  margin: 0;
+}
+.about-contact-samples dt { font-weight: 700; }
+.about-contact-samples dd { margin: 0; color: var(--about-text); }
+
 @media (max-width: 760px) {
-  .about-story .about-story-split, .about-story .whatsapp-groups { grid-template-columns: minmax(0, 1fr); }
-  .about-story-identity .about-story-illustration { order: 1; }
-  .about-story .whatsapp-group-links {
-    padding: 1rem 0 0;
-    border-inline-start: 0;
-    border-top: 1px solid #cbdcc6;
-  }
+  .about-hero, .about-programme, .about-contact, .about-story .whatsapp-groups { grid-template-columns: minmax(0, 1fr); }
+  .about-photo { min-height: 0; aspect-ratio: 3 / 2; }
+  .about-story .whatsapp-group-links { width: min(100%, 22rem); }
 }
 
-@media (max-width: 520px) {
-  .about-story-purpose { grid-template-columns: minmax(0, 1fr); }
-  .about-story { --about-space: 2.7rem; }
-  .about-story-hero h1 { font-size: clamp(1.95rem, 9vw, 2.75rem); }
-  .about-story-hero .button { width: 100%; }
-  .about-story .whatsapp-group-links .button { padding-inline: .65rem; }
+@media (max-width: 460px) {
+  .about-contact-fields { grid-template-columns: minmax(0, 1fr); }
 }

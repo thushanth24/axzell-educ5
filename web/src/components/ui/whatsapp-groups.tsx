@@ -3,11 +3,11 @@ import { GRADE_OPTIONS } from "@/constants/grades";
 import { whatsappGroupInvites } from "@/constants/whatsapp-groups";
 import type { GradeLevel } from "@/types/education";
 
-export function WhatsAppGroups({ viaLogin = false, grade }: { viaLogin?: boolean; grade?: GradeLevel }) {
+export function WhatsAppGroups({ viaLogin = false, grade, title }: { viaLogin?: boolean; grade?: GradeLevel; title?: string }) {
   return (
     <section className="whatsapp-groups panel" aria-labelledby="whatsapp-groups-title">
       <div>
-        <h2 id="whatsapp-groups-title">{viaLogin ? <>Learning is better <em>together.</em></> : "WhatsApp groups"}</h2>
+        <h2 id="whatsapp-groups-title">{title ?? (viaLogin ? <>Learning is better <em>together.</em></> : "WhatsApp groups")}</h2>
         <p>Join your grade’s WhatsApp group for guidance and updates.</p>
         {viaLogin && <p>Log in with your phone number to open your group.</p>}
       </div>
