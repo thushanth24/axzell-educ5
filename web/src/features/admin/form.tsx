@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 
-export type AdminFormState = { error?: string };
+export type AdminFormState = { error?: string; success?: string };
 
 export function ActionForm({ action, children, className }: {
   action: (state: AdminFormState, data: FormData) => Promise<AdminFormState>;
@@ -23,7 +23,8 @@ export function ActionForm({ action, children, className }: {
     <form action={dispatch} onSubmit={submit} className={className} aria-busy={pending}>
       <fieldset className="admin-form-fields" disabled={pending}>{children}</fieldset>
       <div className="admin-form-feedback" aria-live="polite">
-        {pending ? <p role="status">Working…</p> : state.error && <p className="admin-notice error" role="alert">{state.error}</p>}
+        {pending ? <p role="status">Working…</p> : state.error ? <p className="admin-notice error" role="alert">{state.error}</p>
+          : state.success && <p className="admin-notice success" role="status">{state.success}</p>}
       </div>
     </form>
   );

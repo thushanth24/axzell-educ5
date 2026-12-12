@@ -53,6 +53,18 @@ export async function adminLogout() {
   redirect("/admin/login");
 }
 
+export async function setScholarshipGrade(_: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const { supabase } = await requireAdmin();
+  const id = field(form, "id");
+  const grade = readGrade(field(form, "grade"));
+  if (!uuid.test(id) || !grade) return { error: "Choose a student and grade." };
+
+  const { error } = await supabase.rpc("admin_set_scholarship_grade", { p_id: id, p_grade: grade });
+  if (error) return { error: writeError(error, "The grade could not be saved.") };
+  revalidatePath("/admin/students");
+  return { success: "Grade saved." };
+}
+
 function readQuestions(form: FormData) {
   const questions = [];
   const count = 20;

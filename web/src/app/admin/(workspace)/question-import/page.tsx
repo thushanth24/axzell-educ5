@@ -4,7 +4,7 @@ import { bankTaxonomy } from "@/features/admin/bank-data";
 import { bankPath, importPath, type ImportBatchRow } from "@/features/admin/bank-model";
 import { adminRead, pageSize, readPage } from "@/features/admin/data";
 import { ImportWorkspace } from "@/features/admin/import-workspace";
-import { Badge, dateLabel, Header, Pagination, Table, type Filters } from "@/features/admin/ui";
+import { DetailDialog, Badge, dateLabel, Header, Pagination, Table, type Filters } from "@/features/admin/ui";
 import { getImportLimits } from "@/lib/question-bank/schema-v1";
 
 export default async function QuestionImportPage({ searchParams }: { searchParams: Promise<Filters> }) {
@@ -39,8 +39,7 @@ export default async function QuestionImportPage({ searchParams }: { searchParam
         }}
       />
 
-      <section className="admin-panel" style={{ marginTop: "1.5rem" }}>
-        <h2>Import batch history</h2>
+      <DetailDialog title="Import batch history">
         <Table
           label="Import batch history"
           headings={["Date", "File / Label", "Status", "Total", "Imported", "Duplicates", "Errors"]}
@@ -67,7 +66,7 @@ export default async function QuestionImportPage({ searchParams }: { searchParam
           )}
         </Table>
         <Pagination path={importPath} page={page} next={batches.length > pageSize} filters={{}} />
-      </section>
+      </DetailDialog>
     </>
   );
 }

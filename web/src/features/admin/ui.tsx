@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AdminDialog } from "./dialog";
 
 export type Filters = Record<string, string | string[] | undefined>;
 
@@ -35,6 +36,10 @@ export function Header({ title, description, action, back }: {
       {action}
     </header>
   );
+}
+
+export function DetailDialog({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="admin-dialog-section"><AdminDialog title={title}>{children}</AdminDialog></div>;
 }
 
 export function GradeSelect({ name = "grade", value = "", all = false }: { name?: string; value?: string | number; all?: boolean }) {
