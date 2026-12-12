@@ -42,6 +42,8 @@ try {
     create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, is_sso_user boolean);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb language sql stable as
+      $jwt$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $jwt$;
     grant usage on schema auth to anon, authenticated;
     insert into auth.users values
       ('${admin}', 'admin@example.test', now(), false),
@@ -99,10 +101,10 @@ try {
   // 3. Settings validation rejects mismatched allocation sum.
   await rejects(
     value(
-      "select public.admin_save_quiz_settings(4::smallint, 25, $1::jsonb, $2::jsonb, 4, 3, 7, false, 30, '00:00:00'::time, true, 'strict', 1000, 750, 250)",
+      "select public.admin_save_quiz_settings(4::smallint, 20, $1::jsonb, $2::jsonb, 4, 3, 7, false, 30, '00:00:00'::time, true, 'strict', 1000, 750, 250)",
       [
         JSON.stringify({ mathematics: 10 }),
-        JSON.stringify({ easy: 10, medium: 10, hard: 5 }),
+        JSON.stringify({ easy: 8, medium: 8, hard: 4 }),
       ],
     ),
     "22023",
@@ -140,16 +142,16 @@ try {
     approvedIds.push(bankId);
   }
 
-  // 6. Auto-build 25-question quiz for futureDate (with fallback), then cancel to release reservations.
+  // 6. Auto-build 20-question quiz for futureDate (with fallback), then cancel to release reservations.
   const difficultyShortage = await value("select public.admin_auto_build_quiz(4::smallint, $1::date, true)", [futureDate]);
   check(difficultyShortage.ok, false);
   ok(difficultyShortage.shortages.some((row) => row.difficulty === "hard"), "Fallback preserves difficulty quotas");
-  await value(`select public.admin_save_quiz_settings(4::smallint,25,
-    '{"mathematics":8,"logical-reasoning":7,"environment":5,"tamil-language":3,"general-knowledge":2}',
-    '{"easy":0,"medium":25,"hard":0}',25,3,7,false,30,'00:00:00',true,'allow_same_grade_approved',1000,750,250)`);
+  await value(`select public.admin_save_quiz_settings(4::smallint,20,
+    '{"mathematics":6,"logical-reasoning":6,"environment":4,"tamil-language":2,"general-knowledge":2}',
+    '{"easy":0,"medium":20,"hard":0}',25,3,7,false,30,'00:00:00',true,'allow_same_grade_approved',1000,750,250)`);
   const built = await value("select public.admin_auto_build_quiz(4::smallint, $1::date, true)", [futureDate]);
   check(built.ok, true);
-  check(built.selected_count, 25);
+  check(built.selected_count, 20);
   check(built.used_fallback, true);
   const initialOrder = (await value("select public.admin_managed_quiz($1)", [built.quiz_id])).questions.map((q) => q.id);
   const repeatBuild = await value("select public.admin_auto_build_quiz(4::smallint, $1::date, true)", [futureDate]);
@@ -200,17 +202,17 @@ try {
     "select public.admin_save_managed_quiz($1, 5::smallint, $2::date, $3::uuid[], $4)",
     [existingG5Draft, today, ids, action],
   );
-  await rejects(saveG5(g5Ids.slice(0, 25), "publish"), "22023");
-  await rejects(saveG5(g5Ids.slice(0, 25), "mark_ready"), "22023");
-  await value(`select public.admin_save_quiz_settings(5::smallint,25,'{"mathematics":25}',
-    '{"medium":25}',25,3,7,false,30,'00:00:00',true,'strict',1000,750,250,$1::jsonb)`,
+  await rejects(saveG5(g5Ids.slice(0, 20), "publish"), "22023");
+  await rejects(saveG5(g5Ids.slice(0, 20), "mark_ready"), "22023");
+  await value(`select public.admin_save_quiz_settings(5::smallint,20,'{"mathematics":20}',
+    '{"medium":20}',25,3,7,false,30,'00:00:00',true,'strict',1000,750,250,$1::jsonb)`,
     [JSON.stringify({ [arithTopic.id]: 10 })]);
-  const pubRes = await saveG5(g5Ids.slice(0, 25), "publish");
+  const pubRes = await saveG5(g5Ids.slice(0, 20), "publish");
   check(pubRes.status, "published");
 
-  // Student RPC serves 25 questions and scores 25-question submission accurately (10/25 = 40%).
+  // Student RPC serves 20 questions and scores the submission accurately (10/20 = 50%).
   const g5Quiz = await value("select public.get_daily_quiz(5::smallint)");
-  check(g5Quiz.questions.length, 25);
+  check(g5Quiz.questions.length, 20);
   const g5Answers = {};
   for (let i = 0; i < 10; i++) {
     const q = g5Quiz.questions[i];
@@ -224,8 +226,8 @@ try {
   ]);
   const g5Result = await submit();
   check(g5Result.correct, 10);
-  check(g5Result.unanswered, 15);
-  check(g5Result.percentage, 40);
+  check(g5Result.unanswered, 10);
+  check(g5Result.percentage, 50);
   check(await submit(), g5Result);
   check((await value("select public.admin_quiz_analytics(5::smallint, 20)")).submissions.total_attempts, 1);
 
@@ -244,7 +246,7 @@ try {
     [g5Quiz.id, g5Ids[25]],
   );
   check(corr.position, 1);
-  check((await value("select public.get_daily_quiz(5::smallint)")).questions.length, 25);
+  check((await value("select public.get_daily_quiz(5::smallint)")).questions.length, 20);
   check(await submit(), g5Result);
 
   // 9. Availability alerts & automation run.

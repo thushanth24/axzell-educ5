@@ -24,7 +24,7 @@ export default async function AdminLogin() {
         <section className="admin-login-card">
           <span className="admin-icon"><ShieldCheck size={24} aria-hidden /></span>
           <h1>Admin sign in</h1>
-          <p>Manage student accounts, scholarship quizzes, and Daily Mathematics.</p>
+          <p>Manage daily Grade 4 and Grade 5 scholarship quizzes.</p>
           {access.status === "configuration" ? <p className="admin-notice error" role="alert">Supabase configuration is required to sign in.</p> :
             <ActionForm action={adminLogin}>
               {access.status === "forbidden" && <p className="admin-notice error">This account does not have administrator access.</p>}

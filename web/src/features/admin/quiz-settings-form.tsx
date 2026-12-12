@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { QUESTION_COUNT } from "@/lib/quiz/model";
 import type { TaxonomyTopic } from "@/lib/question-bank/validation";
 import { saveQuizSettingsAction, type OpsActionState } from "./ops-actions";
 
@@ -35,7 +36,7 @@ export function QuizSettingsForm({ setting, topics }: { setting: QuizSettingRow;
         <div className="admin-bank-fields">
           <label>
             Questions per day
-            <input name="questionCount" type="number" min={5} max={50} defaultValue={setting.question_count} required />
+            <input type="number" value={QUESTION_COUNT} readOnly />
           </label>
           <label>
             Advance coverage window (days)

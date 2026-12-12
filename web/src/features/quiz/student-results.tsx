@@ -3,22 +3,22 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { formatQuizDate } from "@/lib/quiz/date";
+import type { GradeLevel } from "@/types/education";
 import { resultPath } from "./daily-quiz-card";
 import { useLocalAttempts } from "./hooks";
 
-export function StudentResults() {
-  const gradeFour = useLocalAttempts(4);
-  const gradeFive = useLocalAttempts(5);
+export function StudentResults({ grade }: { grade: GradeLevel }) {
+  const history = useLocalAttempts(grade);
 
-  if (gradeFour.state === "error" || gradeFive.state === "error") {
+  if (history.state === "error") {
     return <p className="panel student-panel" role="alert">We couldn’t read the results saved in this browser.</p>;
   }
 
-  if (gradeFour.state !== "ready" || gradeFive.state !== "ready") {
+  if (history.state !== "ready") {
     return <p role="status">Loading results…</p>;
   }
 
-  const attempts = [...gradeFour.completed, ...gradeFive.completed]
+  const attempts = [...history.completed]
     .sort((a, b) => b.quiz.quizDate.localeCompare(a.quiz.quizDate));
 
   if (attempts.length === 0) {

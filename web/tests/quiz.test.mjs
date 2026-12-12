@@ -20,11 +20,11 @@ class MemoryStorage {
 }
 
 for (const grade of [4, 5]) {
-  test(`grade ${grade}: 25 Tamil questions, 4 distinct choices, and one valid solution per question`, () => {
+  test(`grade ${grade}: 20 Tamil questions, 4 distinct choices, and one valid solution per question`, () => {
     const { quiz, solutions } = mockQuiz(grade, date);
     assert.equal(quiz.grade, grade);
-    assert.equal(quiz.questions.length, 25);
-    assert.equal(Object.keys(solutions).length, 25);
+    assert.equal(quiz.questions.length, 20);
+    assert.equal(Object.keys(solutions).length, 20);
     for (const item of quiz.questions) {
       assert.match(item.text, /[\u0B80-\u0BFF]/u);
       assert.equal(item.options.length, 4);
@@ -58,14 +58,14 @@ test("marking handles correct, wrong, and blank answers without exposing a solut
 
   const chosenWrong = second.options.find((option) => option.id !== solutions[second.id].correctOptionId);
   const result = await provider.submit({ quizId: quiz.id, grade: quiz.grade, answers: { [first.id]: correctOptionId, [second.id]: chosenWrong.id } });
-  assert.deepEqual([result.correct, result.incorrect, result.unanswered, result.percentage], [1, 1, 23, 4]);
-  assert.equal(result.reviews.length, 25);
+  assert.deepEqual([result.correct, result.incorrect, result.unanswered, result.percentage], [1, 1, 18, 5]);
+  assert.equal(result.reviews.length, 20);
   assert.deepEqual(result.reviews.slice(0, 3).map((item) => item.status), ["correct", "incorrect", "unanswered"]);
   assert.equal(result.reviews[0].explanation, solutions[first.id].explanation);
 
   const all = Object.fromEntries(Object.entries(solutions).map(([id, solution]) => [id, solution.correctOptionId]));
   assert.equal((await provider.submit({ quizId: quiz.id, grade: 4, answers: all })).percentage, 100);
-  assert.equal((await provider.submit({ quizId: quiz.id, grade: 4, answers: {} })).unanswered, 25);
+  assert.equal((await provider.submit({ quizId: quiz.id, grade: 4, answers: {} })).unanswered, 20);
   await assert.rejects(provider.submit({ quizId: quiz.id, grade: 4, answers: { [first.id]: second.options[0].id } }), { code: "invalid" });
   await assert.rejects(provider.submit({ quizId: quiz.id, grade: 4, answers: { "not-in-quiz": correctOptionId } }), { code: "invalid" });
   await assert.rejects(provider.submit({ quizId: quiz.id, grade: 5, answers: {} }), { code: "unavailable" });

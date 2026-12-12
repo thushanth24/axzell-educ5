@@ -23,7 +23,7 @@ export const learnerLabels = {
   pastResults: "Past Results",
   resultDate: "Quiz Date",
   dashboard: "Back to Practice",
-  question: (number: number, total = 25) => `Question ${number} of ${total}`,
+  question: (number: number, total = 20) => `Question ${number} of ${total}`,
   previous: "Previous",
   next: "Next",
   answered: "Answered",

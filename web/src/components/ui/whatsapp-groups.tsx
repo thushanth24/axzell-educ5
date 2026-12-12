@@ -1,8 +1,9 @@
 import { MessageCircle, ArrowUpRight } from "lucide-react";
 import { GRADE_OPTIONS } from "@/constants/grades";
 import { whatsappGroupInvites } from "@/constants/whatsapp-groups";
+import type { GradeLevel } from "@/types/education";
 
-export function WhatsAppGroups({ viaLogin = false }: { viaLogin?: boolean }) {
+export function WhatsAppGroups({ viaLogin = false, grade }: { viaLogin?: boolean; grade?: GradeLevel }) {
   return (
     <section className="whatsapp-groups panel" aria-labelledby="whatsapp-groups-title">
       <div>
@@ -11,7 +12,7 @@ export function WhatsAppGroups({ viaLogin = false }: { viaLogin?: boolean }) {
         {viaLogin && <p>Log in with your phone number to open your group.</p>}
       </div>
       <div className="whatsapp-group-links">
-        {GRADE_OPTIONS.map(grade => (
+        {(grade ? [grade] : GRADE_OPTIONS).map(grade => (
           <a
             className="button secondary"
             href={viaLogin ? `/dashboard/groups/${grade}` : whatsappGroupInvites[grade]}

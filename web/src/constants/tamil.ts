@@ -42,7 +42,7 @@ export const ta = {
   tamilMedium: "Tamil medium",
   gradeFour: "Daily practice",
   gradeFive: "Scholarship practice",
-  twenty: "25 questions",
+  twenty: "20 questions",
   how: "How does it work?",
   steps: ["Choose your grade.", "Answer the questions in your daily quiz.", "Submit your answers to see your score.", "Review the answers and explanations."],
   aboutIntro: "Tamil-medium scholarship practice for Grade 4 and Grade 5.",

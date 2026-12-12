@@ -18,7 +18,7 @@ export default function Home() {
           <div className="landing-hero-copy" data-enter="">
             <p className="landing-intro-label">Grade 4 &amp; Grade 5</p>
             <h1 id="landing-title">Daily scholarship<br />practice <em>in Tamil.</em></h1>
-            <p>Build confidence one quiz at a time. Choose your grade to get started.</p>
+            <p>One 20-question quiz per grade, every day. Choose your grade to get started.</p>
 
             <div className="landing-grade-links" role="group" aria-label="Choose your grade">
               {GRADE_OPTIONS.map(grade => (

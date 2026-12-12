@@ -3,7 +3,6 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform } from 'react-native';
 import { ta } from '@/constants/tamil';
 import { colors } from '@/constants/theme';
-import { math } from '@math/copy';
 
 export default function PrimaryTabs() {
   // The iOS screen frame applies the tab bar inset to both the scroll view and its footer.
@@ -32,13 +31,6 @@ export default function PrimaryTabs() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'list.clipboard', selected: 'list.clipboard.fill' }}
           src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="clipboard-outline" />}
-        />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="math" disableAutomaticContentInsets={disableAutomaticContentInsets}>
-        <NativeTabs.Trigger.Label>{math.tab}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'plusminus.circle', selected: 'plusminus.circle.fill' }}
-          src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="calculator-outline" />}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="about" disableAutomaticContentInsets={disableAutomaticContentInsets}>

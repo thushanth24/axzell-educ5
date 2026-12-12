@@ -1,6 +1,6 @@
 import type { Answers, AnswerStatus, Quiz, QuizResult, Solution, Submission } from "../../types/education";
 
-export const QUESTION_COUNT = 25;
+export const QUESTION_COUNT = 20;
 export const MIN_COMPATIBLE_QUESTION_COUNT = 5;
 export const MAX_COMPATIBLE_QUESTION_COUNT = 50;
 export const OPTION_COUNT = 4;

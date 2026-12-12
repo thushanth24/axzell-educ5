@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { QUESTION_COUNT } from "@/lib/quiz/model";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { alertsPath, builderPath, calendarPath, publishedPath, settingsPath } from "./bank-model";
 
@@ -13,7 +14,6 @@ export type OpsActionState = {
 export async function saveQuizSettingsAction(_: OpsActionState, form: FormData): Promise<OpsActionState> {
   const { supabase } = await requireAdmin();
   const grade = Number(form.get("grade")) === 5 ? 5 : 4;
-  const questionCount = Number(form.get("questionCount"));
   const categoryAllocations = {
     mathematics: Number(form.get("alloc_mathematics") ?? 0),
     "logical-reasoning": Number(form.get("alloc_logical_reasoning") ?? 0),
@@ -32,7 +32,7 @@ export async function saveQuizSettingsAction(_: OpsActionState, form: FormData):
 
   const { error } = await supabase.rpc("admin_save_quiz_settings", {
     p_grade: grade,
-    p_question_count: questionCount,
+    p_question_count: QUESTION_COUNT,
     p_category_allocations: categoryAllocations,
     p_difficulty_allocations: difficultyAllocations,
     p_topic_cap: Number(form.get("topicCap") ?? 4),

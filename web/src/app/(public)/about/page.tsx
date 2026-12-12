@@ -67,7 +67,7 @@ export default function AboutPage() {
         <div>
           <p className="about-story-label">Current programme</p>
           <h2 id="about-programme-title">Grade 4 &amp; 5 scholarship preparation</h2>
-          <p>Take one daily quiz for your grade, then review the answers and explanations at your own pace.</p>
+          <p>Answer 20 questions in your grade’s daily quiz, then review the answers and explanations at your own pace.</p>
           <ul className="about-story-features" aria-label="Programme features">
             <li><Pencil size={17} aria-hidden="true" /> Daily quizzes</li>
             <li><Layers size={17} aria-hidden="true" /> Tamil medium</li>
