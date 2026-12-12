@@ -1,15 +1,24 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, Notice } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
 import { useStudentSession } from './student-session-provider';
 
-export function DeleteAccountControl({ disabled }: { disabled?: boolean }) {
+export function DeleteAccountControl({ disabled, renderTrigger }: {
+  disabled?: boolean;
+  renderTrigger?: (showConfirmation: () => void) => ReactNode;
+}) {
   const { deleteAccount } = useStudentSession();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const pending = useRef(false);
+
+  function showConfirmation() {
+    if (disabled) return;
+    setError(false);
+    setOpen(true);
+  }
 
   async function confirm() {
     if (pending.current) return;
@@ -29,16 +38,9 @@ export function DeleteAccountControl({ disabled }: { disabled?: boolean }) {
 
   return (
     <>
-      <Button
-        label={ta.deleteAccount}
-        variant="plain"
-        icon="trash-outline"
-        disabled={disabled}
-        onPress={() => {
-          setError(false);
-          setOpen(true);
-        }}
-      />
+      {renderTrigger ? renderTrigger(showConfirmation) : (
+        <Button label={ta.deleteAccount} variant="plain" icon="trash-outline" disabled={disabled} onPress={showConfirmation} />
+      )}
       {open ? (
         <Overlay title={ta.deleteAccount} close={() => setOpen(false)} dismissible={!busy}>
           <AppText>{ta.deleteAccountConfirm}</AppText>

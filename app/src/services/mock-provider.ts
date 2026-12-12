@@ -1,17 +1,17 @@
 import type { AnswerStatus, GradeLevel, Quiz, QuizProvider, Solution, Submission, QuizResult } from '../types/education';
 import { colomboDate } from '../utils/date';
-import { isQuiz, isQuizAnswers, QuizError } from '../utils/validation';
+import { isQuiz, isQuizAnswers, QUESTION_COUNT, QuizError } from '../utils/validation';
 import { mockContent } from './mock-content';
 
 export function buildMockQuiz(grade: GradeLevel, quizDate: string) {
   const solutions: Record<string, Solution> = {};
-  const questions = mockContent[grade].map(([text, choices, correct, explanation], index) => {
+  const questions = mockContent[grade].slice(0, QUESTION_COUNT).map(([text, choices, correct, explanation], index) => {
     const id = `${grade}-${index + 1}`;
     const options = choices.map((choice, position) => ({ id: `${id}-${position + 1}`, text: choice }));
     solutions[id] = { correctOptionId: options[correct].id, explanation, youtubeId: null };
     return { id, text, options, imageUrl: null, imageAlt: null };
   });
-  const quiz: Quiz = { id: `demo-v1-${grade}-${quizDate}`, grade, quizDate, demo: true, questions };
+  const quiz: Quiz = { id: `demo-v2-${grade}-${quizDate}`, grade, quizDate, demo: true, questions };
   if (!isQuiz(quiz)) throw new QuizError('invalid');
   return { quiz, solutions };
 }

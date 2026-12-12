@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Fragment } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { GradeCard } from '@/components/ui/grade-card';
 import { AppText } from '@/components/ui/primitives';
 import { grades } from '@/constants/grades';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
 import type { GradeLevel } from '@/types/education';
 
 export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeading = true }: {
@@ -14,23 +15,21 @@ export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeadi
   showHeading?: boolean;
 }) {
   const router = useRouter();
-  const { width, fontScale } = useWindowDimensions();
-  const compact = width / fontScale < 360;
-
   return (
     <View style={styles.section}>
       {showHeading && <AppText accessibilityRole="header" variant="title" color={colors.forest}>{ta.pickGrade}</AppText>}
-      <View style={[styles.cards, compact && styles.stacked]}>
-        {grades.map((grade) => (
-          <GradeCard
-            key={grade}
-            grade={grade}
-            compact={compact}
-            label={selectGrade ? ta.grade(grade) : `${ta.grade(grade)} · ${ta.start}`}
-            selected={selectedGrade == null ? undefined : selectedGrade === grade}
-            disabled={disabled}
-            start={() => selectGrade ? selectGrade(grade) : router.push({ pathname: '/grade/[grade]', params: { grade: String(grade) } })}
-          />
+      <View style={styles.group}>
+        {grades.map((grade, index) => (
+          <Fragment key={grade}>
+            {index > 0 ? <View style={styles.divider} /> : null}
+            <GradeCard
+              grade={grade}
+              label={selectGrade ? ta.grade(grade) : `${ta.grade(grade)} · ${ta.start}`}
+              selected={selectGrade ? selectedGrade === grade : undefined}
+              disabled={disabled}
+              start={() => selectGrade ? selectGrade(grade) : router.push({ pathname: '/grade/[grade]', params: { grade: String(grade) } })}
+            />
+          </Fragment>
         ))}
       </View>
     </View>
@@ -39,6 +38,9 @@ export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeadi
 
 const styles = StyleSheet.create({
   section: { gap: 10 },
-  cards: { flexDirection: 'row', gap: 11 },
-  stacked: { flexDirection: 'column' },
+  group: {
+    borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
+    backgroundColor: colors.paper, overflow: 'hidden',
+  },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 62, backgroundColor: colors.line },
 });

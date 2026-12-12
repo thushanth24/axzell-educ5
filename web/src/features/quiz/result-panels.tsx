@@ -109,7 +109,7 @@ export function AnswerReviewCard({
           {answerStates[review.status].feedback}
         </p>
       </div>
-      <h2>{question.text}</h2>
+      <h2 lang="ta">{question.text}</h2>
       <QuestionImage question={question} />
       <ol className="review-options">
         {question.options.map((option, index) => {
@@ -123,7 +123,7 @@ export function AnswerReviewCard({
               <span className="option-letter" aria-hidden="true">
                 {ta.optionLetters[index]}
               </span>
-              <span>{option.text}</span>
+              <span lang="ta">{option.text}</span>
               {(selected || correct) && (
                 <span className="review-option-labels">
                   {selected && <span>{ta.yourAnswer}</span>}
@@ -141,7 +141,7 @@ export function AnswerReviewCard({
       </ol>
       <div className="explanation">
         <h3>{ta.explanation}</h3>
-        <p>{review.explanation}</p>
+        <p lang="ta">{review.explanation}</p>
       </div>
       <VideoExplanation id={review.youtubeId} />
       {reportFor && <QuestionReportForm {...reportFor} questionId={question.id} />}
@@ -165,10 +165,10 @@ function QuestionReportForm({ grade, quizId, questionId }: { grade: GradeLevel; 
   }, "idle");
   return (
     <details>
-      <summary>வினாவில் உள்ள பிழையைத் தெரிவிக்க</summary>
-      {status === "sent" ? <p role="status">உங்கள் அறிக்கை அனுப்பப்பட்டது.</p> : (
+      <summary>Report a problem with this question</summary>
+      {status === "sent" ? <p role="status">Your report has been sent.</p> : (
         <form action={action}>
-          <label>பிழை பற்றிய விவரம்<textarea name="reason" required maxLength={500} /></label>
+          <label>Describe the problem<textarea name="reason" required maxLength={500} /></label>
           {status === "error" && <p role="alert">{ta.error}</p>}
           <button type="submit" className="button secondary" disabled={pending}>{pending ? ta.sending : ta.submit}</button>
         </form>

@@ -41,7 +41,7 @@ export function AnswerOption({
       <span aria-hidden="true" className="option-letter">
         {ta.optionLetters[index]}
       </span>
-      <span>{option.text}</span>
+      <span lang="ta">{option.text}</span>
       <span aria-hidden="true" className="radio-indicator" />
     </label>
   );
@@ -73,7 +73,7 @@ export function QuestionCard({
   return (
     <section className="question-body">
       <p className="quiz-counter">{ta.question(number, total)}</p>
-      <h2 id="active-question" tabIndex={-1} ref={heading}>
+      <h2 id="active-question" tabIndex={-1} ref={heading} lang="ta">
         {question.text}
       </h2>
       <QuestionImage question={question} />

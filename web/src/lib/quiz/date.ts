@@ -4,7 +4,7 @@ const dateParts = new Intl.DateTimeFormat("en-CA", {
   timeZone: QUIZ_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
 });
 
-const tamilDate = new Intl.DateTimeFormat("ta-LK", {
+const displayDate = new Intl.DateTimeFormat("en-LK", {
   timeZone: QUIZ_TIME_ZONE, dateStyle: "full",
 });
 
@@ -15,7 +15,7 @@ export function colomboDate(now = new Date()) {
 }
 
 export function formatQuizDate(date: string) {
-  return tamilDate.format(new Date(`${date}T12:00:00+05:30`));
+  return displayDate.format(new Date(`${date}T12:00:00+05:30`));
 }
 
 export function dayOfWeek(date: string) {

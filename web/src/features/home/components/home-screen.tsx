@@ -1,50 +1,49 @@
-import { ArrowRight, ArrowUpRight, HandHeart } from "lucide-react";
+﻿import { ArrowRight, ArrowUpRight, BookOpenCheck, ChartNoAxesColumnIncreasing, MessageCircle, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
-import { GRADE_OPTIONS, gradePath } from "@/constants/grades";
-import { ta } from "@/constants/tamil";
-import { TopicGrid } from "@/features/resources/topic-grid";
+import { WhatsAppGroups } from "@/components/ui/whatsapp-groups";
+import { gradePath } from "@/constants/grades";
+import type { GradeLevel } from "@/types/education";
 
-export function HomeScreen() {
+const dashboardLinks = [
+  { href: "/dashboard/results", title: "Past results", icon: ChartNoAxesColumnIncreasing },
+  { href: "#whatsapp-groups-title", title: "WhatsApp groups", icon: MessageCircle },
+  { href: "/dashboard/account", title: "Your account", icon: UserRound },
+];
+
+export function HomeScreen({ grade }: { grade: GradeLevel }) {
   return (
-    <PageContainer className="home-page">
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy" data-enter="">
-          <h1 id="hero-title">{ta.heroHeadline}</h1>
-          <p className="hero-description">{ta.heroIntro}</p>
-          <div className="hero-grade-actions" id="grades" aria-label={ta.pickGrade} role="group">
-            {GRADE_OPTIONS.map((grade) => (
-              <Link className={grade === 4 ? "button primary" : "button secondary"} href={gradePath(grade)} key={grade}>
-                {ta.grade(grade)}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
+    <PageContainer className="member-home">
+      <section className="member-hero" aria-labelledby="member-title">
+        <div className="member-hero-copy">
+          <h1 id="member-title">Student dashboard</h1>
+          <p>Start or resume today’s Grade {grade} quiz.</p>
         </div>
-        <div className="hero-photo" data-enter="photo">
-          <Image
-            src="/images/axzell-study-room.webp"
-            alt={ta.studyPhoto}
-            fill
-            sizes="(max-width: 760px) 90vw, (max-width: 1240px) 40vw, 480px"
-            preload
-          />
+        <div className="member-photo">
+          <Image src="/images/axzell-study-room.webp" alt="Students learning together" fill sizes="(max-width: 760px) 90vw, 50vw" priority />
         </div>
       </section>
 
-      <section className="home-library" aria-labelledby="home-resources">
-        <div className="section-heading" data-reveal="">
-          <h2 id="home-resources">{ta.resources}</h2>
-        </div>
-        <TopicGrid />
+      <section aria-labelledby="member-grades-title">
+        <div className="member-section-heading"><h2 id="member-grades-title">Daily quiz</h2></div>
+        <Link href={gradePath(grade)} className={`member-grade member-grade-${grade}`}>
+          <span className="member-grade-icon"><BookOpenCheck size={24} aria-hidden="true" /></span>
+          <span className="member-grade-text"><strong>Grade {grade}</strong><span>View today’s quiz</span></span>
+          <ArrowUpRight size={21} aria-hidden="true" />
+        </Link>
       </section>
 
-      <Link className="home-guide panel" href="/guide" data-reveal="">
-        <span className="step-icon"><HandHeart size={21} aria-hidden="true" /></span>
-        <span>{ta.familyGuide}</span>
-        <ArrowUpRight size={17} aria-hidden="true" />
-      </Link>
+      <nav className="member-shortcuts" aria-label="Dashboard shortcuts">
+        {dashboardLinks.map(({ href, title, icon: Icon }) => (
+          <Link className="panel member-shortcut" key={href} href={href}>
+            <Icon size={21} aria-hidden="true" />
+            <span>{title}</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
+      <WhatsAppGroups grade={grade} />
     </PageContainer>
   );
 }

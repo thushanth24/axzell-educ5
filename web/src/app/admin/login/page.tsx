@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
+import { academy } from "@/constants/academy";
 import { getAdminAccess } from "@/lib/supabase/admin";
 import { adminLogin } from "@/features/admin/actions";
 import { ActionForm } from "@/features/admin/form";
@@ -13,14 +14,17 @@ export default async function AdminLogin() {
     <main className="admin-login">
       <div className="admin-login-photo">
         <Image src="/images/axzell-study-room.webp" alt="" fill loading="eager" sizes="(max-width: 750px) 0px, 50vw" />
-        <Link className="admin-login-brand" href="/">axzell education</Link>
+        <Link className="admin-login-brand" href="/">
+          <Image src={academy.logo} alt="" width={40} height={40} unoptimized />
+          {academy.name}
+        </Link>
       </div>
       <div className="admin-login-pane">
         <Link href="/" className="admin-back">Student website</Link>
         <section className="admin-login-card">
           <span className="admin-icon"><ShieldCheck size={24} aria-hidden /></span>
           <h1>Admin sign in</h1>
-          <p>Manage student accounts, scholarship quizzes, and Daily Mathematics.</p>
+          <p>Manage daily Grade 4 and Grade 5 scholarship quizzes.</p>
           {access.status === "configuration" ? <p className="admin-notice error" role="alert">Supabase configuration is required to sign in.</p> :
             <ActionForm action={adminLogin}>
               {access.status === "forbidden" && <p className="admin-notice error">This account does not have administrator access.</p>}

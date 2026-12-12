@@ -9,7 +9,7 @@ const stepIcons: readonly IconName[] = ['book-outline', 'create-outline', 'troph
 
 export default function PracticeScreen() {
   return (
-    <ScreenContainer tab decorated title={ta.practiceTab}>
+    <ScreenContainer tab title={ta.practiceTab}>
       <GradeSelection />
       <View style={styles.section}>
         <AppText variant="title" color={colors.forest} accessibilityRole="header">{ta.how}</AppText>

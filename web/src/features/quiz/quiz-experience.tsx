@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BookOpen, Check, GraduationCap, Lightbulb } from "lucide-react";
+import { ArrowLeft, BookOpen, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -38,7 +38,7 @@ export function GradeDashboard({ grade }: { grade: GradeLevel }) {
       >
         <p>{gradeDescription(grade)}</p>
       </PageHeading>
-      <div className="dashboard-grid" data-reveal-items="">
+      <div data-reveal-items="">
         <div>
           {data.state === "error" ? (
             <ErrorState retry={retry} />
@@ -65,20 +65,6 @@ export function GradeDashboard({ grade }: { grade: GradeLevel }) {
             </section>
           )}
         </div>
-        <aside className="panel dashboard-guide">
-          <span className="step-icon tint-1">
-            <Lightbulb size={23} aria-hidden="true" />
-          </span>
-          <h2>{ta.practiceGuide}</h2>
-          <ul>
-            {ta.practiceNotes.map((note) => (
-              <li key={note}>
-                <Check size={17} aria-hidden="true" />
-                <span>{note}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
       </div>
     </PageContainer>
   );

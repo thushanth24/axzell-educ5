@@ -149,6 +149,51 @@
   text-decoration: underline;
 }
 
+.about-support {
+  max-width: 40rem;
+}
+
+.about-support-links {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.about-support-links a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.625rem 1rem;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.about-support-links a + a {
+  border-block-start: 1px solid var(--line);
+}
+
+.about-support-links a:hover,
+.about-support-links a:focus-visible {
+  background: var(--surface-tint);
+}
+
+.about-support-links a:focus-visible {
+  outline-offset: -3px;
+}
+
+.about-support-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  color: var(--primary-dark);
+  background: var(--primary-light);
+}
+
 .portal-next {
   margin-top: 1.85rem;
   display: flex;

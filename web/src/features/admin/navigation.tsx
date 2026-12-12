@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import {
-  BarChart3, BellRing, Calculator, CalendarDays, CheckCircle2, CheckSquare, ChevronDown,
+  BarChart3, BellRing, CalendarDays, CheckCircle2, CheckSquare, ChevronDown,
   ClipboardList, Cpu, FileUp, FolderTree, LayoutDashboard, LibraryBig, Settings2, Sparkles,
-  UsersRound, Wrench,
+  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,11 +28,9 @@ type NavCategory = {
 const categories: NavCategory[] = [
   {
     id: "workspace",
-    label: "Workspace & Students",
+    label: "Workspace",
     items: [
-      { href: "/admin/students", label: "Students", Icon: UsersRound },
       { href: "/admin/quizzes", label: "Scholarship quizzes", Icon: ClipboardList },
-      { href: "/admin/mathematics", label: "Daily Mathematics", Icon: Calculator },
     ],
   },
   {

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildMockQuiz, createMockProvider } from '../.expo/unit/services/mock-provider.js';
-import { createSupabaseProvider } from '../.expo/unit/services/supabase-provider.js';
-import { createAttemptRepository } from '../.expo/unit/storage/attempt-repository.js';
-import { colomboDate, formatQuizDate, isQuizDate, nextColomboMidnight } from '../.expo/unit/utils/date.js';
-import { isQuiz, isQuizAnswers, isQuizResult } from '../.expo/unit/utils/validation.js';
-import { canNavigate, embedUrl, playerPage } from '../.expo/unit/features/video/player-config.js';
+import { buildMockQuiz, createMockProvider } from '../.expo/unit/app/src/services/mock-provider.js';
+import { createSupabaseProvider } from '../.expo/unit/app/src/services/supabase-provider.js';
+import { createAttemptRepository } from '../.expo/unit/app/src/storage/attempt-repository.js';
+import { colomboDate, formatQuizDate, isQuizDate, nextColomboMidnight } from '../.expo/unit/app/src/utils/date.js';
+import { isQuiz, isQuizAnswers, isQuizResult } from '../.expo/unit/app/src/utils/validation.js';
+import { canNavigate, embedUrl, playerPage } from '../.expo/unit/app/src/features/video/player-config.js';
 
 const date = '2026-11-27';
 const fixed = () => new Date('2026-11-27T12:00:00Z');
@@ -20,12 +20,12 @@ class Storage {
 }
 
 for (const grade of [4, 5]) {
-  test(`grade ${grade}: 25 Tamil questions with four choices and one marked answer`, () => {
+  test(`grade ${grade}: 20 Tamil questions with four choices and one marked answer`, () => {
     const { quiz, solutions } = buildMockQuiz(grade, date);
     assert(isQuiz(quiz));
-    assert.equal(quiz.questions.length, 25);
+    assert.equal(quiz.questions.length, 20);
     assert.equal(quiz.grade, grade);
-    assert.equal(Object.keys(solutions).length, 25);
+    assert.equal(Object.keys(solutions).length, 20);
     assert.doesNotMatch(JSON.stringify(quiz), /correctOptionId|explanation|youtubeId/);
     for (const question of quiz.questions) {
       assert.match(question.text, tamil);
@@ -57,7 +57,7 @@ test('mock marking gives accurate correct, incorrect and unanswered counts and v
   const answers = { [first.id]: solutions[first.id].correctOptionId, [second.id]: second.options.find((option) => option.id !== solutions[second.id].correctOptionId).id };
   const submission = { grade: 4, quizId: quiz.id, answers };
   const score = await provider.submit(submission);
-  assert.deepEqual([score.correct, score.incorrect, score.unanswered, score.percentage], [1, 1, 23, 4]);
+  assert.deepEqual([score.correct, score.incorrect, score.unanswered, score.percentage], [1, 1, 18, 5]);
   assert.deepEqual(score.reviews.slice(0, 3).map((review) => review.status), ['correct', 'incorrect', 'unanswered']);
   assert(isQuizResult(quiz, answers, score));
   assert.equal(isQuizResult(quiz, answers, { ...score, percentage: 6 }), false);
@@ -74,7 +74,9 @@ test('Colombo midnight switches the daily quiz regardless of the device time zon
   assert.equal(colomboDate(now), '2026-12-31');
   assert.equal(colomboDate(edge), '2027-01-01');
   assert.equal(nextColomboMidnight(now), edge.getTime());
-  assert.match(formatQuizDate('2027-01-01'), /ஜனவரி/u);
+  const label = formatQuizDate('2027-01-01');
+  assert.match(label, /வெள்ளி/u);
+  assert.match(label, /\b1\b.*ஜனவரி.*2027/u);
   assert.equal(isQuizDate('2027-02-30'), false);
   const provider = createMockProvider(() => now);
   const old = await provider.getDailyQuiz(4);

@@ -1,7 +1,7 @@
 import type { Answers, Quiz, QuizResult } from '../types/education';
 import { isQuizDate } from './date';
 
-export const QUESTION_COUNT = 25;
+export const QUESTION_COUNT = 20;
 export const MIN_COMPATIBLE_QUESTION_COUNT = 5;
 export const MAX_COMPATIBLE_QUESTION_COUNT = 50;
 export const OPTION_COUNT = 4;

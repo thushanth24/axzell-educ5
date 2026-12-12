@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
 import { PortalHero } from "@/components/layout/portal-hero";
 import { academy } from "@/constants/academy";
+import { ta } from "@/constants/tamil";
 import { privacySections, readSupportEmail, supportSections } from "../../../../shared/app-information";
 
 export function AppInformationPage({ privacy = false }: { privacy?: boolean }) {
@@ -12,7 +13,7 @@ export function AppInformationPage({ privacy = false }: { privacy?: boolean }) {
   return (
     <>
       <PortalHero
-        title={privacy ? "தனியுரிமைக் கொள்கை" : "செயலி உதவி"}
+        title={privacy ? ta.privacy : ta.support}
         intro={academy.name}
         icon={privacy ? ShieldCheck : LifeBuoy}
       />
@@ -25,11 +26,11 @@ export function AppInformationPage({ privacy = false }: { privacy?: boolean }) {
             </section>
           ))}
           <section>
-            <h2>தொடர்புக்கு</h2>
+            <h2 lang="en">{ta.contact}</h2>
             <p><a href={`mailto:${email}`}>{email}</a></p>
           </section>
-          <Link href="/delete-account">கணக்கு நீக்கத்தைக் கோருங்கள்</Link>
-          <Link href={privacy ? "/support" : "/privacy"}>{privacy ? "செயலி உதவி" : "தனியுரிமைக் கொள்கை"}</Link>
+          <Link href="/delete-account" lang="en">{ta.deleteAccount}</Link>
+          <Link href={privacy ? "/support" : "/privacy"} lang="en">{privacy ? ta.support : ta.privacy}</Link>
         </div>
       </PageContainer>
     </>

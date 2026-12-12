@@ -1,9 +1,8 @@
-import { BookOpen, CalendarDays, CircleCheck, ClipboardList, Clock3, ListChecks, Play } from "lucide-react";
+import { CalendarDays, CircleCheck, ClipboardList, Clock3, ListChecks, Play } from "lucide-react";
 import Link from "next/link";
 import { quizPath } from "@/constants/grades";
 import { ta } from "@/constants/tamil";
 import { formatQuizDate } from "@/lib/quiz/date";
-import { QUESTION_COUNT } from "@/lib/quiz/model";
 import type { Attempt, GradeLevel, Quiz } from "@/types/education";
 import { ProgressBar } from "./quiz-controls";
 
@@ -21,7 +20,6 @@ export function DailyQuizCard({
   const status = !quiz ? ta.unavailable : attempt?.result ? ta.completed : attempt ? ta.inProgress : null;
   const StatusIcon = !quiz ? CalendarDays : attempt?.result ? CircleCheck : attempt ? Clock3 : ClipboardList;
   const href = attempt?.result ? resultPath(attempt) : quizPath(grade);
-  const lessonHref = `/resources/math#grade-${grade}`;
 
   return (
     <article className="panel daily-card" data-completed={!!attempt?.result}>
@@ -50,19 +48,19 @@ export function DailyQuizCard({
               <ListChecks size={18} aria-hidden="true" />
               {ta.total}
             </dt>
-            <dd>{QUESTION_COUNT}</dd>
+            <dd>{quiz.questions.length}</dd>
           </div>
         )}
       </dl>
-      {attempt && !attempt.result && (
+      {quiz && attempt && !attempt.result && (
         <div className="daily-progress">
           <p>
             <span>{ta.answered}</span>
             <strong>
-              {Object.keys(attempt.answers).length} / {QUESTION_COUNT}
+              {Object.keys(attempt.answers).length} / {quiz.questions.length}
             </strong>
           </p>
-          <ProgressBar value={Object.keys(attempt.answers).length} total={QUESTION_COUNT} />
+          <ProgressBar value={Object.keys(attempt.answers).length} total={quiz.questions.length} />
         </div>
       )}
       {quiz?.demo && <p className="demo-notice">{ta.demo}</p>}
@@ -75,12 +73,7 @@ export function DailyQuizCard({
           )}
           {attempt?.result ? ta.viewResult : attempt ? ta.resume : ta.start}
         </Link>
-      ) : (
-        <Link className="button primary" href={lessonHref}>
-          <BookOpen size={17} aria-hidden="true" />
-          {ta.practiceLessonAction}
-        </Link>
-      )}
+      ) : null}
     </article>
   );
 }
