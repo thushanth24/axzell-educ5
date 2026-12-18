@@ -11,12 +11,12 @@ import {
   type TextProps,
   type ViewStyle,
 } from 'react-native';
-import { ta } from '@/constants/tamil';
 import { colors, radius, size, space, typography } from '@/constants/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
-type Tone = 'sage' | 'mint' | 'yellow' | 'rose' | 'neutral';
+type Tone = 'sky' | 'sage' | 'mint' | 'yellow' | 'rose' | 'neutral';
 const tones = {
+  sky: [colors.sky, colors.blue],
   sage: [colors.sage, colors.primaryDark],
   mint: [colors.mint, colors.green],
   yellow: [colors.yellow, colors.yellowText],
@@ -59,7 +59,7 @@ export function AppText({
       accessibilityLanguage={tamil ? 'ta-LK' : 'en-LK'}
       {...props}
       style={[
-        { color, fontSize: type.size, lineHeight: tamil ? type.tamilLine : type.line },
+        { color, minWidth: 0, fontSize: type.size, lineHeight: tamil ? type.tamilLine : type.line },
         tamil ? { fontFamily: type.tamilFont } : { fontFamily: systemFont, fontWeight: type.weight },
         style,
       ]}
@@ -93,7 +93,8 @@ export function Button({
   style,
 }: ButtonProps) {
   const [focused, setFocused] = useState(false);
-  const color = variant === 'primary' || variant === 'danger' ? colors.white : colors.primaryDark;
+  const inactive = disabled && !busy;
+  const color = inactive ? colors.muted : variant === 'primary' || variant === 'danger' ? colors.white : colors.primaryDark;
   const graphic = icon && <Icon name={icon} size={18} color={color} />;
   return (
     <Pressable
@@ -109,7 +110,8 @@ export function Button({
         styles.button,
         styles[variant],
         pressed && styles.pressed,
-        (disabled || busy) && styles.disabled,
+        inactive && styles.disabledButton,
+        inactive && variant === 'plain' && styles.plain,
         style,
         focused && !disabled && !busy && styles.focus,
       ]}
@@ -208,12 +210,6 @@ export function Notice({ children, title, alert = false, tone = 'yellow' }: {
   );
 }
 
-export function DemoNotice() {
-  return (
-    <Notice title={ta.demoTitle}>{ta.demo}</Notice>
-  );
-}
-
 export const ui = StyleSheet.create({
   stack: { gap: space.md },
   stackSmall: { gap: space.sm },
@@ -251,12 +247,13 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.sage },
   plain: { backgroundColor: 'transparent' },
-  inverse: { backgroundColor: colors.white },
+  inverse: { backgroundColor: colors.gold },
   danger: { backgroundColor: colors.red },
   focus: { borderWidth: 2, borderColor: colors.focus },
-  buttonLabel: { textAlign: 'center', flexShrink: 1 },
+  buttonLabel: { textAlign: 'center', flexShrink: 1, maxWidth: '100%' },
   pressed: { opacity: 0.78 },
   disabled: { opacity: 0.5 },
+  disabledButton: { backgroundColor: colors.input, borderColor: colors.line },
   badge: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

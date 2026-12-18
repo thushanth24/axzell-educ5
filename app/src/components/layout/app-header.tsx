@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { AppText, IconButton, ui } from '@/components/ui/primitives';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
-import { colors, contentWidth, radius, space, typography } from '@/constants/theme';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { colors, radius, space, typography } from '@/constants/theme';
 
 const mark: number = require('../../../assets/images/axzell-mark.webp');
 
@@ -13,21 +14,24 @@ export function AppHeader({
   back,
   right,
   tabTitle,
+  maxWidth,
 }: {
   title?: string;
   subtitle?: string;
   back?: () => void;
   right?: ReactNode;
   tabTitle: boolean;
+  maxWidth: number;
 }) {
-  const { width, fontScale } = useWindowDimensions();
+  const { gutter, short, stackHeaderActions, compact } = useResponsiveLayout();
   const showBrand = !title && !back;
+  const gradeBadge = showBrand && subtitle && !stackHeaderActions;
   const largeTitle = tabTitle && !showBrand;
-  const stackedActions = !!right && fontScale > 1.25 && width / fontScale < 340;
-  const narrowTabTitle = tabTitle && !!right && !stackedActions && width < 360;
+  const stackedActions = !!right && stackHeaderActions && !short;
+  const narrowTabTitle = tabTitle && !!right && !stackedActions && compact;
 
   return (
-    <View style={[styles.inner, narrowTabTitle && styles.narrow, stackedActions && styles.stacked]}>
+    <View style={[styles.inner, { maxWidth, paddingHorizontal: gutter }, narrowTabTitle && styles.narrow, stackedActions && styles.stacked]}>
       <View style={[styles.leading, stackedActions && styles.leadingStacked]}>
         {back ? (
           <IconButton label={ta.back} icon="chevron-back" tone="ghost" onPress={back} />
@@ -54,13 +58,14 @@ export function AppHeader({
           >
             {title ?? academy.name}
           </AppText>
-          {subtitle ? (
+          {subtitle && !gradeBadge ? (
             <AppText variant="small" color={colors.muted}>
               {subtitle}
             </AppText>
           ) : null}
         </View>
       </View>
+      {gradeBadge && <View style={styles.pill}><AppText variant="small" color={colors.primaryDark}>{subtitle}</AppText></View>}
       {right ? <View style={[styles.right, stackedActions && styles.rightStacked]}>{right}</View> : null}
     </View>
   );
@@ -69,7 +74,6 @@ export function AppHeader({
 const styles = StyleSheet.create({
   inner: {
     width: '100%',
-    maxWidth: contentWidth,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
@@ -97,6 +101,7 @@ const styles = StyleSheet.create({
   logo: { width: '100%', height: '100%', backgroundColor: colors.white },
   tabTitle: { marginTop: space.sm },
   narrowTabTitle: { fontSize: typography.heading.size, lineHeight: typography.heading.line },
+  pill: { maxWidth: '36%', borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs, backgroundColor: colors.sage },
   brandTitle: { fontWeight: '700' },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   rightStacked: { alignSelf: 'flex-end' },

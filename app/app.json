@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "axzell education",
+    "name": "Axzell Education",
     "owner": "thushanth",
     "slug": "scholarship-learning-platform",
     "version": "1.0.0",
@@ -88,7 +88,8 @@
         "imageWidth": 124,
         "resizeMode": "contain"
       }],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-status-bar"
     ],
     "extra": {
       "eas": { "projectId": "1e6c71ee-02d3-47a1-830e-2df956d81aff" },

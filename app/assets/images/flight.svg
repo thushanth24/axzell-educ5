@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 160" preserveAspectRatio="xMidYMax slice" class="scene">
+<circle cx="260" cy="89" r="46" fill="#ffd278"/>
+<path fill="#81b9a4" d="M0 112Q57 62 140 103T280 93T380 77V160H0"/>
+<path fill="#429379" d="M0 75Q67 90 160 130T360 81V160H0"/>
+<path fill="#17654e" d="M0 107Q90 159 207 128T360 124V160H0"/>
+<path d="M245 109Q179 116 233 125T171 165H246Q294 136 245 125T245 109" fill="#fff2cc"/>
+<path d="M0 67Q92 115 131 79T120 60T198 63" stroke="#fff" stroke-dasharray="4 6" stroke-width="2" fill="none"/>
+<g transform="translate(190 52) rotate(-14)">
+<path d="M0 0L55 0L9 14Z" fill="#fff"/>
+<path d="M9 14L55 0L6 27Z" fill="#a1ccda"/>
+<path d="M55 0L6 27L24 16Z" fill="#628da7"/>
+<path d="M55 0L18 13L30 30Z" fill="#fff"/>
+</g>
+<g fill="#174a40">
+<path transform="translate(-30)" d="M0 0l-13 40h11v9h4v-9h11Z"/>
+<path transform="translate(30 90)" d="M0 0l-13 40h11v9h4v-9h11Z"/>
+<path transform="translate(50 102)" d="M0 0l-13 40h11v9h4v-9h11Z"/>
+<path transform="translate(329 75)" d="M0 0l-13 40h11v9h4v-9h11Z"/>
+<path transform="translate(310 92)" d="M0 0l-13 40h11v9h4v-9h11Z"/>
+</g>
+</svg>

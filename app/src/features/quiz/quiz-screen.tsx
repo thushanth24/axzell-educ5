@@ -2,12 +2,14 @@ import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Platform, View, type ScrollView } from 'react-native';
 import { ScreenContainer, screenStyles } from '@/components/layout/screen-container';
+import { AdaptiveColumns } from '@/components/layout/adaptive-columns';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { Overlay } from '@/components/ui/overlay';
-import { AppText, Button, DemoNotice, IconButton, Notice, ui } from '@/components/ui/primitives';
+import { AppText, Button, Icon, IconButton, Notice, Panel, ui } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { motion, space } from '@/constants/theme';
+import { colors, motion, space } from '@/constants/theme';
 import { errorMessage } from '@/features/grades/grade-screen';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
@@ -17,7 +19,7 @@ import type { Attempt, AttemptChange, GradeLevel } from '@/types/education';
 import { resultRoute, useBack } from '@/utils/routes';
 import { QuizError } from '@/utils/validation';
 import { QuestionCard } from './question-card';
-import { QuestionNavigator, QuizNavigation, SubmitConfirmationModal } from './quiz-controls';
+import { QuestionNavigator, QuestionNavigatorContent, QuizNavigation, SubmitConfirmationModal } from './quiz-controls';
 
 export function QuizScreen({ grade }: { grade: GradeLevel }) {
   const router = useRouter();
@@ -50,6 +52,7 @@ export function QuizScreen({ grade }: { grade: GradeLevel }) {
 }
 
 function QuizRun({ initial }: { initial: Attempt }) {
+  const { splitQuiz, short, readingWidth } = useResponsiveLayout();
   const attempts = useProfileAttempts();
   const router = useRouter();
   const back = useBack();
@@ -130,7 +133,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
       setSaved('questionId' in change);
       if ('index' in change) scroll.current?.scrollTo({ y: 0, animated: false });
     } catch (err) {
-      setError(errorMessage(err));
+      setError(err instanceof QuizError && err.code === 'pending' ? ta.submissionPending : errorMessage(err));
       setSaved(false);
     } finally {
       busy.current = false;
@@ -146,6 +149,13 @@ function QuizRun({ initial }: { initial: Attempt }) {
     try {
       showResult(await attempts.complete(quiz, (payload) => quizProvider().submit(payload)));
     } catch (err) {
+      const persisted = await attempts.read(quiz.grade, quiz.quizDate, quiz.id).catch(() => null);
+      if (persisted?.result) {
+        showResult(persisted);
+        return;
+      }
+      if (persisted) setAttempt(persisted);
+      setSaved(false);
       setError(
         err instanceof QuizError && err.code === 'network'
           ? `${ta.submissionNetwork} ${ta.connection}`
@@ -166,17 +176,24 @@ function QuizRun({ initial }: { initial: Attempt }) {
   return (
     <>
       <ScreenContainer
+        layout={splitQuiz ? 'workspace' : 'reading'}
         title={ta.question(index + 1, total)}
-        subtitle={`${ta.grade(quiz.grade)} · ${answered} / ${total}`}
+        subtitle={short ? undefined : ta.grade(quiz.grade)}
         back={requestBack}
         scrollRef={scroll}
         headerRight={
           <>
             <IconButton label={ta.questionList} icon="grid-outline" disabled={saving || submitting} onPress={() => open('navigator')} />
-            <IconButton label={ta.finish} icon="flag-outline" tone="tint" disabled={saving || submitting} onPress={() => open('submit')} />
+            {splitQuiz ? <Button label={ta.finish} icon="flag-outline" variant="secondary" disabled={saving || submitting}
+              onPress={() => open('submit')} />
+              : <IconButton label={ta.finish} icon="flag-outline" tone="tint" disabled={saving || submitting}
+                onPress={() => open('submit')} />}
           </>
         }
-        topBar={<View style={screenStyles.toolbarProgress}><ProgressBar value={answered} total={total} label={ta.answered} /></View>}
+        topBar={<View style={[screenStyles.toolbarProgress, ui.row, { backgroundColor: colors.sky, paddingTop: short ? space.xs : space.sm }]}>
+          <View style={ui.grow}><ProgressBar value={answered} total={total} label={ta.answered} /></View>
+          <AppText variant="small" color={colors.blue} accessibilityLabel={`${ta.answered} ${answered}/${total}`}>{readingWidth >= 340 ? ta.answered + ' ' : ''}{answered}/{total}</AppText>
+        </View>}
         footer={
           <QuizNavigation
             index={index}
@@ -187,17 +204,29 @@ function QuizRun({ initial }: { initial: Attempt }) {
           />
         }
       >
-        <Animated.View style={{ opacity: fade, transform: [{ translateX: slide }] }}>
-          <QuestionCard
-            question={question}
-            selected={answers[question.id]}
-            busy={saving || submitting}
-            choose={(optionId) => void save({ questionId: question.id, optionId })}
-          />
-        </Animated.View>
-        {saved && <Notice tone="mint">{ta.saved}</Notice>}
-        {error && modal !== 'submit' ? <Notice alert>{error}</Notice> : null}
-        {quiz.demo ? <DemoNotice /> : null}
+        <AdaptiveColumns primary={<>
+          <Animated.View style={{ opacity: fade, transform: [{ translateX: slide }] }}>
+            {attempt.attemptKey && <Notice alert>{ta.submissionPending}</Notice>}
+            <QuestionCard
+              question={question}
+              selected={answers[question.id]}
+              busy={saving || submitting || !!attempt.attemptKey}
+              choose={(optionId) => void save({ questionId: question.id, optionId })}
+            />
+          </Animated.View>
+          {saved && <View style={ui.row}>
+            <Icon name="checkmark-circle-outline" color={colors.green} size={18} />
+            <AppText variant="small" color={colors.green} accessibilityLiveRegion="polite" style={ui.grow}>{ta.saved}</AppText>
+          </View>}
+          {error && modal !== 'submit' ? <Notice alert>{error}</Notice> : null}
+        </>} secondary={splitQuiz ? (
+          <Panel>
+            <AppText variant="heading" accessibilityRole="header">{ta.questionList}</AppText>
+            <QuestionNavigatorContent attempt={attempt} disabled={saving || submitting} select={(position) => {
+              if (!saving && !submitting && position !== index) void save({ index: position });
+            }} />
+          </Panel>
+        ) : null} />
       </ScreenContainer>
 
       {modal === 'navigator' ? (
@@ -214,6 +243,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
       {modal === 'submit' ? (
         <SubmitConfirmationModal
           unanswered={total - answered}
+          pending={!!attempt.attemptKey}
           busy={submitting}
           error={error}
           close={() => {

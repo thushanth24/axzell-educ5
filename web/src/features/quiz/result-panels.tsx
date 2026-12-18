@@ -80,7 +80,6 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
           );
         })}
       </dl>
-      {quiz.demo && <p className="demo-notice">{ta.demo}</p>}
     </article>
   );
 }

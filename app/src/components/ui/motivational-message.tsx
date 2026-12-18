@@ -7,8 +7,8 @@ import { AppText, Icon, ui } from './primitives';
 export function MotivationalMessage({ date = colomboDate() }: { date?: string }) {
   return (
     <View style={[ui.row, styles.message]}>
-      <Icon name="sparkles-outline" size={18} color={colors.primaryDark} />
-      <AppText color={colors.primaryDark} variant="small" style={ui.grow}>
+      <Icon name="sparkles-outline" size={18} color={colors.yellowText} />
+      <AppText color={colors.yellowText} variant="small" style={ui.grow}>
         {ta.dailyMessages[dayOfWeek(date)]}
       </AppText>
     </View>
@@ -20,8 +20,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.control,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.cream,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.greenLine,
+    borderColor: colors.yellowLine,
   },
 });

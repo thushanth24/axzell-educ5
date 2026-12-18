@@ -63,7 +63,6 @@ export function DailyQuizCard({
           <ProgressBar value={Object.keys(attempt.answers).length} total={quiz.questions.length} />
         </div>
       )}
-      {quiz?.demo && <p className="demo-notice">{ta.demo}</p>}
       {quiz ? (
         <Link className="button primary" href={href}>
           {attempt?.result ? (

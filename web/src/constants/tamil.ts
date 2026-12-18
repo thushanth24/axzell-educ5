@@ -50,7 +50,6 @@ export const ta = {
   completed: "Well done! You have completed today’s quiz.",
   unavailable: "Today’s quiz is not available yet. Please check again later.",
   practiceLessonAction: "Try a Lesson",
-  demo: "These are sample questions.",
   choose: "Choose the correct answer",
   confirm: "Submit your answers? You cannot change them after submitting.",
   remaining: (count: number) => count === 1 ? "1 question is unanswered." : `${count} questions are unanswered.`,

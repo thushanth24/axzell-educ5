@@ -156,7 +156,6 @@ function QuizForm({ attempt }: { attempt: Attempt }) {
 
   return (
     <>
-      {quiz.demo && <p className="demo-notice">{ta.demo}</p>}
       <div className="quiz-grid">
         <div className="panel quiz-panel" data-enter="">
           <div className="quiz-progress">

@@ -21,17 +21,21 @@ export function useDailyAttempt(grade: GradeLevel) {
     let active = true;
     let count = 0;
     let rollover: ReturnType<typeof setTimeout>;
+    let pending: { date: string; request: Promise<void> } | undefined;
     function run() {
       clearTimeout(rollover);
-      const request = load();
       rollover = setTimeout(run, Math.max(nextColomboMidnight() - Date.now() + 300, 500));
+      const date = colomboDate();
+      if (pending?.date === date) return pending.request;
+      const request = load(date);
+      pending = { date, request };
+      void request.then(() => { if (pending?.request === request) pending = undefined; });
       return request;
     }
 
-    async function load() {
+    async function load(date: string) {
       if (!attempts) return;
       const current = ++count;
-      const date = colomboDate();
       const show = (value: State) => { if (active && current === count) setState(value); };
       try {
         const cached = await attempts.findDay(grade, date, demoMode);

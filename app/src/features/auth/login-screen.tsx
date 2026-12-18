@@ -9,7 +9,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,6 +18,7 @@ import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
 import { colors, font, motion, radius, size, space } from '@/constants/theme';
 import { GradeSelection } from '@/features/grades/grade-selection';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { normalizePhone } from '@/storage/student-session';
 import type { GradeLevel } from '@/types/education';
@@ -42,7 +42,7 @@ function isRateLimited(error: unknown) {
 export function LoginScreen() {
   const { requestCode, confirmPhone, register, signOut, verifiedPhone, profileDefaults } = useStudentSession();
   const router = useRouter();
-  const { height } = useWindowDimensions();
+  const { compactPhoto, short, splitLogin, gutter } = useResponsiveLayout();
   const [phoneStep, setPhoneStep] = useState<'phone' | 'code'>('phone');
   const step = verifiedPhone ? 'profile' : phoneStep;
   const [phone, setPhone] = useState('');
@@ -189,7 +189,7 @@ export function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.toolbar}>
+      <View style={[styles.toolbar, { paddingHorizontal: gutter }, splitLogin && styles.wideContent]}>
         {step !== 'phone' && (
           <IconButton label={ta.editPhone} icon="chevron-back" tone="ghost" disabled={busy} onPress={() => void back()} />
         )}
@@ -198,60 +198,69 @@ export function LoginScreen() {
       </View>
 
       <KeyboardAvoidingView style={styles.frame} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+        <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: gutter }, splitLogin && styles.wideContent, splitLogin && styles.centeredContent]} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets={false}>
-          <Animated.View style={[styles.stage, { opacity: fade, transform: [{ translateX: slide }] }]}>
-            {step === 'phone' ? (
-              <View style={[styles.studyRoom, height < 700 && styles.compactPhoto]}>
+          <Animated.View style={[styles.stage, step === 'phone' && splitLogin && styles.splitStage, { opacity: fade, transform: [{ translateX: slide }] }]}>
+            {step === 'phone' && !short ? (
+              <View style={[styles.studyRoom, compactPhoto && styles.compactPhoto, splitLogin && styles.widePhoto]}>
                 <Image source={studyRoom} resizeMode="cover" accessible={false} style={styles.photo} />
               </View>
-            ) : (
-              <View style={styles.steps} accessibilityRole="progressbar"
-                accessibilityLabel={ta.signIn}
-                accessibilityValue={{ min: 1, max: STEPS.length, now: stepIndex + 1 }}>
-                {STEPS.map((item, index) => <View key={item} style={[styles.step, index <= stepIndex && styles.stepActive]} />)}
-              </View>
-            )}
-
-            <View style={styles.heading}>
-              <AppText variant="hero" accessibilityRole="header" color={colors.textStrong}>{title}</AppText>
-              {step === 'phone' && <AppText color={colors.muted}>{ta.homeIntro}</AppText>}
-              {step === 'code' && (
-                <AppText color={colors.muted}>{ta.otpPrompt} <AppText variant="label">{phoneNumber}</AppText></AppText>
+            ) : null}
+            <View style={[styles.form, step === 'phone' && splitLogin && styles.wideForm]}>
+              {step !== 'phone' && (
+                <View style={styles.stepGroup}>
+                  <AppText variant="small" color={colors.muted}>{ta.signInStep(stepIndex + 1)}</AppText>
+                  <View style={styles.steps} accessibilityRole="progressbar"
+                    accessibilityLabel={ta.signIn}
+                    accessibilityValue={{ min: 1, max: STEPS.length, now: stepIndex + 1 }}>
+                    {STEPS.map((item, index) => <View key={item} style={[styles.step, index <= stepIndex && styles.stepActive]} />)}
+                  </View>
+                </View>
               )}
-            </View>
 
-            {step === 'phone' ? (
-              <FormField label={ta.parentPhone} icon="call-outline" placeholder="077 123 4567"
-                autoComplete="tel" keyboardType="phone-pad" editable={!busy} maxLength={26}
-                value={phone} onChangeText={setPhone} invalid={error === ta.invalidPhone}
-                onSubmitEditing={() => void submit()} />
-            ) : step === 'code' ? (
-              <FormField label={ta.otpCode} placeholder="· · · · · ·" style={styles.code}
-                autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
-                textContentType="oneTimeCode" keyboardType="number-pad" maxLength={OTP_LENGTH}
-                editable={!busy} invalid={error === ta.otpInvalid} value={code}
-                onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-                onSubmitEditing={() => void submit()} />
-            ) : (
-              <View style={styles.fields}>
-                <FormField label={ta.studentName} icon="person-outline" autoComplete="name" autoCapitalize="words"
-                  maxLength={80} editable={!busy} value={enteredName} onChangeText={setName} style={styles.name} />
-                <GradeSelection selectGrade={setGrade} selectedGrade={selectedGrade}
-                  disabled={busy || !!profileDefaults?.grade} showHeading={!profileDefaults?.grade} />
+              <View style={styles.heading}>
+                <AppText variant="hero" accessibilityRole="header" color={colors.textStrong}>{title}</AppText>
+                {step === 'phone' && <AppText color={colors.muted}>{ta.homeIntro}</AppText>}
+                {step === 'code' && (
+                  <AppText color={colors.muted}>{ta.otpPrompt} <AppText variant="label">{phoneNumber}</AppText></AppText>
+                )}
               </View>
-            )}
 
-            {error && <Notice alert>{error}</Notice>}
-            <View style={styles.actions}>
-              <Button key={step} label={step === 'phone' ? ta.sendCode : step === 'code' ? ta.confirmCode : ta.createProfile}
-                icon="arrow-forward" iconPosition="end" disabled={disabled} busy={busy} onPress={() => void submit()} />
-              {step === 'code' && (
-                <Button variant="plain" label={resendSeconds > 0 ? `${ta.resendCode} · 00:${String(resendSeconds).padStart(2, '0')}` : ta.resendCode}
-                  disabled={resendSeconds > 0 || busy}
-                  onPress={() => { if (phoneNumber && !pending.current && resendSeconds === 0) void sendCode(phoneNumber); }} />
+              {step === 'phone' ? (
+                <View style={styles.fieldGroup}>
+                  <FormField label={ta.parentPhone} icon="call-outline" placeholder={ta.phoneExample}
+                    autoComplete="tel" keyboardType="phone-pad" editable={!busy} maxLength={26}
+                    value={phone} onChangeText={setPhone} invalid={error === ta.invalidPhone}
+                    onSubmitEditing={() => void submit()} />
+                  <AppText variant="small" color={colors.muted}>{ta.phoneHelp}</AppText>
+                </View>
+              ) : step === 'code' ? (
+                <FormField label={ta.otpCode} placeholder="· · · · · ·" style={styles.code}
+                  autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
+                  textContentType="oneTimeCode" keyboardType="number-pad" maxLength={OTP_LENGTH}
+                  editable={!busy} invalid={error === ta.otpInvalid} value={code}
+                  onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
+                  onSubmitEditing={() => void submit()} />
+              ) : (
+                <View style={styles.fields}>
+                  <FormField label={ta.studentName} icon="person-outline" autoComplete="name" autoCapitalize="words"
+                    maxLength={80} editable={!busy} value={enteredName} onChangeText={setName} style={styles.name} />
+                  <GradeSelection selectGrade={setGrade} selectedGrade={selectedGrade}
+                    disabled={busy || !!profileDefaults?.grade} showHeading={!profileDefaults?.grade} />
+                </View>
               )}
-              {step === 'profile' && <DeleteAccountControl disabled={busy} />}
+
+              {error && <Notice alert>{error}</Notice>}
+              <View style={styles.actions}>
+                <Button key={step} label={step === 'phone' ? ta.sendCode : step === 'code' ? ta.confirmCode : ta.createProfile}
+                  icon="arrow-forward" iconPosition="end" disabled={disabled} busy={busy} onPress={() => void submit()} />
+                {step === 'code' && (
+                  <Button variant="plain" label={resendSeconds > 0 ? `${ta.resendCode} · 00:${String(resendSeconds).padStart(2, '0')}` : ta.resendCode}
+                    disabled={resendSeconds > 0 || busy}
+                    onPress={() => { if (phoneNumber && !pending.current && resendSeconds === 0) void sendCode(phoneNumber); }} />
+                )}
+                {step === 'profile' && <DeleteAccountControl disabled={busy} />}
+              </View>
             </View>
           </Animated.View>
 
@@ -278,15 +287,23 @@ const styles = StyleSheet.create({
     flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: space.xl,
     paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg,
   },
-  stage: { gap: space.xl },
-  studyRoom: { height: 168, borderRadius: radius.hero, backgroundColor: colors.sage, overflow: 'hidden' },
+  stage: { gap: space.lg, alignItems: 'center' },
+  wideContent: { maxWidth: 960 },
+  splitStage: { flexDirection: 'row', alignItems: 'center', gap: space.section },
+  form: { width: '100%', maxWidth: 440, gap: space.lg },
+  wideForm: { flex: 1, minWidth: 0 },
+  widePhoto: { flex: 1, height: 'auto', aspectRatio: 4 / 3 },
+  centeredContent: { justifyContent: 'center' },
+  studyRoom: { width: '100%', height: 168, borderRadius: radius.hero, backgroundColor: colors.sage, overflow: 'hidden' },
   compactPhoto: { height: 112 },
   photo: { width: '100%', height: '100%' },
   heading: { gap: space.xs },
   steps: { flexDirection: 'row', gap: space.xs, maxWidth: 104 },
   step: { flex: 1, height: 4, backgroundColor: colors.line, borderRadius: radius.pill },
-  stepActive: { backgroundColor: colors.primary },
+  stepActive: { backgroundColor: colors.blue },
   fields: { gap: space.lg },
+  fieldGroup: { gap: space.xs },
+  stepGroup: { gap: space.sm },
   actions: { gap: space.xs },
   code: { minHeight: size.button, fontSize: 22, fontVariant: ['tabular-nums'], letterSpacing: 4 },
   name: { fontFamily: font.regular },

@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, contentWidth, space } from '@/constants/theme';
 import { AppHeader } from './app-header';
-import { NativeTabInsets } from './native-tab-insets';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 
 type FrameProps = PropsWithChildren<{
   title?: string;
@@ -14,32 +14,35 @@ type FrameProps = PropsWithChildren<{
   topBar?: ReactNode;
   tab?: boolean;
   footer?: ReactNode;
+  layout?: 'reading' | 'workspace';
 }>;
 
-export function ScreenFrame({ children, title, subtitle, back, headerRight, topBar, tab, footer }: FrameProps) {
+export function ScreenFrame({ children, title, subtitle, back, headerRight, topBar, tab, footer, layout = 'reading' }: FrameProps) {
   const focused = useIsFocused();
+  const { navigation, gutter, workspaceWidth } = useResponsiveLayout();
+  const maxWidth = layout === 'workspace' ? workspaceWidth : contentWidth;
   const rootTab = Boolean(tab && !back);
   const screen = (
     <SafeAreaView
       style={[styles.safe, rootTab && styles.groupedBackground]}
-      edges={tab ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
+      edges={tab ? navigation === 'bottom' ? ['top', 'left', 'right'] : ['top', 'right', 'bottom'] : ['top', 'left', 'right', 'bottom']}
       aria-hidden={!focused}
       accessibilityElementsHidden={!focused}
       importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
     >
       <View style={[styles.toolbar, rootTab && styles.groupedToolbar]}>
-        <AppHeader title={title} subtitle={subtitle} back={back} right={headerRight} tabTitle={rootTab} />
+        <AppHeader title={title} subtitle={subtitle} back={back} right={headerRight} tabTitle={rootTab} maxWidth={maxWidth} />
         {topBar}
       </View>
       <View style={styles.main}>{children}</View>
       {footer ? (
         <View style={styles.footer}>
-          <View style={styles.footerInner}>{footer}</View>
+          <View style={[styles.footerInner, { paddingHorizontal: gutter }]}>{footer}</View>
         </View>
       ) : null}
     </SafeAreaView>
   );
-  return tab ? <NativeTabInsets>{screen}</NativeTabInsets> : screen;
+  return screen;
 }
 
 export function ScreenContainer({
@@ -47,23 +50,29 @@ export function ScreenContainer({
   scrollRef,
   keyboardShouldPersistTaps,
   refreshControl,
+  footer,
+  centerContent,
+  layout = 'reading',
   ...frame
 }: FrameProps & {
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   keyboardShouldPersistTaps?: ComponentProps<typeof ScrollView>['keyboardShouldPersistTaps'];
   refreshControl?: ComponentProps<typeof ScrollView>['refreshControl'];
+  centerContent?: boolean;
 }) {
+  const { scrollFooter, short, gutter, workspaceWidth } = useResponsiveLayout();
   return (
-    <ScreenFrame {...frame}>
+    <ScreenFrame {...frame} layout={layout} footer={scrollFooter ? undefined : footer}>
       <ScrollView
         ref={scrollRef}
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, centerContent && styles.centerContent, short && styles.shortContent, { paddingHorizontal: gutter, maxWidth: layout === 'workspace' ? workspaceWidth : contentWidth }]}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         refreshControl={refreshControl}
       >
         {children}
+        {scrollFooter ? footer : null}
       </ScrollView>
     </ScreenFrame>
   );
@@ -78,9 +87,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
   toolbar: { backgroundColor: colors.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   groupedBackground: { backgroundColor: colors.page },
-  groupedToolbar: { backgroundColor: colors.page, borderBottomWidth: 0 },
+  groupedToolbar: { backgroundColor: colors.paper },
   main: { flex: 1, backgroundColor: colors.page },
   scroll: { flex: 1 },
+  shortContent: { paddingTop: space.md },
+  centerContent: { flexGrow: 1, justifyContent: 'center' },
   content: { ...screenStyles.content, paddingBottom: space.section },
   footer: {
     backgroundColor: colors.paper,

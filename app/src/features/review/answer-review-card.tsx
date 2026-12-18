@@ -37,7 +37,7 @@ export const AnswerReviewCard = memo(function AnswerReviewCard({
         </View>
       </View>
 
-      <AppText variant="heading" color={colors.textStrong} accessibilityRole="header">
+      <AppText variant="question" color={colors.textStrong} accessibilityRole="header">
         {question.text}
       </AppText>
       <QuestionImage question={question} />
@@ -73,7 +73,7 @@ export const AnswerReviewCard = memo(function AnswerReviewCard({
                     {correct ? (
                       <View style={styles.correctBadge}>
                         <Icon name="checkmark" size={14} color={colors.green} />
-                        <AppText variant="small" color={colors.green}>
+                        <AppText variant="small" color={colors.green} style={styles.chipText}>
                           {ta.correctAnswer}
                         </AppText>
                       </View>
@@ -107,16 +107,16 @@ const styles = StyleSheet.create({
     gap: space.xs,
     paddingHorizontal: space.sm,
     paddingVertical: space.xs,
-    borderRadius: radius.pill,
+    borderRadius: radius.small,
     borderWidth: 1,
   },
-  chipText: { flexShrink: 1 },
+  chipText: { flexShrink: 1, minWidth: 0 },
   box: {
     padding: space.sm,
     borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.input,
   },
   letter: {
     minWidth: 28,
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.lineStrong,
   },
-  correctBadge: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  correctBadge: { flexDirection: 'row', alignItems: 'center', gap: space.xs, maxWidth: '100%' },
   explanation: {
     padding: space.md,
     borderRadius: radius.control,

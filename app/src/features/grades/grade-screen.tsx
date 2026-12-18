@@ -1,4 +1,6 @@
 import { useRouter } from 'expo-router';
+import { AdaptiveColumns } from '@/components/layout/adaptive-columns';
+import { AppText, IconTile, Panel } from '@/components/ui/primitives';
 import { ScreenContainer } from '@/components/layout/screen-container';
 import { MotivationalMessage } from '@/components/ui/motivational-message';
 import { ErrorState, LoadingState } from '@/components/ui/states';
@@ -19,8 +21,13 @@ export function errorMessage(error: unknown) {
 
 export function GradeScreen({ grade }: { grade: GradeLevel }) {
   const back = useBack();
-  return <ScreenContainer title={ta.grade(grade)} back={back}>
-    <GradePractice grade={grade} />
+  return <ScreenContainer layout="workspace" title={ta.grade(grade)} back={back}>
+    <AdaptiveColumns primary={<GradePractice grade={grade} />} secondary={<Panel>
+      <IconTile name="school-outline" tone="sky" />
+      <AppText variant="heading">{ta.grade(grade)} · {ta.gradeFive}</AppText>
+      <AppText>{ta.aboutPractice}</AppText>
+      <AppText variant="small">{ta.offlineAccess}</AppText>
+    </Panel>} />
   </ScreenContainer>;
 }
 

@@ -230,7 +230,7 @@ export function SubmitConfirmationDialog({
       </span>
       <h2 id="submit-title">{ta.finish}</h2>
       <p id="submit-description">{ta.confirm}</p>
-      {unanswered > 0 && <p className="demo-notice">{ta.remaining(unanswered)}</p>}
+      {unanswered > 0 && <p className="submit-warning">{ta.remaining(unanswered)}</p>}
       {error && (
         <p className="inline-error" role="alert">
           {error}

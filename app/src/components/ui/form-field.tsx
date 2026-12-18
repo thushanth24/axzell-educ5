@@ -14,11 +14,12 @@ export function FormField({ label, icon, invalid = false, style, editable, onFoc
   return (
     <View style={styles.field}>
       <AppText variant="label" color={colors.textStrong}>{label}</AppText>
-      <View style={[styles.control, editable === false && styles.disabled, invalid && styles.invalid, focused && styles.focused]}>
+      <View style={[styles.control, editable === false && styles.disabled, focused && styles.focused, invalid && styles.invalid]}>
         {icon && <Icon name={icon} color={focused ? colors.primary : colors.muted} />}
         <TextInput
           {...props}
           accessibilityLabel={label}
+          aria-invalid={invalid}
           editable={editable}
           placeholderTextColor={colors.muted}
           selectionColor={colors.primary}
@@ -43,6 +44,6 @@ const styles = StyleSheet.create({
   },
   webInput: { outlineWidth: 0 },
   focused: { borderColor: colors.primary, boxShadow: `0 0 0 1px ${colors.primary}` },
-  invalid: { borderColor: colors.red },
+  invalid: { borderColor: colors.red, boxShadow: `0 0 0 1px ${colors.red}` },
   disabled: { backgroundColor: colors.input },
 });

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, Icon, Notice, ui } from '@/components/ui/primitives';
 import { QuestionGrid } from '@/components/ui/question-grid';
@@ -15,19 +16,25 @@ export function QuestionNavigator({
   select: (index: number) => void;
   close: () => void;
 }) {
-  const { quiz, answers, index } = attempt;
+  return <Overlay title={ta.questionList} close={close} sheet>
+    <QuestionNavigatorContent attempt={attempt} select={select} />
+  </Overlay>;
+}
 
+export function QuestionNavigatorContent({ attempt, select, disabled }: { attempt: Attempt; select: (index: number) => void; disabled?: boolean }) {
+  const { quiz, answers, index } = attempt;
   return (
-    <Overlay title={ta.questionList} close={close} sheet>
+    <View style={ui.stack}>
       <QuestionGrid
         questions={quiz.questions.map(({ id }) => ({ id, answered: Boolean(answers[id]) }))}
         current={index}
         label={(position, answered) => `${ta.question(position + 1, quiz.questions.length)} · ${answered ? ta.answered : ta.unanswered}`}
         select={select}
+        disabled={disabled}
       />
       <View style={ui.wrap}>
         <View style={ui.row}>
-          <Icon name="checkmark-circle-outline" size={17} color={colors.green} />
+          <Icon name="radio-button-on" size={17} color={colors.blue} />
           <AppText variant="small" color={colors.muted}>
             {ta.answered}
           </AppText>
@@ -39,7 +46,7 @@ export function QuestionNavigator({
           </AppText>
         </View>
       </View>
-    </Overlay>
+    </View>
   );
 }
 
@@ -56,12 +63,14 @@ export function QuizNavigation({
   finish: () => void;
   busy: boolean;
 }) {
+  const { stackQuizActions, short } = useResponsiveLayout();
+  const stacked = stackQuizActions && !short;
   const isLast = index >= total - 1;
 
   return (
-    <View style={styles.navRow}>
+    <View style={[styles.navRow, stacked && styles.navStack]}>
       <Button
-        style={styles.prevBtn}
+        style={[styles.prevBtn, stacked && styles.full]}
         label={ta.previous}
         variant="secondary"
         icon="chevron-back"
@@ -70,7 +79,7 @@ export function QuizNavigation({
       />
       {isLast ? (
         <Button
-          style={styles.nextBtn}
+          style={[styles.nextBtn, stacked && styles.full]}
           label={ta.finish}
           icon="flag-outline"
           disabled={busy}
@@ -78,7 +87,7 @@ export function QuizNavigation({
         />
       ) : (
         <Button
-          style={styles.nextBtn}
+          style={[styles.nextBtn, stacked && styles.full]}
           label={ta.next}
           icon="chevron-forward"
           iconPosition="end"
@@ -92,12 +101,14 @@ export function QuizNavigation({
 
 export function SubmitConfirmationModal({
   unanswered,
+  pending,
   busy,
   error,
   close,
   submit,
 }: {
   unanswered: number;
+  pending: boolean;
   busy: boolean;
   error?: string;
   close: () => void;
@@ -105,19 +116,21 @@ export function SubmitConfirmationModal({
 }) {
   return (
     <Overlay title={ta.finish} close={close} dismissible={!busy}>
-      <AppText>{ta.confirm}</AppText>
+      <AppText>{pending ? ta.submissionPending : ta.confirm}</AppText>
       {unanswered > 0 ? <Notice>{ta.remaining(unanswered)}</Notice> : null}
       {error ? <Notice alert>{error}</Notice> : null}
       <View style={ui.stackSmall}>
-        <Button label={busy ? ta.sending : error ? ta.retry : ta.submit} onPress={submit} busy={busy} />
-        <Button label={ta.keepPracticing} onPress={close} variant="secondary" disabled={busy} />
+        <Button label={busy ? ta.sending : error || pending ? ta.retry : ta.submit} onPress={submit} busy={busy} />
+        <Button label={pending ? ta.back : ta.keepPracticing} onPress={close} variant="secondary" disabled={busy} />
       </View>
     </Overlay>
   );
 }
 
 const styles = StyleSheet.create({
-  navRow: { flexDirection: 'row', gap: space.sm },
-  prevBtn: { flex: 1, minWidth: 0 },
-  nextBtn: { flex: 1.35, minWidth: 0 },
+  full: { flexBasis: 'auto', width: '100%' },
+  navStack: { flexDirection: 'column' },
+  navRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  prevBtn: { paddingHorizontal: space.sm, flexGrow: 1, flexShrink: 1, flexBasis: '38%', maxWidth: '100%' },
+  nextBtn: { paddingHorizontal: space.sm, flexGrow: 1.35, flexShrink: 1, flexBasis: '38%', maxWidth: '100%' },
 });

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ta } from '@/constants/tamil';
 import { colors, gradeColors, radius, size, space } from '@/constants/theme';
@@ -11,6 +12,7 @@ export function GradeCard({ grade, start, label, selected, disabled }: {
   selected?: boolean;
   disabled?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
   const theme = gradeColors[grade];
 
   return (
@@ -21,10 +23,13 @@ export function GradeCard({ grade, start, label, selected, disabled }: {
       aria-pressed={selected}
       disabled={disabled}
       onPress={start}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.card,
         selected && styles.selected,
         pressed && styles.pressed,
+        focused && styles.focus,
       ]}
     >
       <View style={[styles.tile, { backgroundColor: theme.icon }]}>
@@ -43,9 +48,10 @@ export function GradeCard({ grade, start, label, selected, disabled }: {
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md,
+    minHeight: 64, borderWidth: 2, borderColor: 'transparent', paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md,
   },
   tile: { width: size.tile, height: size.tile, borderRadius: radius.icon, alignItems: 'center', justifyContent: 'center' },
+  focus: { borderColor: colors.focus },
   selected: { backgroundColor: colors.sage },
   pressed: { backgroundColor: colors.input },
 });

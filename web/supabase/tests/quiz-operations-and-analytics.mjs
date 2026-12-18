@@ -39,7 +39,7 @@ try {
     create role authenticated;
     create role service_role bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, is_sso_user boolean);
+    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, is_sso_user boolean, phone text, phone_confirmed_at timestamptz, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create function auth.jwt() returns jsonb language sql stable as
@@ -229,6 +229,9 @@ try {
   check(g5Result.unanswered, 10);
   check(g5Result.percentage, 50);
   check(await submit(), g5Result);
+  await rejects(value("select public.submit_daily_quiz(5::smallint, $1, '{}'::jsonb, $2::uuid)",
+    [g5Quiz.id, attemptKey]), "22023");
+  check(await submit(), g5Result);
   check((await value("select public.admin_quiz_analytics(5::smallint, 20)")).submissions.total_attempts, 1);
 
   await db.exec("reset role");
@@ -247,6 +250,9 @@ try {
   );
   check(corr.position, 1);
   check((await value("select public.get_daily_quiz(5::smallint)")).questions.length, 20);
+  check(await submit(), g5Result);
+  await rejects(value("select public.submit_daily_quiz(5::smallint, $1, '{}'::jsonb, $2::uuid)",
+    [g5Quiz.id, attemptKey]), "22023");
   check(await submit(), g5Result);
 
   // 9. Availability alerts & automation run.
@@ -298,6 +304,9 @@ try {
     on conflict (scope, starts_at) do update set accepted = excluded.accepted`,
     [`submission:${g5Quiz.id}`, `report:${g5Quiz.id}:${g5Quiz.questions[1].id}`]);
   await db.exec("set role anon");
+  check(await submit(), g5Result);
+  await rejects(value("select public.submit_daily_quiz(5::smallint, $1, '{}'::jsonb, $2::uuid)",
+    [g5Quiz.id, attemptKey]), "22023");
   check(await submit(), g5Result);
   check(await report("Needs clearer diagram"), reportId);
   await rejects(value("select public.submit_daily_quiz(5::smallint, $1, '{}'::jsonb)", [g5Quiz.id]), "PT429");

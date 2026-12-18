@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
-import { AppText, Icon, Panel, ui, type IconName } from '@/components/ui/primitives';
-import { ProgressBar } from '@/components/ui/progress-bar';
+import { AppText, Icon, ui, type IconName } from '@/components/ui/primitives';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { ta } from '@/constants/tamil';
-import { colors, radius, size, space } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 import type { AnswerStatus, Attempt } from '@/types/education';
 import { formatQuizDate } from '@/utils/date';
 
@@ -28,15 +28,16 @@ export const answerStates = {
     label: ta.unanswered,
     status: ta.selectedNone,
     icon: 'ellipse-outline',
-    color: colors.primaryDark,
-    tint: colors.sage,
-    border: colors.line,
+    color: colors.blue,
+    tint: colors.sky,
+    border: colors.blueLine,
   },
 } satisfies Record<AnswerStatus, { label: string; status: string; icon: IconName; color: string; tint: string; border: string }>;
 
 export const statuses = ['correct', 'incorrect', 'unanswered'] as const;
 
 export function ResultSummary({ attempt }: { attempt: Attempt }) {
+  const { readingWidth } = useResponsiveLayout();
   if (!attempt.result) return null;
   const { result, quiz } = attempt;
   const feedback = ta.feedback[result.percentage >= 80 ? 2 : result.percentage >= 50 ? 1 : 0];
@@ -44,67 +45,47 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
   return (
     <View style={styles.summary}>
       <BrandSurface>
-        <View style={ui.row}>
-          <View style={styles.trophy}><Icon name="trophy-outline" size={23} color={colors.goldLight} /></View>
-          <View style={ui.grow}>
-            <AppText variant="label" color={colors.white}>{ta.points}</AppText>
-            <AppText variant="small" color={colors.onForest}>
-              {ta.grade(quiz.grade)} · {formatQuizDate(quiz.quizDate)}
-            </AppText>
+        <View style={readingWidth < 360 || readingWidth > 680 && readingWidth < 880 ? ui.stack : ui.row}>
+          <View style={styles.ring}>
+            {[0, 1].map(half => {
+              const degrees = Math.max(0, Math.min(180, result.percentage * 3.6 - half * 180));
+              return <View key={half} style={[styles.clip, { left: half ? 0 : 60 }]}>
+                <View style={[styles.rotor, { left: half ? 0 : -60, transform: [{ rotate: `${degrees + half * 180}deg` }] }]}>
+                  <View style={styles.arc} />
+                </View>
+              </View>;
+            })}
+            <View style={styles.center}>
+              <AppText variant="title" maxFontSizeMultiplier={1.25} color={colors.white}>{result.percentage}%</AppText>
+            </View>
+          </View>
+          <View style={styles.feedback}>
+            <AppText variant="label" color={colors.gold}>{ta.points} · {result.correct} / {quiz.questions.length}</AppText>
+            <AppText variant="label" color={colors.white}>{feedback}</AppText>
           </View>
         </View>
-        <View style={styles.scoreRow}>
-          <AppText variant="hero" color={colors.white} style={styles.score}>
-            {result.correct} / {quiz.questions.length}
-          </AppText>
-          <AppText variant="label" color={colors.goldLight} style={styles.percent}>
-            {result.percentage}%
-          </AppText>
-        </View>
-        <ProgressBar label={ta.percentage} value={result.percentage} total={100} gold />
-        <AppText variant="small" color={colors.onForest}>
-          {feedback}
-        </AppText>
+        <AppText variant="small" color={colors.onForest}>{ta.grade(quiz.grade)} · {formatQuizDate(quiz.quizDate)}</AppText>
       </BrandSurface>
-
-      <Panel style={styles.statsBar}>
-        {statuses.map((status) => {
-          const { icon, label, color } = answerStates[status];
-          return (
-            <View key={status} style={styles.statCell}>
-              <View style={styles.statTop}>
-                <Icon name={icon} color={color} size={15} />
-                <AppText variant="heading" color={color}>
-                  {result[status]}
-                </AppText>
-              </View>
-              <AppText variant="small" color={colors.text} style={styles.statLabel}>
-                {label}
-              </AppText>
-            </View>
-          );
-        })}
-      </Panel>
+      {statuses.map(status => {
+        const { icon, label, color, tint } = answerStates[status];
+        return <View key={status} style={[ui.row, styles.stat, { backgroundColor: tint }]}>
+          <Icon name={icon} color={color} />
+          <AppText style={ui.grow} variant="label" color={color}>{label}</AppText>
+          <AppText variant="heading" color={color}>{result[status]}</AppText>
+        </View>;
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  summary: { gap: space.lg },
-  trophy: {
-    width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.icon,
-    backgroundColor: colors.forestLight,
-  },
-  score: { fontSize: 36, lineHeight: 44, fontVariant: ['tabular-nums'] },
-  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  percent: {
-    borderColor: colors.forestLine, borderWidth: 1, backgroundColor: colors.forestLight,
-    borderRadius: radius.pill, overflow: 'hidden', paddingHorizontal: space.md, paddingVertical: space.xs,
-  },
-  statsBar: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, padding: space.sm },
-  statCell: {
-    flexGrow: 1, flexBasis: 88, paddingHorizontal: space.xs, paddingVertical: space.sm, gap: space.xs, alignItems: 'center',
-  },
-  statTop: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  statLabel: { textAlign: 'center' },
+  summary: { gap: space.sm },
+  feedback: { flexGrow: 1, flexShrink: 1, gap: space.sm },
+  ring: { width: 120, height: 120, alignSelf: 'center', backgroundColor: colors.forestLine,
+    borderRadius: 60, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  clip: { position: 'absolute', top: 0, width: 60, height: 120, overflow: 'hidden' },
+  rotor: { position: 'absolute', width: 120, height: 120 },
+  arc: { width: 60, height: 120, backgroundColor: colors.gold },
+  center: { width: 100, height: 100, borderRadius: 50, backgroundColor: colors.forest, ...ui.center },
+  stat: { paddingVertical: space.sm, paddingHorizontal: space.lg, borderRadius: radius.control },
 });

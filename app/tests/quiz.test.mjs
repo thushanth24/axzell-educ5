@@ -5,7 +5,7 @@ import { createSupabaseProvider } from '../.expo/unit/app/src/services/supabase-
 import { createAttemptRepository } from '../.expo/unit/app/src/storage/attempt-repository.js';
 import { colomboDate, formatQuizDate, isQuizDate, nextColomboMidnight } from '../.expo/unit/app/src/utils/date.js';
 import { isQuiz, isQuizAnswers, isQuizResult } from '../.expo/unit/app/src/utils/validation.js';
-import { canNavigate, embedUrl, playerPage } from '../.expo/unit/app/src/features/video/player-config.js';
+import { canNavigate, embedUrl, playerPage, playerEvent } from '../.expo/unit/app/src/features/video/player-config.js';
 
 const date = '2026-11-27';
 const fixed = () => new Date('2026-11-27T12:00:00Z');
@@ -192,4 +192,119 @@ test('the video adapter only generates a privacy-enabled, non-autoplay player fo
   assert.equal(canNavigate(watchUrl, origin, example, true), true);
   assert.equal(canNavigate(watchUrl.replace(example, 'AbC_12-xYz0'), origin, example, true), false);
   assert.match(playerPage(example, origin, true), /autoplay=1.*allow="autoplay;/);
+});
+
+test('repeated daily lookup skips key scans but sees subsequent writes and eviction', async () => {
+  const storage = new Storage();
+  let scans = 0;
+  storage.getAllKeys = async () => { scans++; return [...storage.values.keys()]; };
+  const repo = createAttemptRepository(storage);
+  const { quiz } = buildMockQuiz(4, date);
+  await repo.cache(quiz);
+  await repo.findDay(4, date, true);
+  await repo.update(quiz, { index: 3 });
+  assert.equal((await repo.findDay(4, date, true)).index, 3);
+  assert.equal(scans, 1);
+  storage.values.clear();
+  assert.equal(await repo.findDay(4, date, true), null);
+  assert.equal(scans, 2);
+});
+
+test('transient HTTP failures are retryable for both quiz reads and submissions', async () => {
+  for (const status of [0, 408, 429, 500, 503, 504, 401, 403]) {
+    const provider = createSupabaseProvider(async () => ({ status, data: null, error: {} }));
+    const code = [401, 403].includes(status) ? 'invalid' : 'network';
+    await assert.rejects(provider.getDailyQuiz(4), { code });
+    await assert.rejects(provider.submit({ grade: 4, quizId: '11111111-2222-3333-4444-555555555555', answers: {} }), { code });
+  }
+});
+
+test('lost response and failed result write reuse one submission identity across restarts', async () => {
+  const storage = new Storage();
+  const { quiz } = buildMockQuiz(5, date);
+  const first = quiz.questions[0];
+  await createAttemptRepository(storage).update(quiz, { questionId: first.id, optionId: first.options[0].id });
+  const committed = new Map();
+  let calls = 0;
+  const submit = async (payload) => {
+    assert.ok(payload.attemptKey);
+    assert.equal(payload.answers[first.id], first.options[0].id);
+    if (!committed.has(payload.attemptKey)) committed.set(payload.attemptKey, await demo().submit(payload));
+    if (++calls === 1) throw new Error('response lost');
+    return committed.get(payload.attemptKey);
+  };
+  const complete = () => createAttemptRepository(storage).complete(quiz, submit);
+  await assert.rejects(complete(), /response lost/);
+  const save = storage.setItem.bind(storage);
+  storage.setItem = async (key, value) => {
+    if (JSON.parse(value).status === 'completed') throw new Error('disk full');
+    await save(key, value);
+  };
+  await assert.rejects(complete(), { code: 'storage' });
+  storage.setItem = save;
+  assert.equal((await complete()).status, 'completed');
+  await complete();
+  assert.equal(calls, 3);
+  assert.equal(committed.size, 1);
+});
+
+test('player distinguishes playback, buffering and errors and resumes at whole seconds', () => {
+  const event = (event, info) => playerEvent(JSON.stringify({ event, info }));
+  assert.equal(event('onReady').state, 'ready');
+  assert.equal(event('onStateChange', 3).state, 'buffering');
+  assert.equal(event('onError', 5).state, 'failed');
+  assert.equal(event('infoDelivery', { errorCode: 100 }).state, 'failed');
+  assert.equal(playerEvent('broken'), undefined);
+  assert.equal(event('unknown'), undefined);
+  const playing = event('infoDelivery', { playerState: 1, currentTime: 42.7 });
+  assert.equal(playing.state, 'ready');
+  const resume = embedUrl('M7lc1UVf-VE', 'https://fixture.invalid', true, playing.seconds);
+  assert.equal(new URL(resume).searchParams.get('start'), '42');
+  assert.equal(new URL(embedUrl('M7lc1UVf-VE', undefined, false, -1)).searchParams.has('start'), false);
+});
+
+test('pending submission survives termination, rejects changes and reconciles the original payload', async () => {
+  const storage = new Storage();
+  const { quiz } = buildMockQuiz(4, date);
+  const q = quiz.questions[0];
+  const first = createAttemptRepository(storage);
+  await first.update(quiz, { questionId: q.id, optionId: q.options[0].id });
+  let calls = 0;
+  let original;
+  const disconnect = async payload => {
+    calls++;
+    original = payload;
+    throw new Error('connection lost');
+  };
+  const requests = await Promise.allSettled([first.complete(quiz, disconnect), first.complete(quiz, disconnect)]);
+  assert.equal(calls, 1);
+  assert(requests.every(r => r.status === 'rejected'));
+  const reopened = createAttemptRepository(storage);
+  await assert.rejects(reopened.update(quiz, { questionId: q.id, optionId: q.options[1].id }), { code: 'pending' });
+  await reopened.update(quiz, { index: 1 });
+  const result = await demo().submit(original);
+  await assert.rejects(reopened.complete(quiz, async () => ({ ...result, grade: 5 })), { code: 'invalid' });
+  const done = await reopened.complete(quiz, async payload => {
+    assert.deepEqual(payload, original);
+    return result;
+  });
+  assert.deepEqual(await reopened.update(quiz, { questionId: q.id, optionId: q.options[1].id }), done);
+  assert.deepEqual(await reopened.complete(quiz, disconnect), done);
+  assert.equal(calls, 1);
+});
+
+test('authentication denial and server conflict never rotate the pending key', async () => {
+  const storage = new Storage();
+  const { quiz } = buildMockQuiz(4, date);
+  const published = { ...quiz, demo: false, id: '11111111-2222-3333-4444-555555555555' };
+  const keys = new Set();
+  for (const [status, code] of [[401, 'expired'], [403, 'denied'], [400, '22023']]) {
+    const provider = createSupabaseProvider(async (_, args) => {
+      keys.add(args.p_attempt_key);
+      return { status, error: { code }, data: null };
+    });
+    await assert.rejects(createAttemptRepository(storage).complete(published, provider.submit), { code: 'invalid' });
+  }
+  assert.equal(keys.size, 1);
+  assert(!keys.has(undefined));
 });

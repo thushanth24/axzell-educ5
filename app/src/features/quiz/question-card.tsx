@@ -14,10 +14,11 @@ export function QuestionCard({ question, selected, choose, busy }: {
 }) {
   return (
     <View style={styles.card}>
-      <AppText variant="heading" color={colors.textStrong} accessibilityRole="header">
+      <AppText variant="question" color={colors.textStrong} accessibilityRole="header">
         {question.text}
       </AppText>
       <QuestionImage question={question} />
+      <AppText variant="small" color={colors.muted}>{ta.choose}</AppText>
       <View accessibilityRole="radiogroup" accessibilityLabel={ta.choose} style={ui.stackSmall}>
         {question.options.map((option, position) => (
           <AnswerOption
@@ -34,4 +35,4 @@ export function QuestionCard({ question, selected, choose, busy }: {
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: space.lg } });
+const styles = StyleSheet.create({ card: { gap: space.md } });

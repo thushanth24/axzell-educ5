@@ -9,7 +9,7 @@ export const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
 export const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export class QuizError extends Error {
-  constructor(public readonly code: 'invalid' | 'unavailable' | 'storage' | 'configuration' | 'network') {
+  constructor(public readonly code: 'pending' | 'invalid' | 'unavailable' | 'storage' | 'configuration' | 'network') {
     super(code);
   }
 }

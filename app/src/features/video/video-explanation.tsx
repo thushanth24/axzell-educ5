@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, Icon, ui } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
-import { colors, radius, space } from '@/constants/theme';
+import { colors, space } from '@/constants/theme';
 import { Player } from './player';
 import { isVideoId } from './player-config';
 import { useLandscapePlayback } from './use-landscape-playback';
@@ -21,10 +22,19 @@ export function VideoModal({ id, close, title = ta.video, subtitle }: {
   id: string; close: () => void; title?: string; subtitle?: string;
 }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const { width, height } = useWindowDimensions();
+  const { compact, short, availableHeight } = useResponsiveLayout();
+  const position = useRef(0);
+  const [start, setStart] = useState(0);
+  const onPosition = useCallback((seconds: number) => {
+    if (Number.isFinite(seconds) && seconds >= 0) position.current = seconds;
+  }, []);
+  const onReady = useCallback(() => setState(current => current === 'failed' ? current : 'ready'), []);
+  const onBuffer = useCallback(() => setState(current => current === 'failed' ? current : 'loading'), []);
+  const onFailed = useCallback(() => setState('failed'), []);
   const valid = isVideoId(id);
   const orientationReady = useLandscapePlayback(valid);
-  const maxWidth = Math.max(356, (height - 120) * 16 / 9);
+  const fullScreen = Platform.OS !== 'web' || compact || short;
+  const stageLayout = fullScreen ? styles.fullScreenStage : { maxWidth: Math.max(356, (availableHeight - 120) * 16 / 9) };
 
   useEffect(() => {
     if (state !== 'loading' || !valid || !orientationReady) return;
@@ -32,17 +42,17 @@ export function VideoModal({ id, close, title = ta.video, subtitle }: {
     return () => clearTimeout(timer);
   }, [state, valid, orientationReady]);
 
-  return <Overlay title={title} subtitle={subtitle} close={close} media>
-    {(Platform.OS !== 'web' || width < 640) && <StatusBar style="light" />}
+  return <Overlay title={title} subtitle={subtitle} close={close} media={fullScreen ? 'fullscreen' : 'dialog'}>
+    {fullScreen && <StatusBar style="light" hidden />}
     {state === 'failed' || !valid ? (
-      <View style={[styles.stage, styles.feedback, { maxWidth }]}>
+      <View style={[styles.stage, stageLayout, styles.feedback]}>
         <Icon name="alert-circle-outline" color={colors.goldLight} size={24} />
         <AppText accessibilityRole="alert" color={colors.onForest} style={ui.centerText}>{ta.videoError}</AppText>
-        {valid && <Button label={ta.retry} variant="inverse" icon="refresh-outline" onPress={() => setState('loading')} />}
+        {valid && <Button label={ta.retry} variant="inverse" icon="refresh-outline" onPress={() => { setStart(position.current); setState('loading'); }} />}
       </View>
     ) : (
-      <View style={[styles.stage, styles.frame, { maxWidth }]}>
-        {orientationReady && <Player id={id} autoplay onReady={() => setState('ready')} onFailed={() => setState('failed')} />}
+      <View style={[styles.stage, stageLayout, styles.frame, !fullScreen && styles.dialogFrame]}>
+        {orientationReady && <Player id={id} autoplay start={start} onPosition={onPosition} onBuffer={onBuffer} onReady={onReady} onFailed={onFailed} />}
         {state === 'loading' && <View style={styles.loading} pointerEvents="none">
           <ActivityIndicator color={colors.goldLight} />
           <AppText variant="small" color={colors.white} accessibilityLiveRegion="polite">{ta.loading}</AppText>
@@ -53,11 +63,13 @@ export function VideoModal({ id, close, title = ta.video, subtitle }: {
 }
 
 const styles = StyleSheet.create({
-  stage: { width: '100%', minHeight: 200, backgroundColor: colors.textStrong },
-  frame: { aspectRatio: 16 / 9, overflow: 'hidden' },
+  stage: { width: '100%', minHeight: 200, backgroundColor: colors.videoBackground },
+  fullScreenStage: { flex: 1, minHeight: 0 },
+  frame: { overflow: 'hidden' },
+  dialogFrame: { aspectRatio: 16 / 9 },
   loading: {
     ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center',
-    gap: space.sm, backgroundColor: colors.textStrong, borderRadius: radius.small,
+    gap: space.sm, backgroundColor: colors.videoBackground,
   },
   feedback: { gap: space.md, padding: space.xl, alignItems: 'center', justifyContent: 'center' },
 });

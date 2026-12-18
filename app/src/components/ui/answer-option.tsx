@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, size, space } from '@/constants/theme';
 import { AppText, Icon, ui } from './primitives';
@@ -9,6 +10,7 @@ export function AnswerOption({ text, letter, selected, choose, disabled }: {
   choose: () => void;
   disabled?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <Pressable
       accessibilityRole="radio"
@@ -17,14 +19,16 @@ export function AnswerOption({ text, letter, selected, choose, disabled }: {
       accessibilityLabel={`${letter} · ${text}`}
       disabled={disabled}
       onPress={choose}
-      style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed, focused && styles.focus]}
     >
       <View style={[styles.letter, selected && styles.letterSelected]}>
         <AppText variant="label" color={selected ? colors.white : colors.primaryDark}>{letter}</AppText>
       </View>
       <AppText style={ui.grow} color={selected ? colors.primaryDark : colors.textStrong}>{text}</AppText>
       <Icon
-        name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+        name={selected ? 'radio-button-on' : 'ellipse-outline'}
         size={size.icon}
         color={selected ? colors.primary : colors.muted}
       />
@@ -34,11 +38,12 @@ export function AnswerOption({ text, letter, selected, choose, disabled }: {
 
 const styles = StyleSheet.create({
   option: {
-    minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.md, alignItems: 'center',
+    minHeight: 64, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.md, alignItems: 'center',
     flexDirection: 'row', backgroundColor: colors.paper, borderWidth: 1,
     borderColor: colors.lineStrong, borderRadius: radius.control,
   },
-  selected: { backgroundColor: colors.mint, borderColor: colors.primary },
+  selected: { backgroundColor: colors.mint, borderColor: colors.primary, borderWidth: 2 },
+  focus: { borderColor: colors.focus, borderWidth: 2 },
   pressed: { backgroundColor: colors.sage },
   letter: {
     minWidth: 32, minHeight: 32, paddingHorizontal: space.xs, justifyContent: 'center', alignItems: 'center',

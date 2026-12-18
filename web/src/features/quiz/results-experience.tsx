@@ -88,7 +88,6 @@ function Review({ attempt, initialFilter }: { attempt: Attempt; initialFilter: R
           {ta.grade(quiz.grade)} · <time dateTime={quiz.quizDate}>{formatQuizDate(quiz.quizDate)}</time>
         </p>
       </PageHeading>
-      {quiz.demo && <p className="demo-notice">{ta.demo}</p>}
       <div className="review-filters" role="group" aria-label={ta.filter}>
         <button className="button secondary" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
           {ta.all}

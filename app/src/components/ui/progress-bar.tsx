@@ -16,11 +16,12 @@ export function ProgressBar({
   gold?: boolean;
 }) {
   const ratio = Math.max(0, Math.min(1, total ? value / total : 0));
+  const segmented = total > 0 && total <= 24;
   const [anim] = useState(() => new Animated.Value(ratio));
   const reduceMotion = useReduceMotion();
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || segmented) {
       anim.setValue(ratio);
       return;
     }
@@ -31,7 +32,7 @@ export function ProgressBar({
     });
     progress.start();
     return () => progress.stop();
-  }, [anim, ratio, reduceMotion]);
+  }, [anim, ratio, reduceMotion, segmented]);
 
   const width = anim.interpolate({
     inputRange: [0, 1],
@@ -45,16 +46,24 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuenow={value}
       aria-valuemax={total}
-      style={[styles.track, gold && styles.goldTrack]}
+      style={styles.segments}
     >
-      <Animated.View style={[styles.fill, gold && styles.goldFill, { width }]} />
+      {segmented ? Array.from({ length: total }, (_, index) => (
+        <View key={index} style={[styles.segment, { backgroundColor: index < value
+          ? gold ? colors.gold : colors.blue
+          : gold ? colors.forestLine : colors.blueLine }]} />
+      )) : <View style={[styles.track, gold && styles.goldTrack]}>
+        <Animated.View style={[styles.fill, gold && styles.goldFill, { width }]} />
+      </View>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.sage, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
+  segments: { flexDirection: 'row', gap: 2 },
+  segment: { height: 7, flex: 1, borderRadius: radius.pill },
+  track: { flex: 1, height: 8, borderRadius: radius.pill, backgroundColor: colors.sage, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.blue },
   goldTrack: { backgroundColor: colors.forestLine },
   goldFill: { backgroundColor: colors.goldLight },
 });
