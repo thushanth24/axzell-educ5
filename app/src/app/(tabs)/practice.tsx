@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screen-container';
 import { AppText, IconTile, Panel, ui, type IconName } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, space } from '@/constants/theme';
 import { GradeSelection } from '@/features/grades/grade-selection';
 
 const stepIcons: readonly IconName[] = ['book-outline', 'create-outline', 'trophy-outline', 'bulb-outline'];
@@ -12,7 +12,7 @@ export default function PracticeScreen() {
     <ScreenContainer tab title={ta.practiceTab}>
       <GradeSelection />
       <View style={styles.section}>
-        <AppText variant="title" color={colors.forest} accessibilityRole="header">{ta.how}</AppText>
+        <AppText variant="heading" color={colors.textStrong} accessibilityRole="header">{ta.how}</AppText>
         <Panel style={styles.steps}>
           {ta.steps.map((step, index) => (
             <View key={step} style={[styles.step, index > 0 && styles.divider]}>
@@ -27,8 +27,8 @@ export default function PracticeScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 11, marginTop: 4 },
+  section: { gap: space.sm, marginTop: space.sm },
   steps: { gap: 0, paddingVertical: 4 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingVertical: 8 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

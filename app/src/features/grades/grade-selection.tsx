@@ -5,7 +5,7 @@ import { GradeCard } from '@/components/ui/grade-card';
 import { AppText } from '@/components/ui/primitives';
 import { grades } from '@/constants/grades';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 import type { GradeLevel } from '@/types/education';
 
 export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeading = true }: {
@@ -17,7 +17,7 @@ export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeadi
   const router = useRouter();
   return (
     <View style={styles.section}>
-      {showHeading && <AppText accessibilityRole="header" variant="title" color={colors.forest}>{ta.pickGrade}</AppText>}
+      {showHeading && <AppText accessibilityRole="header" variant="heading" color={colors.textStrong}>{ta.pickGrade}</AppText>}
       <View style={styles.group}>
         {grades.map((grade, index) => (
           <Fragment key={grade}>
@@ -37,7 +37,7 @@ export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeadi
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 10 },
+  section: { gap: space.sm },
   group: {
     borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
     backgroundColor: colors.paper, overflow: 'hidden',

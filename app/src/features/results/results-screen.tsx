@@ -23,7 +23,7 @@ export function ResultsScreen({ grade, id, date }: SavedScreenProps) {
   const needsReviewCount = result ? result.incorrect + result.unanswered : 0;
 
   return (
-    <ScreenContainer title={ta.grade(grade)} back={back}>
+    <ScreenContainer title={ta.results} subtitle={ta.grade(grade)} back={back}>
       {state.state === 'loading' ? (
         <LoadingState />
       ) : state.state === 'error' ? (

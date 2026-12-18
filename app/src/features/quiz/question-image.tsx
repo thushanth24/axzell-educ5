@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Overlay } from '@/components/ui/overlay';
 import { AppText, Icon, ui } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import type { Question } from '@/types/education';
 
 export function QuestionImage({ question }: { question: Question }) {
@@ -30,8 +30,8 @@ function ZoomableImage({ url, alt }: { url: string; alt: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: colors.page, borderRadius: radius.control, padding: 6, gap: 5 },
+  container: { backgroundColor: colors.input, borderRadius: radius.control, padding: space.sm, gap: space.xs },
   preview: { width: '100%', height: 150 },
   full: { width: '100%', aspectRatio: 1, maxHeight: 530, backgroundColor: colors.page },
-  action: { padding: 5, justifyContent: 'center' },
+  action: { minHeight: size.touch, padding: space.xs, justifyContent: 'center' },
 });

@@ -1,13 +1,12 @@
 import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
-import { BrandSurface } from '@/components/layout/brand-surface';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, Icon, Notice, ui, type IconName } from '@/components/ui/primitives';
+import { AppText, Badge, Icon, Notice, ui, type IconName } from '@/components/ui/primitives';
 import { TeacherIntroduction } from '@/components/ui/teacher-introduction';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import { DeleteAccountControl } from '@/features/auth/delete-account-control';
 import { useStudentSession } from '@/features/auth/student-session-provider';
 
@@ -33,21 +32,6 @@ export function AboutScreen() {
 
   return (
     <ScreenContainer tab title={ta.aboutTab}>
-      <BrandSurface style={styles.identity}>
-        <View style={styles.logoFrame}>
-          <Image
-            source={academy.logo ? { uri: academy.logo } : logo}
-            style={styles.logo}
-            resizeMode="contain"
-            accessible={false}
-          />
-        </View>
-        <View style={styles.identityText}>
-          <AppText variant="title" accessibilityRole="header" color={colors.white}>{academy.name}</AppText>
-          <AppText variant="small" color={colors.onForest}>{ta.tagline}</AppText>
-        </View>
-      </BrandSurface>
-
       {profile ? (
         <View style={styles.section}>
           <AppText variant="heading" accessibilityRole="header">{ta.profileTitle}</AppText>
@@ -57,9 +41,7 @@ export function AboutScreen() {
             </View>
             <View style={[ui.grow, styles.profileDetails]}>
               <AppText variant="heading">{profile.name}</AppText>
-              <View style={styles.grade}>
-                <AppText variant="small" color={colors.primaryDark}>{ta.grade(profile.grade)}</AppText>
-              </View>
+              <Badge label={ta.grade(profile.grade)} />
             </View>
           </View>
         </View>
@@ -70,7 +52,12 @@ export function AboutScreen() {
           {ta.about}
         </AppText>
         <View style={styles.grouped}>
-          <AboutRow icon="book-outline" text={ta.aboutPractice} />
+          <View style={[styles.row, styles.identity]}>
+            <Image source={academy.logo ? { uri: academy.logo } : logo}
+              style={styles.logo} resizeMode="contain" accessible={false} />
+            <AppText color={colors.textStrong} variant="label" style={ui.grow}>{academy.name}</AppText>
+          </View>
+          <AboutRow icon="book-outline" text={ta.aboutPractice} divider />
           <AboutRow icon="phone-portrait-outline" text={ta.offlineAccess} divider />
         </View>
       </View>
@@ -168,29 +155,15 @@ function AboutRow({
 }
 
 const styles = StyleSheet.create({
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
-  profileDetails: { gap: 5 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
+  profileDetails: { gap: space.xs },
   avatar: {
-    width: 52, height: 52, borderRadius: radius.pill,
+    width: size.button, height: size.button, borderRadius: radius.pill,
     backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center',
   },
-  grade: {
-    alignSelf: 'flex-start', maxWidth: '100%', borderRadius: radius.pill,
-    backgroundColor: colors.sage, paddingHorizontal: 10, paddingVertical: 3,
-  },
-  identity: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 112, gap: 14 },
-  identityText: { flexBasis: 146, flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 4 },
-  logoFrame: {
-    width: 84,
-    height: 108,
-    borderRadius: 17,
-    backgroundColor: colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 5,
-  },
-  logo: { width: '100%', height: '100%' },
-  section: { gap: 9 },
+  identity: { backgroundColor: colors.input },
+  logo: { width: 40, height: 48, borderRadius: radius.small, backgroundColor: colors.paper },
+  section: { gap: space.sm },
   grouped: {
     borderRadius: radius.card,
     borderWidth: StyleSheet.hairlineWidth,
@@ -201,22 +174,22 @@ const styles = StyleSheet.create({
   insetDivider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.line,
-    marginStart: 62,
+    marginStart: 64,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
     minHeight: 56,
   },
   iconBox: {
-    width: 34, height: 34, borderRadius: radius.icon, backgroundColor: colors.sage,
+    width: 36, height: 36, borderRadius: radius.icon, backgroundColor: colors.sage,
     alignItems: 'center', justifyContent: 'center',
   },
   destructiveIcon: { backgroundColor: colors.rose },
   pressed: { backgroundColor: colors.input },
   disabled: { opacity: 0.5 },
-  version: { textAlign: 'center', paddingTop: 2, paddingBottom: 6 },
+  version: { textAlign: 'center', paddingVertical: space.xs },
 });

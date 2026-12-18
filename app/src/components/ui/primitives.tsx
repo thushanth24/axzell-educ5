@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -12,19 +12,20 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { ta } from '@/constants/tamil';
-import { colors, font, radius } from '@/constants/theme';
+import { colors, radius, size, space, typography } from '@/constants/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
-type Tone = 'sage' | 'mint' | 'yellow' | 'rose';
+type Tone = 'sage' | 'mint' | 'yellow' | 'rose' | 'neutral';
 const tones = {
   sage: [colors.sage, colors.primaryDark],
   mint: [colors.mint, colors.green],
   yellow: [colors.yellow, colors.yellowText],
   rose: [colors.rose, colors.red],
+  neutral: [colors.input, colors.muted],
 } as const;
 
-export function Icon({ name, size = 20, color = colors.primaryDark }: { name: IconName; size?: number; color?: string }) {
-  return <Ionicons accessible={false} aria-hidden name={name} size={size} color={color} />;
+export function Icon({ name, size: iconSize = size.icon, color = colors.primaryDark }: { name: IconName; size?: number; color?: string }) {
+  return <Ionicons accessible={false} aria-hidden name={name} size={iconSize} color={color} />;
 }
 
 export function IconTile({ name, tone = 'sage', compact = false }: { name: IconName; tone?: Tone; compact?: boolean }) {
@@ -36,15 +37,7 @@ export function IconTile({ name, tone = 'sage', compact = false }: { name: IconN
   );
 }
 
-type Variant = 'body' | 'small' | 'label' | 'heading' | 'title' | 'hero';
-const textSize: Record<Variant, number> = {
-  body: 17,
-  small: 13,
-  label: 16,
-  heading: 20,
-  title: 24,
-  hero: 34,
-};
+type Variant = keyof typeof typography;
 const tamilCharacters = /[\u0b80-\u0bff]/u;
 
 function containsTamil(children: ReactNode): boolean {
@@ -60,11 +53,16 @@ export function AppText({
   ...props
 }: TextProps & { variant?: Variant; color?: string }) {
   const tamil = containsTamil(children);
+  const type = typography[variant];
   return (
     <Text
       accessibilityLanguage={tamil ? 'ta-LK' : 'en-LK'}
       {...props}
-      style={[(tamil ? tamilText : systemText)[variant], { color, fontSize: textSize[variant] }, style]}
+      style={[
+        { color, fontSize: type.size, lineHeight: tamil ? type.tamilLine : type.line },
+        tamil ? { fontFamily: type.tamilFont } : { fontFamily: systemFont, fontWeight: type.weight },
+        style,
+      ]}
     >
       {children}
     </Text>
@@ -74,7 +72,7 @@ export function AppText({
 export type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'plain';
+  variant?: 'primary' | 'secondary' | 'plain' | 'inverse' | 'danger';
   icon?: IconName;
   iconPosition?: 'start' | 'end';
   disabled?: boolean;
@@ -94,7 +92,8 @@ export function Button({
   accessibilityLabel,
   style,
 }: ButtonProps) {
-  const color = variant === 'primary' ? colors.white : colors.primaryDark;
+  const [focused, setFocused] = useState(false);
+  const color = variant === 'primary' || variant === 'danger' ? colors.white : colors.primaryDark;
   const graphic = icon && <Icon name={icon} size={18} color={color} />;
   return (
     <Pressable
@@ -104,12 +103,15 @@ export function Button({
       accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
       disabled={disabled || busy}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.button,
-        variant === 'primary' ? styles.primary : variant === 'secondary' ? styles.secondary : styles.plain,
+        styles[variant],
         pressed && styles.pressed,
         (disabled || busy) && styles.disabled,
         style,
+        focused && !disabled && !busy && styles.focus,
       ]}
     >
       {busy ? <ActivityIndicator size="small" color={color} /> : iconPosition === 'start' && graphic}
@@ -134,6 +136,7 @@ export function IconButton({
   tone?: 'neutral' | 'tint' | 'ghost';
   disabled?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
@@ -142,12 +145,15 @@ export function IconButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.iconButton,
         tone === 'tint' && styles.iconButtonTint,
         tone === 'ghost' && styles.iconButtonGhost,
         pressed && styles.pressed,
         disabled && styles.disabled,
+        focused && !disabled && styles.focus,
       ]}
     >
       <Icon name={icon} size={tone === 'ghost' ? 22 : 19} color={tone === 'neutral' ? colors.textStrong : colors.primaryDark} />
@@ -166,11 +172,11 @@ export function Badge({
 }) {
   const [backgroundColor, color] = tones[tone];
   const borderColor =
-    tone === 'mint' ? colors.greenLine : tone === 'yellow' ? colors.yellowLine : tone === 'rose' ? colors.redLine : colors.greenLine;
+    tone === 'yellow' ? colors.yellowLine : tone === 'rose' ? colors.redLine : tone === 'neutral' ? colors.line : colors.greenLine;
   return (
     <View style={[styles.badge, { backgroundColor, borderColor }]}>
       {icon ? <Icon name={icon} size={13} color={color} /> : null}
-      <AppText variant="small" color={color} style={styles.badgeText} numberOfLines={1}>
+      <AppText variant="small" color={color} style={styles.badgeText}>
         {label}
       </AppText>
     </View>
@@ -181,12 +187,16 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[styles.panel, style]}>{children}</View>;
 }
 
-export function Notice({ children, title, alert = false }: { children: ReactNode; title?: string; alert?: boolean }) {
-  const color = alert ? colors.red : colors.yellowText;
+export function Notice({ children, title, alert = false, tone = 'yellow' }: {
+  children: ReactNode; title?: string; alert?: boolean; tone?: 'yellow' | 'mint' | 'neutral';
+}) {
+  const [backgroundColor, color] = tones[alert ? 'rose' : tone];
+  const borderColor = alert ? colors.redLine : tone === 'mint' ? colors.greenLine : tone === 'neutral' ? colors.line : colors.yellowLine;
   return (
-    <View accessibilityRole={alert ? 'alert' : undefined} style={[styles.notice, alert && styles.noticeAlert]}>
+    <View accessibilityRole={alert ? 'alert' : undefined} accessibilityLiveRegion={alert ? 'assertive' : 'polite'}
+      style={[styles.notice, { backgroundColor, borderColor }]}>
       <Icon
-        name={alert ? 'alert-circle-outline' : 'information-circle-outline'}
+        name={alert ? 'alert-circle-outline' : tone === 'mint' ? 'checkmark-circle-outline' : 'information-circle-outline'}
         size={18}
         color={color}
       />
@@ -205,60 +215,45 @@ export function DemoNotice() {
 }
 
 export const ui = StyleSheet.create({
-  stack: { gap: 10 },
-  stackSmall: { gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  wrap: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  stack: { gap: space.md },
+  stackSmall: { gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  wrap: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
   grow: { flex: 1, minWidth: 0 },
   center: { alignItems: 'center', justifyContent: 'center' },
   centerText: { textAlign: 'center' },
 });
 
-// Use the shared sizes with extra line spacing for Tamil vowel signs.
-const tamilText = StyleSheet.create({
-  body: { fontFamily: font.regular, lineHeight: 26 },
-  small: { fontFamily: font.regular, lineHeight: 20 },
-  label: { fontFamily: font.medium, lineHeight: 24 },
-  heading: { fontFamily: font.bold, lineHeight: 29 },
-  title: { fontFamily: font.bold, lineHeight: 34 },
-  hero: { fontFamily: font.bold, lineHeight: 46 },
-});
-
 const systemFont = Platform.OS === 'web' ? 'system-ui, sans-serif' : undefined;
-const systemText = StyleSheet.create({
-  body: { fontFamily: systemFont, lineHeight: 24 },
-  small: { fontFamily: systemFont, lineHeight: 18 },
-  label: { fontFamily: systemFont, lineHeight: 21, fontWeight: '600' },
-  heading: { fontFamily: systemFont, lineHeight: 25, fontWeight: '600' },
-  title: { fontFamily: systemFont, lineHeight: 30, fontWeight: '700', letterSpacing: -0.45 },
-  hero: { fontFamily: systemFont, lineHeight: 41, fontWeight: '700', letterSpacing: -0.8 },
-});
 
 const styles = StyleSheet.create({
   iconTile: {
-    width: 42,
-    height: 42,
+    width: size.tile,
+    height: size.tile,
     borderRadius: radius.icon,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconCompact: { width: 34, height: 34, borderRadius: 10 },
+  iconCompact: { width: 32, height: 32, borderRadius: radius.small },
   button: {
-    minWidth: 44,
-    minHeight: 48,
+    minWidth: size.touch,
+    minHeight: size.button,
     borderRadius: radius.control,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderWidth: 1,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+    borderWidth: 2,
     borderColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    gap: space.sm,
   },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary, minHeight: 50 },
+  primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.sage },
   plain: { backgroundColor: 'transparent' },
+  inverse: { backgroundColor: colors.white },
+  danger: { backgroundColor: colors.red },
+  focus: { borderWidth: 2, borderColor: colors.focus },
   buttonLabel: { textAlign: 'center', flexShrink: 1 },
   pressed: { opacity: 0.78 },
   disabled: { opacity: 0.5 },
@@ -266,50 +261,44 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    maxWidth: '100%',
+    gap: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  badgeText: { fontSize: 12, lineHeight: 16 },
+  badgeText: { flexShrink: 1 },
   iconButton: {
-    width: 44,
-    height: 44,
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.page,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
+    borderRadius: radius.control,
+    backgroundColor: colors.input,
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
   iconButtonTint: {
     backgroundColor: colors.sage,
-    borderColor: colors.greenLine,
   },
   iconButtonGhost: {
-    marginStart: -5,
     backgroundColor: 'transparent',
-    borderWidth: 0,
   },
   panel: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
     borderRadius: radius.card,
     backgroundColor: colors.paper,
-    padding: 16,
-    gap: 12,
+    padding: space.lg,
+    gap: space.md,
   },
   notice: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
-    backgroundColor: colors.yellow,
-    borderColor: colors.yellowLine,
+    gap: space.sm,
     borderWidth: 1,
     borderRadius: radius.control,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    padding: space.md,
   },
-  noticeAlert: { backgroundColor: colors.rose, borderColor: colors.redLine },
 });

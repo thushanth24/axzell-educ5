@@ -26,10 +26,12 @@ export function VideoModal({ id, close, title = ta.video }: { id: string; close:
 
   return <Overlay title={title} close={close} wide>
     {state === 'loading' && <View style={ui.row}>
-      <ActivityIndicator color={colors.primary} /><AppText variant="small" color={colors.muted}>{ta.loading}</AppText>
+      <ActivityIndicator color={colors.primary} /><AppText variant="small" color={colors.muted} accessibilityLiveRegion="polite">{ta.loading}</AppText>
     </View>}
-    {state === 'failed' || !isVideoId(id) ? <Notice alert>{ta.videoError}</Notice>
-      : <View style={styles.frame}><Player id={id} onReady={() => setState('ready')} onFailed={() => setState('failed')} /></View>}
+    {state === 'failed' || !isVideoId(id) ? <>
+      <Notice alert>{ta.videoError}</Notice>
+      {isVideoId(id) && <Button label={ta.retry} variant="secondary" icon="refresh-outline" onPress={() => setState('loading')} />}
+    </> : <View style={styles.frame}><Player id={id} onReady={() => setState('ready')} onFailed={() => setState('failed')} /></View>}
   </Overlay>;
 }
 

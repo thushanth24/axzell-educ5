@@ -5,7 +5,7 @@ import { ScreenContainer, ScreenFrame, screenStyles } from '@/components/layout/
 import { AppText, DemoNotice } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, contentWidth, radius } from '@/constants/theme';
+import { colors, contentWidth, radius, size, space } from '@/constants/theme';
 import { answerStates, statuses } from '@/features/results/result-summary';
 import type { SavedScreenProps } from '@/features/results/results-screen';
 import { VideoModal } from '@/features/video/video-explanation';
@@ -81,7 +81,7 @@ export function ReviewScreen({ grade, id, date, initialFilter = 'all' }: SavedSc
         back={back}
         topBar={
           <View style={styles.filterSurface}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow} accessibilityLabel={ta.filter}>
+            <ScrollView horizontal contentContainerStyle={styles.filterRow} accessibilityLabel={ta.filter}>
               {filters.map(({ key, label }) => {
                 const active = key === filter;
                 return (
@@ -93,7 +93,7 @@ export function ReviewScreen({ grade, id, date, initialFilter = 'all' }: SavedSc
                     onPress={() => setFilter(key)}
                     style={({ pressed }) => [styles.filter, active && styles.active, pressed && styles.pressed]}
                   >
-                    <AppText variant="small" color={active ? colors.white : colors.textStrong}>
+                    <AppText variant="label" color={active ? colors.white : colors.textStrong}>
                       {label} ({counts[key]})
                     </AppText>
                   </Pressable>
@@ -125,16 +125,16 @@ const styles = StyleSheet.create({
   filterSurface: {
     width: '100%', maxWidth: contentWidth, alignSelf: 'center',
   },
-  filterRow: { gap: 7, paddingVertical: 8, paddingHorizontal: 16 },
+  filterRow: { gap: space.sm, paddingVertical: space.sm, paddingHorizontal: space.xl },
   filter: {
-    minHeight: 44,
+    minHeight: size.touch,
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
     borderRadius: radius.pill,
     backgroundColor: colors.paper,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.lineStrong,
   },
   active: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
   pressed: { opacity: 0.78 },

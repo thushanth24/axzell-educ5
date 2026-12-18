@@ -46,7 +46,7 @@ export function DeleteAccountControl({ disabled, renderTrigger }: {
           <AppText>{ta.deleteAccountConfirm}</AppText>
           {error ? <Notice alert>{ta.deleteAccountError}</Notice> : null}
           <Button label={ta.close} variant="secondary" disabled={busy} onPress={() => setOpen(false)} />
-          <Button label={ta.deleteAccount} variant="plain" icon="trash-outline" busy={busy} onPress={() => void confirm()} />
+          <Button label={ta.deleteAccount} variant="danger" icon="trash-outline" busy={busy} onPress={() => void confirm()} />
         </Overlay>
       ) : null}
     </>

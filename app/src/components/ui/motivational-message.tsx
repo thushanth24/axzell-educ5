@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 import { colomboDate, dayOfWeek } from '@/utils/date';
 import { AppText, Icon, ui } from './primitives';
 
@@ -17,8 +17,8 @@ export function MotivationalMessage({ date = colomboDate() }: { date?: string })
 
 const styles = StyleSheet.create({
   message: {
-    paddingHorizontal: 11,
-    paddingVertical: 9,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
     borderRadius: radius.control,
     backgroundColor: colors.sage,
     borderWidth: StyleSheet.hairlineWidth,

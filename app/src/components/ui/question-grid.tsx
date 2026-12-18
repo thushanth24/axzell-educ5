@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import { AppText, Icon } from './primitives';
 
 export function QuestionGrid({ questions, current, label, select }: {
@@ -9,7 +9,7 @@ export function QuestionGrid({ questions, current, label, select }: {
   select: (position: number) => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
-  const itemWidth = width / fontScale > 300 ? '17.5%' : '22%';
+  const itemWidth = width / fontScale > 360 ? '17%' : '22%';
 
   return (
     <View style={styles.grid}>
@@ -34,9 +34,9 @@ export function QuestionGrid({ questions, current, label, select }: {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', gap: 7, flexWrap: 'wrap', justifyContent: 'flex-start' },
+  grid: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', justifyContent: 'flex-start' },
   number: {
-    minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2,
+    minWidth: size.touch, minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs,
     backgroundColor: colors.page, borderRadius: radius.control, borderWidth: 1, borderColor: colors.lineStrong,
   },
   answered: { backgroundColor: colors.mint, borderColor: colors.greenLine },

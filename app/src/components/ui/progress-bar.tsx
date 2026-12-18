@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, motion, radius } from '@/constants/theme';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 
 export function ProgressBar({
@@ -26,7 +26,7 @@ export function ProgressBar({
     }
     const progress = Animated.timing(anim, {
       toValue: ratio,
-      duration: 240,
+      duration: motion.progress,
       useNativeDriver: false,
     });
     progress.start();
@@ -53,8 +53,8 @@ export function ProgressBar({
 }
 
 const styles = StyleSheet.create({
-  track: { height: 7, borderRadius: 4, backgroundColor: colors.sage, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: colors.primary },
+  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.sage, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
   goldTrack: { backgroundColor: colors.forestLine },
   goldFill: { backgroundColor: colors.goldLight },
 });

@@ -1,13 +1,13 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Platform, StyleSheet, View, type ScrollView } from 'react-native';
+import { Animated, Platform, View, type ScrollView } from 'react-native';
 import { ScreenContainer, screenStyles } from '@/components/layout/screen-container';
 import { Overlay } from '@/components/ui/overlay';
-import { AppText, Button, DemoNotice, Icon, IconButton, Notice, ui } from '@/components/ui/primitives';
+import { AppText, Button, DemoNotice, IconButton, Notice, ui } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { motion, space } from '@/constants/theme';
 import { errorMessage } from '@/features/grades/grade-screen';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
@@ -32,7 +32,8 @@ export function QuizScreen({ grade }: { grade: GradeLevel }) {
       {state.state === 'loading' ? (
         <LoadingState />
       ) : state.state === 'error' ? (
-        <ErrorState message={errorMessage(state.error)} retry={retry} />
+        <ErrorState message={errorMessage(state.error)} retry={retry}
+          offline={state.error instanceof QuizError && state.error.code === 'network'} />
       ) : state.attempt ? (
         <EmptyState
           message={ta.completed}
@@ -81,12 +82,12 @@ function QuizRun({ initial }: { initial: Attempt }) {
     if (lastIndex.current === index) return;
     const forward = index > lastIndex.current;
     lastIndex.current = index;
-    fade.setValue(0.5);
-    slide.setValue(forward ? 10 : -10);
+    fade.setValue(0.76);
+    slide.setValue(forward ? space.sm : -space.sm);
     const useNativeDriver = Platform.OS !== 'web';
     const transition = Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 180, useNativeDriver }),
-      Animated.timing(slide, { toValue: 0, duration: 180, useNativeDriver }),
+      Animated.timing(fade, { toValue: 1, duration: motion.transition, useNativeDriver }),
+      Animated.timing(slide, { toValue: 0, duration: motion.transition, useNativeDriver }),
     ]);
     transition.start();
     return () => transition.stop();
@@ -190,17 +191,11 @@ function QuizRun({ initial }: { initial: Attempt }) {
           <QuestionCard
             question={question}
             selected={answers[question.id]}
+            busy={saving || submitting}
             choose={(optionId) => void save({ questionId: question.id, optionId })}
           />
         </Animated.View>
-        {saved ? (
-          <View style={styles.statusLine}>
-            <Icon name="checkmark-circle" size={16} color={colors.green} />
-            <AppText variant="small" color={colors.green} accessibilityLiveRegion="polite">
-              {ta.saved}
-            </AppText>
-          </View>
-        ) : null}
+        {saved && <Notice tone="mint">{ta.saved}</Notice>}
         {error && modal !== 'submit' ? <Notice alert>{error}</Notice> : null}
         {quiz.demo ? <DemoNotice /> : null}
       </ScreenContainer>
@@ -248,7 +243,3 @@ function QuizRun({ initial }: { initial: Attempt }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  statusLine: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
-});

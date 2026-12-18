@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import { AppText, Icon, ui } from './primitives';
 
 export function AnswerOption({ text, letter, selected, choose, disabled }: {
@@ -25,7 +25,7 @@ export function AnswerOption({ text, letter, selected, choose, disabled }: {
       <AppText style={ui.grow} color={selected ? colors.primaryDark : colors.textStrong}>{text}</AppText>
       <Icon
         name={selected ? 'checkmark-circle' : 'ellipse-outline'}
-        size={21}
+        size={size.icon}
         color={selected ? colors.primary : colors.muted}
       />
     </Pressable>
@@ -34,15 +34,15 @@ export function AnswerOption({ text, letter, selected, choose, disabled }: {
 
 const styles = StyleSheet.create({
   option: {
-    minHeight: 55, paddingHorizontal: 11, paddingVertical: 8, gap: 11, alignItems: 'center',
-    flexDirection: 'row', backgroundColor: colors.input, borderWidth: 1,
+    minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.md, alignItems: 'center',
+    flexDirection: 'row', backgroundColor: colors.paper, borderWidth: 1,
     borderColor: colors.lineStrong, borderRadius: radius.control,
   },
   selected: { backgroundColor: colors.mint, borderColor: colors.primary },
-  pressed: { opacity: 0.8 },
+  pressed: { backgroundColor: colors.sage },
   letter: {
-    minWidth: 32, minHeight: 32, paddingHorizontal: 4, justifyContent: 'center', alignItems: 'center',
-    borderRadius: 9, backgroundColor: colors.sage,
+    minWidth: 32, minHeight: 32, paddingHorizontal: space.xs, justifyContent: 'center', alignItems: 'center',
+    borderRadius: radius.small, backgroundColor: colors.input,
   },
   letterSelected: { backgroundColor: colors.primaryDark },
 });

@@ -3,9 +3,9 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Icon, type IconName } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 
-function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
+function tab(title: string, activeIcon: IconName, inactiveIcon: IconName, compact: boolean) {
   return {
     title,
     tabBarAccessibilityLabel: title,
@@ -14,7 +14,7 @@ function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
         <Icon
           name={focused ? activeIcon : inactiveIcon}
           color={focused ? colors.primaryDark : colors.textStrong}
-          size={21}
+          size={size.icon}
         />
       </View>
     ),
@@ -22,8 +22,8 @@ function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
       <AppText
         color={focused ? colors.primaryDark : colors.muted}
         variant="small"
-        style={[styles.label, focused && styles.labelActive]}
-        numberOfLines={1}
+        style={[styles.label, compact && styles.compactLabel, focused && styles.labelActive]}
+        numberOfLines={2}
       >
         {title}
       </AppText>
@@ -32,9 +32,10 @@ function tab(title: string, activeIcon: IconName, inactiveIcon: IconName) {
 }
 
 export default function PrimaryTabs() {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
-  const bottomPad = Math.max(bottom, 6);
+  const bottomPad = Math.max(bottom, space.sm);
+  const compact = width < 360;
 
   return (
     <Tabs
@@ -48,29 +49,24 @@ export default function PrimaryTabs() {
         tabBarStyle: {
           backgroundColor: colors.paper,
           borderColor: colors.line,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderRadius: 30,
-          marginHorizontal: 14,
-          marginBottom: 8,
-          boxShadow: '0 5px 18px #15151814',
-          height: 68 + bottomPad + Math.max(0, fontScale - 1) * 24,
-          paddingTop: 4,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          height: 68 + bottomPad + Math.max(0, fontScale - 1) * space.section,
+          paddingTop: space.xs,
           paddingBottom: bottomPad,
-          paddingHorizontal: 8,
         },
       }}
     >
-      <Tabs.Screen name="index" options={tab(ta.home, 'home', 'home-outline')} />
-      <Tabs.Screen name="practice" options={tab(ta.practiceTab, 'clipboard', 'clipboard-outline')} />
-      <Tabs.Screen name="recordings" options={tab(ta.videosTab, 'videocam', 'videocam-outline')} />
-      <Tabs.Screen name="about" options={tab(ta.aboutTab, 'information-circle', 'information-circle-outline')} />
+      <Tabs.Screen name="index" options={tab(ta.home, 'home', 'home-outline', compact)} />
+      <Tabs.Screen name="practice" options={tab(ta.practiceTab, 'clipboard', 'clipboard-outline', compact)} />
+      <Tabs.Screen name="recordings" options={tab(ta.videosTab, 'videocam', 'videocam-outline', compact)} />
+      <Tabs.Screen name="about" options={tab(ta.aboutTab, 'information-circle', 'information-circle-outline', compact)} />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
   iconPill: {
-    width: 54,
+    width: size.touch,
     height: 28,
     alignItems: 'center',
     justifyContent: 'center',
@@ -79,12 +75,16 @@ const styles = StyleSheet.create({
   activeIconPill: { backgroundColor: colors.sage },
   label: {
     textAlign: 'center',
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 16,
+    // Use the tab item's horizontal padding for labels at larger browser text sizes.
+    alignSelf: 'stretch',
+    marginHorizontal: -space.xs,
     fontWeight: '500',
     flexShrink: 0,
   },
   labelActive: {
-    fontWeight: '700',
+    fontWeight: '600',
   },
+  compactLabel: { fontSize: 11 },
 });

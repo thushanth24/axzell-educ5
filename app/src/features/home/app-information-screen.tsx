@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, Panel } from '@/components/ui/primitives';
+import { AppText, IconTile, Panel, ui } from '@/components/ui/primitives';
+import { colors, space } from '@/constants/theme';
 import { ta } from '@/constants/tamil';
 import { privacySections, readSupportEmail, supportSections } from '../../../../shared/app-information';
 import { useStudentSession } from '@/features/auth/student-session-provider';
@@ -16,16 +18,27 @@ export function AppInformationScreen({ privacy }: { privacy?: boolean }) {
       if (router.canGoBack()) router.back();
       else router.replace(profile ? '/' : '/login');
     }}>
-      {sections.map(({ title, body }) => (
-        <Panel key={title}>
-          <AppText variant="heading" accessibilityRole="header">{title}</AppText>
-          <AppText>{body}</AppText>
-        </Panel>
-      ))}
-      <Panel>
-        <AppText variant="heading" accessibilityRole="header">{ta.contact}</AppText>
-        <AppText selectable>{email}</AppText>
+      <Panel style={styles.article}>
+        {sections.map(({ title, body }, index) => (
+          <View key={title} style={[styles.section, index > 0 && styles.divider]}>
+            <AppText variant="heading" accessibilityRole="header" color={colors.textStrong}>{title}</AppText>
+            <AppText>{body}</AppText>
+          </View>
+        ))}
+      </Panel>
+      <Panel style={ui.row}>
+        <IconTile name="mail-outline" />
+        <View style={ui.grow}>
+          <AppText variant="label" accessibilityRole="header">{ta.contact}</AppText>
+          <AppText variant="small" color={colors.primaryDark} selectable>{email}</AppText>
+        </View>
       </Panel>
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  article: { gap: 0, padding: 0 },
+  section: { padding: space.lg, gap: space.sm },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+});

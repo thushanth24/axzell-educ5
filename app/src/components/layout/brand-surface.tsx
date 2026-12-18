@@ -1,13 +1,12 @@
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 
-export function BrandSurface({ children, style, tone = 'forest' }: PropsWithChildren<{
+export function BrandSurface({ children, style }: PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
-  tone?: 'forest' | 'teal';
 }>) {
   return (
-    <View style={[styles.surface, tone === 'teal' && styles.teal, style]}>
+    <View style={[styles.surface, style]}>
       {children}
     </View>
   );
@@ -16,12 +15,9 @@ export function BrandSurface({ children, style, tone = 'forest' }: PropsWithChil
 const styles = StyleSheet.create({
   surface: {
     backgroundColor: colors.forest,
-    borderColor: colors.forestLine,
-    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.hero,
     overflow: 'hidden',
-    padding: 20,
-    gap: 12,
+    padding: space.xl,
+    gap: space.lg,
   },
-  teal: { backgroundColor: colors.teal, borderColor: '#538080' },
 });

@@ -3,7 +3,7 @@ import { Overlay } from '@/components/ui/overlay';
 import { AppText, Button, Icon, Notice, ui } from '@/components/ui/primitives';
 import { QuestionGrid } from '@/components/ui/question-grid';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, space } from '@/constants/theme';
 import type { Attempt } from '@/types/education';
 
 export function QuestionNavigator({
@@ -117,7 +117,7 @@ export function SubmitConfirmationModal({
 }
 
 const styles = StyleSheet.create({
-  navRow: { flexDirection: 'row', gap: 10 },
+  navRow: { flexDirection: 'row', gap: space.sm },
   prevBtn: { flex: 1, minWidth: 0 },
   nextBtn: { flex: 1.35, minWidth: 0 },
 });

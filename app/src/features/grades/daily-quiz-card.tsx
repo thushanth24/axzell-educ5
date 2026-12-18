@@ -1,12 +1,12 @@
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { AppText, Button, DemoNotice, Icon, IconTile, Panel, ui } from '@/components/ui/primitives';
+import { StyleSheet, View } from 'react-native';
+import { BrandSurface } from '@/components/layout/brand-surface';
+import { AppText, Button, DemoNotice, Icon, ui } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { EmptyState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import type { Attempt } from '@/types/education';
 import { formatQuizDate } from '@/utils/date';
-
-const practiceArt: number = require('../../../assets/images/practice-art.webp');
 
 export function DailyQuizCard({ date, attempt, open, retry }: {
   date: string;
@@ -14,72 +14,63 @@ export function DailyQuizCard({ date, attempt, open, retry }: {
   open: () => void;
   retry?: () => void;
 }) {
-  const { width, fontScale } = useWindowDimensions();
-  const completed = attempt?.status === 'completed';
-  const inProgress = attempt?.status === 'in-progress';
-  const answered = attempt ? Object.keys(attempt.answers).length : 0;
-  const total = attempt?.quiz.questions.length ?? 0;
-  const status = !attempt ? ta.unavailable : completed ? ta.completed : inProgress ? ta.inProgress : ta.available;
-  const showIllustration = !!attempt && !completed && width / fontScale >= 350;
+  if (!attempt) {
+    return (
+      <EmptyState icon="calendar-outline" message={ta.unavailable}
+        detail={`${formatQuizDate(date)}\n${ta.unavailableHelp}`} label={ta.retry} action={retry} />
+    );
+  }
+
+  const completed = attempt.status === 'completed';
+  const inProgress = attempt.status === 'in-progress';
+  const answered = Object.keys(attempt.answers).length;
+  const total = attempt.quiz.questions.length;
+  const status = completed ? ta.completed : inProgress ? ta.inProgress : ta.available;
 
   return (
     <>
-      <Panel style={styles.card}>
-        <View style={[styles.overview, !!attempt && !completed && styles.featured]}>
-          <View style={styles.date}>
-            <Icon name="calendar-outline" size={16} color={colors.primaryDark} />
-            <AppText variant="small" color={colors.primaryDark} style={ui.grow}>{formatQuizDate(date)}</AppText>
+      <BrandSurface>
+        <View style={ui.row}>
+          <View style={styles.symbol}>
+            <Icon name={completed ? 'trophy-outline' : 'book-outline'} color={colors.goldLight} />
           </View>
-          <View style={styles.summary}>
-            <View style={[ui.grow, ui.stackSmall]}>
-              {!showIllustration ? (
-                <IconTile
-                  name={completed ? 'trophy-outline' : attempt ? 'book-outline' : 'calendar-outline'}
-                  tone={completed ? 'yellow' : 'sage'}
-                />
-              ) : null}
-              <AppText accessibilityRole="header" variant="title" color={colors.textStrong}>{status}</AppText>
-              {!attempt ? <AppText color={colors.muted}>{ta.unavailableHelp}</AppText> : null}
-              {attempt && !completed && !inProgress ? (
-                <AppText color={colors.muted}>{ta.quizDetails(total)}</AppText>
-              ) : null}
-            </View>
-            {showIllustration ? <Image source={practiceArt} resizeMode="contain" accessible={false} style={styles.art} /> : null}
+          <View style={ui.grow}>
+            <AppText variant="label" color={colors.onForest}>{formatQuizDate(date)}</AppText>
           </View>
         </View>
-        {attempt || retry ? (
-          <View style={styles.actions}>
-            {inProgress ? (
-              <View style={ui.stackSmall}>
-                <View style={styles.progressRow}>
-                  <AppText variant="small" color={colors.muted}>{ta.answered}</AppText>
-                  <AppText variant="label" color={colors.primaryDark}>{answered} / {total}</AppText>
-                </View>
-                <ProgressBar value={answered} total={total} label={ta.answered} />
-              </View>
-            ) : completed && attempt.result ? (
-              <AppText variant="heading" color={colors.primaryDark}>{ta.points} · {attempt.result.correct} / {total}</AppText>
-            ) : null}
-            {attempt ? (
-              <Button onPress={open} label={completed ? ta.viewResult : inProgress ? ta.resume : ta.start} />
-            ) : retry ? (
-              <Button variant="secondary" onPress={retry} icon="refresh-outline" label={ta.retry} />
-            ) : null}
+
+        <View style={styles.details}>
+          <AppText variant="title" accessibilityRole="header" color={colors.white}>{status}</AppText>
+          {completed && attempt.result ? (
+            <AppText variant="label" color={colors.goldLight}>{ta.points} · {attempt.result.correct} / {total}</AppText>
+          ) : (
+            <AppText color={colors.onForest}>{ta.quizDetails(total)}</AppText>
+          )}
+        </View>
+
+        {inProgress && (
+          <View style={styles.details}>
+            <View style={styles.progressRow}>
+              <AppText variant="small" color={colors.onForest}>{ta.answered}</AppText>
+              <AppText variant="label" color={colors.white}>{answered} / {total}</AppText>
+            </View>
+            <ProgressBar value={answered} total={total} label={ta.answered} gold />
           </View>
-        ) : null}
-      </Panel>
-      {attempt?.quiz.demo ? <DemoNotice /> : null}
+        )}
+
+        <Button variant="inverse" label={completed ? ta.viewResult : inProgress ? ta.resume : ta.start}
+          icon="arrow-forward" iconPosition="end" onPress={open} />
+      </BrandSurface>
+      {attempt.quiz.demo && <DemoNotice />}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  date: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  card: { gap: 0, padding: 0, borderRadius: radius.hero, overflow: 'hidden' },
-  overview: { gap: 16, padding: 20 },
-  featured: { backgroundColor: colors.sage },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  art: { width: '38%', maxWidth: 158, height: 104 },
-  actions: { gap: 14, padding: 16, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  symbol: {
+    width: size.touch, height: size.touch, borderRadius: radius.icon, backgroundColor: colors.forestLight,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  details: { gap: space.xs },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
 });

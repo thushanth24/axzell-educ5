@@ -1,7 +1,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
-import { colors } from '@/constants/theme';
+import { colors, radius, size } from '@/constants/theme';
 import { AppText, IconTile, Panel, ui } from './primitives';
 
 export function TeacherIntroduction() {
@@ -26,5 +26,5 @@ export function TeacherIntroduction() {
 }
 
 const styles = StyleSheet.create({
-  photo: { width: 48, height: 48, borderRadius: 12 },
+  photo: { width: size.touch, height: size.touch, borderRadius: radius.icon },
 });

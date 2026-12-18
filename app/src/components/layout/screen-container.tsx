@@ -2,7 +2,7 @@ import { useIsFocused } from 'expo-router';
 import type { ComponentProps, ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, contentWidth } from '@/constants/theme';
+import { colors, contentWidth, space } from '@/constants/theme';
 import { AppHeader } from './app-header';
 import { NativeTabInsets } from './native-tab-insets';
 
@@ -70,8 +70,8 @@ export function ScreenContainer({
 }
 
 export const screenStyles = StyleSheet.create({
-  content: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', padding: 20, gap: 20 },
-  toolbarProgress: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 2, paddingBottom: 8 },
+  content: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', padding: space.xl, gap: space.lg },
+  toolbarProgress: { width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: space.xl, paddingBottom: space.sm },
 });
 
 const styles = StyleSheet.create({
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   groupedToolbar: { backgroundColor: colors.page, borderBottomWidth: 0 },
   main: { flex: 1, backgroundColor: colors.page },
   scroll: { flex: 1 },
-  content: { ...screenStyles.content, paddingBottom: 24 },
+  content: { ...screenStyles.content, paddingBottom: space.section },
   footer: {
     backgroundColor: colors.paper,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: contentWidth,
     alignSelf: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.sm,
   },
 });

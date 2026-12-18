@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Modal, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, elevation, motion, radius, space } from '@/constants/theme';
 import { AppText, IconButton, ui } from './primitives';
 
 export function Overlay({
@@ -27,7 +27,7 @@ export function Overlay({
   useEffect(() => {
     let active = true;
     const useNativeDriver = Platform.OS !== 'web';
-    const entrance = Animated.timing(reveal, { toValue: 1, duration: 220, useNativeDriver });
+    const entrance = Animated.timing(reveal, { toValue: 1, duration: motion.transition, useNativeDriver });
     void AccessibilityInfo.isReduceMotionEnabled().catch(() => true).then((reduceMotion) => {
       if (!active) return;
       if (reduceMotion) reveal.setValue(1);
@@ -39,7 +39,7 @@ export function Overlay({
     };
   }, [reveal]);
 
-  const translateY = reveal.interpolate({ inputRange: [0, 1], outputRange: [anchored ? 28 : 8, 0] });
+  const translateY = reveal.interpolate({ inputRange: [0, 1], outputRange: [anchored ? space.lg : space.sm, 0] });
 
   return (
     <Modal
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
+    padding: space.lg,
     backgroundColor: colors.backdrop,
   },
   dialog: {
@@ -84,17 +84,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radius.card,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
+    borderColor: colors.line,
     overflow: 'hidden',
+    boxShadow: elevation.dialog,
   },
   wide: { maxWidth: 720 },
-  sheetBackdrop: { justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 8 },
+  sheetBackdrop: { justifyContent: 'flex-end', paddingHorizontal: space.sm, paddingBottom: space.sm },
   sheet: { maxWidth: 560, borderRadius: radius.hero },
   header: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
+    borderColor: colors.line,
   },
-  content: { padding: 16, gap: 12 },
+  content: { padding: space.lg, gap: space.md },
 });

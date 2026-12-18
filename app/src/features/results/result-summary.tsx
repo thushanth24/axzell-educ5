@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { BrandSurface } from '@/components/layout/brand-surface';
-import { AppText, Icon, ui, type IconName } from '@/components/ui/primitives';
+import { AppText, Icon, Panel, ui, type IconName } from '@/components/ui/primitives';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import type { AnswerStatus, Attempt } from '@/types/education';
 import { formatQuizDate } from '@/utils/date';
 
@@ -47,7 +47,7 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
         <View style={ui.row}>
           <View style={styles.trophy}><Icon name="trophy-outline" size={23} color={colors.goldLight} /></View>
           <View style={ui.grow}>
-            <AppText variant="heading" accessibilityRole="header" color={colors.white}>{ta.results}</AppText>
+            <AppText variant="label" color={colors.white}>{ta.points}</AppText>
             <AppText variant="small" color={colors.onForest}>
               {ta.grade(quiz.grade)} · {formatQuizDate(quiz.quizDate)}
             </AppText>
@@ -67,11 +67,11 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
         </AppText>
       </BrandSurface>
 
-      <View style={styles.statsBar}>
+      <Panel style={styles.statsBar}>
         {statuses.map((status) => {
-          const { icon, label, color, tint, border } = answerStates[status];
+          const { icon, label, color } = answerStates[status];
           return (
-            <View key={status} style={[styles.statCell, { backgroundColor: tint, borderColor: border }]}>
+            <View key={status} style={styles.statCell}>
               <View style={styles.statTop}>
                 <Icon name={icon} color={color} size={15} />
                 <AppText variant="heading" color={color}>
@@ -84,28 +84,27 @@ export function ResultSummary({ attempt }: { attempt: Attempt }) {
             </View>
           );
         })}
-      </View>
+      </Panel>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  summary: { gap: 10 },
+  summary: { gap: space.lg },
   trophy: {
-    width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.icon,
-    backgroundColor: colors.forestLight, borderWidth: 1, borderColor: colors.forestLine,
+    width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.icon,
+    backgroundColor: colors.forestLight,
   },
-  score: { fontSize: 34, lineHeight: 44, fontVariant: ['tabular-nums'] },
-  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  score: { fontSize: 36, lineHeight: 44, fontVariant: ['tabular-nums'] },
+  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   percent: {
     borderColor: colors.forestLine, borderWidth: 1, backgroundColor: colors.forestLight,
-    borderRadius: radius.pill, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5,
+    borderRadius: radius.pill, overflow: 'hidden', paddingHorizontal: space.md, paddingVertical: space.xs,
   },
-  statsBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  statsBar: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, padding: space.sm },
   statCell: {
-    flexGrow: 1, flexBasis: 87, paddingHorizontal: 5, paddingVertical: 10, gap: 3, alignItems: 'center',
-    borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth,
+    flexGrow: 1, flexBasis: 88, paddingHorizontal: space.xs, paddingVertical: space.sm, gap: space.xs, alignItems: 'center',
   },
-  statTop: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statLabel: { fontSize: 11, lineHeight: 15, textAlign: 'center' },
+  statTop: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  statLabel: { textAlign: 'center' },
 });

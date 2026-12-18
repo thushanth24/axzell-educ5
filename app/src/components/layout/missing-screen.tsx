@@ -5,7 +5,7 @@ import { ta } from '@/constants/tamil';
 
 export function MissingScreen() {
   const router = useRouter();
-  return <ScreenContainer title={ta.notFound}>
-    <EmptyState message={ta.notFound} label={ta.backHome} action={() => router.replace('/')} />
+  return <ScreenContainer>
+    <EmptyState message={ta.notFound} icon="compass-outline" label={ta.backHome} action={() => router.replace('/')} />
   </ScreenContainer>;
 }

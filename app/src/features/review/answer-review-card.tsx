@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Icon, Panel, ui } from '@/components/ui/primitives';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 import { QuestionImage } from '@/features/quiz/question-image';
 import { answerStates } from '@/features/results/result-summary';
 import { VideoExplanation } from '@/features/video/video-explanation';
@@ -99,39 +99,39 @@ export const AnswerReviewCard = memo(function AnswerReviewCard({
 });
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm },
   chip: {
     maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    gap: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
   chipText: { flexShrink: 1 },
   box: {
-    padding: 9,
+    padding: space.sm,
     borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.page,
+    backgroundColor: colors.paper,
   },
   letter: {
     minWidth: 28,
     minHeight: 28,
-    paddingHorizontal: 6,
-    borderRadius: 8,
-    backgroundColor: colors.white,
+    paddingHorizontal: space.xs,
+    borderRadius: radius.small,
+    backgroundColor: colors.input,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.lineStrong,
   },
-  correctBadge: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  correctBadge: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   explanation: {
-    padding: 12,
+    padding: space.md,
     borderRadius: radius.control,
     backgroundColor: colors.yellow,
     borderStartWidth: 3,

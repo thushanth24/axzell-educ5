@@ -9,7 +9,7 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 import { LaunchAnimation } from '@/components/layout/launch-animation';
 import { ErrorState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, font } from '@/constants/theme';
+import { colors, font, space } from '@/constants/theme';
 import { StudentSessionProvider, useStudentSession } from '@/features/auth/student-session-provider';
 
 if (Platform.OS !== 'web') void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -63,13 +63,13 @@ function AppNavigator() {
           </Stack>
         )}
       </View>}
-      {showLaunch && <LaunchAnimation ready={ready} fontsLoaded={loaded} onFinish={finishLaunch} />}
-      <StatusBar style={showLaunch ? 'light' : 'dark'} />
+      {showLaunch && <LaunchAnimation ready={ready} onFinish={finishLaunch} />}
+      <StatusBar style="dark" />
     </View>
   </SafeAreaProvider>;
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.page },
-  fallback: { flex: 1, justifyContent: 'center', backgroundColor: colors.page, padding: 16 },
+  fallback: { flex: 1, justifyContent: 'center', backgroundColor: colors.page, padding: space.lg },
 });

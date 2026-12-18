@@ -39,3 +39,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Mobile design system
+
+- Read [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) before creating or changing a screen. Use the shared tokens in `src/constants/theme.ts` and existing UI components. Add reusable variants only for a real use case.
+- Use `ScreenContainer` or `ScreenFrame`, with native safe areas and an appropriate scroll container. Keep bottom tabs for primary destinations. Use pushed screens and focused overlays for tasks.
+- Keep the primary action apparent, support Tamil and system font scaling, and use the 4-unit spacing grid. Allow wrapping for long labels, preserve a 48-unit touch target, and communicate states with labels or icons alongside color.
+- Use the existing brand assets and a single icon family for controls. Use shared loading, empty, error, and saved states. Respect Reduce Motion and keep startup free of decorative delays.
+- Check the actual screens on small and large viewports, including text growth, keyboard and scroll behavior, navigation, and relevant error states. Keep fixture accounts and data outside application code. Record which checks ran in a native build, emulator, device, or Expo browser preview.

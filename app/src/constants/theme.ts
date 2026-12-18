@@ -1,42 +1,54 @@
 export const colors = {
-  page: '#f2f2f7',
-  paper: '#ffffff',
-  white: '#ffffff',
-  text: '#242725',
-  textStrong: '#171a18',
-  muted: '#5b625e',
-  primary: '#176748',
-  primaryBright: '#198754',
-  primaryDark: '#0e4f31',
-  sage: '#e8f4ee',
-  input: '#f4f4f8',
-  line: '#dedee6',
-  lineStrong: '#d1d1db',
-  forest: '#0f2d23',
-  forestLight: '#1b4638',
-  forestLine: '#507564',
-  teal: '#124750',
-  onForest: '#d4e9df',
-  gold: '#f6c445',
-  goldLine: '#d8a634',
-  goldLight: '#f8dc91',
-  activeLine: '#146c43',
-  green: '#146c43',
-  mint: '#e8f6ee',
-  greenLine: '#a7dfc0',
-  red: '#b42333',
-  rose: '#fef2f2',
-  redLine: '#f3c1c7',
-  yellow: '#fff8e6',
-  yellowText: '#6f480a',
-  yellowLine: '#f0d693',
-  backdrop: 'rgba(20, 20, 24, 0.46)',
+  page: '#F4F5EF',
+  paper: '#FFFFFF',
+  white: '#FFFFFF',
+  text: '#28362E',
+  textStrong: '#16271E',
+  muted: '#526258',
+  primary: '#196044',
+  primaryDark: '#104831',
+  sage: '#E7F0E7',
+  input: '#F6F7F1',
+  line: '#DDE4DA',
+  lineStrong: '#798B80',
+  focus: '#A37428',
+  forest: '#13382A',
+  forestLight: '#24523E',
+  forestLine: '#577F69',
+  onForest: '#DFEDE1',
+  gold: '#EDC36A',
+  goldLine: '#C19239',
+  goldLight: '#F3D392',
+  green: '#216044',
+  mint: '#E7F4E9',
+  greenLine: '#B0D5BD',
+  red: '#A12437',
+  rose: '#FCEEF0',
+  redLine: '#E7B9C1',
+  yellow: '#FBF3DF',
+  yellowText: '#684610',
+  yellowLine: '#E6CD98',
+  backdrop: 'rgba(13, 31, 22, 0.54)',
 } as const;
 
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, section: 32, wide: 40 } as const;
+export const radius = { small: 8, icon: 12, control: 12, card: 16, hero: 20, pill: 999 } as const;
+export const size = { touch: 48, button: 52, icon: 20, iconSmall: 16, tile: 40 } as const;
+export const motion = { transition: 180, progress: 220 } as const;
+export const elevation = { dialog: '0 12px 32px rgba(13, 31, 22, 0.18)' } as const;
+
 export const font = { regular: 'TamilRegular', medium: 'TamilMedium', bold: 'TamilBold' } as const;
-export const radius = { card: 16, hero: 28, control: 14, icon: 10, pill: 999 } as const;
-export const contentWidth = 680;
+export const typography = {
+  small: { size: 13, line: 20, tamilLine: 22, weight: '400', tamilFont: font.regular },
+  body: { size: 16, line: 24, tamilLine: 26, weight: '400', tamilFont: font.regular },
+  label: { size: 15, line: 22, tamilLine: 24, weight: '600', tamilFont: font.medium },
+  heading: { size: 20, line: 28, tamilLine: 32, weight: '600', tamilFont: font.bold },
+  title: { size: 24, line: 32, tamilLine: 36, weight: '700', tamilFont: font.bold },
+  hero: { size: 30, line: 38, tamilLine: 44, weight: '700', tamilFont: font.bold },
+} as const;
+
+export const contentWidth = 640;
 export const gradeColors = {
-  4: { tint: '#eaf6ef', ink: '#0e4f31', accent: '#9fd6b7', icon: '#d5efe0' },
-  5: { tint: '#fef7e3', ink: '#684308', accent: '#ebd089', icon: '#fcebbb' },
-};
+  4: { ink: colors.primaryDark, icon: colors.sage },
+  5: { ink: colors.yellowText, icon: colors.yellow },
+} as const;

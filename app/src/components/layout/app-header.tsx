@@ -3,7 +3,7 @@ import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText, IconButton, ui } from '@/components/ui/primitives';
 import { academy } from '@/constants/academy';
 import { ta } from '@/constants/tamil';
-import { colors, contentWidth, radius } from '@/constants/theme';
+import { colors, contentWidth, radius, space, typography } from '@/constants/theme';
 
 const mark: number = require('../../../assets/images/axzell-mark.webp');
 
@@ -43,7 +43,7 @@ export function AppHeader({
         ) : null}
         <View style={ui.grow}>
           <AppText
-            variant={largeTitle ? 'hero' : 'label'}
+            variant={largeTitle ? 'title' : 'label'}
             color={colors.textStrong}
             accessibilityRole="header"
             style={[
@@ -74,13 +74,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 56,
-    gap: 10,
-    paddingHorizontal: 20,
-    paddingVertical: 5,
+    gap: space.sm,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.xs,
   },
-  narrow: { paddingHorizontal: 12, gap: 6 },
-  stacked: { alignItems: 'stretch', flexDirection: 'column', gap: 5 },
-  leading: { flex: 1, minWidth: 0, flexDirection: 'row', gap: 9, alignItems: 'center' },
+  narrow: { paddingHorizontal: space.md, gap: space.xs },
+  stacked: { alignItems: 'stretch', flexDirection: 'column', gap: space.xs },
+  leading: { flex: 1, minWidth: 0, flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   leadingStacked: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   brandMark: {
     width: 36,
@@ -92,12 +92,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderColor: colors.line,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: 4,
+    padding: space.xs,
   },
   logo: { width: '100%', height: '100%', backgroundColor: colors.white },
-  tabTitle: { marginTop: 12, marginBottom: 0 },
-  narrowTabTitle: { fontSize: 26, lineHeight: 33 },
-  brandTitle: { fontSize: 17, lineHeight: 25 },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tabTitle: { marginTop: space.sm },
+  narrowTabTitle: { fontSize: typography.heading.size, lineHeight: typography.heading.line },
+  brandTitle: { fontWeight: '700' },
+  right: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   rightStacked: { alignSelf: 'flex-end' },
 });

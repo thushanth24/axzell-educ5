@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ta } from '@/constants/tamil';
-import { colors, gradeColors, radius } from '@/constants/theme';
+import { colors, gradeColors, radius, size, space } from '@/constants/theme';
 import type { GradeLevel } from '@/types/education';
 import { AppText, Icon, ui } from './primitives';
 
@@ -28,7 +28,7 @@ export function GradeCard({ grade, start, label, selected, disabled }: {
       ]}
     >
       <View style={[styles.tile, { backgroundColor: theme.icon }]}>
-        <Icon name={grade === 4 ? 'book-outline' : 'school-outline'} color={theme.ink} size={24} />
+        <Icon name={grade === 4 ? 'book-outline' : 'school-outline'} color={theme.ink} />
       </View>
       <View style={ui.grow}>
         <AppText variant="label" color={colors.textStrong}>{ta.grade(grade)}</AppText>
@@ -43,9 +43,9 @@ export function GradeCard({ grade, start, label, selected, disabled }: {
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 60, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12,
+    minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md,
   },
-  tile: { width: 36, height: 36, borderRadius: radius.icon, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: size.tile, height: size.tile, borderRadius: radius.icon, alignItems: 'center', justifyContent: 'center' },
   selected: { backgroundColor: colors.sage },
-  pressed: { opacity: 0.65 },
+  pressed: { backgroundColor: colors.input },
 });

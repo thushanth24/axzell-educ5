@@ -6,7 +6,7 @@ import { Overlay } from '@/components/ui/overlay';
 import { AppText, Icon, Notice } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
-import { colors, radius } from '@/constants/theme';
+import { colors, radius, size, space } from '@/constants/theme';
 import { useStudentSession } from '@/features/auth/student-session-provider';
 import { DailyQuizCard } from '@/features/grades/daily-quiz-card';
 import { GradeSelection } from '@/features/grades/grade-selection';
@@ -14,6 +14,7 @@ import { errorMessage } from '@/features/grades/grade-screen';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
 import type { GradeLevel } from '@/types/education';
 import { quizRoute, resultRoute } from '@/utils/routes';
+import { QuizError } from '@/utils/validation';
 import { showNativeGradePicker } from './native-grade-picker';
 
 export function HomeScreen() {
@@ -112,7 +113,8 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
       <AppText accessibilityRole="header" variant="hero" color={colors.textStrong}>{ta.today}</AppText>
       {error ? <Notice alert>{error}</Notice> : null}
       {state.state === 'loading' ? <LoadingState /> : state.state === 'error' ? (
-        <ErrorState message={errorMessage(state.error)} retry={retry} />
+        <ErrorState message={errorMessage(state.error)} retry={retry}
+          offline={state.error instanceof QuizError && state.error.code === 'network'} />
       ) : (
         <DailyQuizCard
           date={state.date}
@@ -127,9 +129,9 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
 
 const styles = StyleSheet.create({
   gradeButton: {
-    minHeight: 44, minWidth: 44, paddingHorizontal: 14, paddingVertical: 8,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: colors.sage, borderRadius: radius.pill,
+    minHeight: size.touch, minWidth: size.touch, paddingHorizontal: space.md, paddingVertical: space.sm,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+    backgroundColor: colors.sage, borderRadius: radius.control,
   },
   gradeLabel: { flexShrink: 1 },
   gradePressed: { opacity: 0.7 },
