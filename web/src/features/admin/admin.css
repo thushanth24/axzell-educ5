@@ -188,6 +188,61 @@
 .admin-two-columns.student-record { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
 .admin-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; font-size: .9rem; }
 
+.admin-recordings-layout { display: grid; grid-template-columns: minmax(13rem, .6fr) minmax(0, 1.4fr); gap: 1.25rem; align-items: start; }
+.admin-recordings-class-nav { display: grid; gap: .9rem; max-height: 24rem; overflow-y: auto; margin-bottom: 1rem; padding: .2rem; }
+.admin-recordings-class-nav h3 { margin: 0 0 .3rem; padding-inline: .65rem; color: var(--admin-muted); font-size: .85rem; }
+.admin-recordings-class-nav ul, .admin-recordings-library ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.admin-recordings-class-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .55rem .65rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: var(--admin-ink);
+}
+.admin-recordings-class-nav a:hover { background: var(--admin-surface); }
+.admin-recordings-class-nav a[aria-current] { border-color: #c4dfcb; background: #e6f4e9; color: var(--admin-accent); }
+.admin-recordings-class-nav a svg, .admin-recordings-new-class svg { flex-shrink: 0; }
+.admin-recordings-class-nav small, .admin-recordings-library time { display: block; color: var(--admin-muted); font-size: .85rem; }
+.admin-recordings-class-nav strong, .admin-recordings-library strong, .admin-recordings-class-heading h2 { overflow-wrap: anywhere; }
+.admin-recordings-new-class { border: 1px solid var(--admin-border); border-radius: .6rem; background: var(--admin-surface); }
+.admin-recordings-new-class summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem .75rem;
+  cursor: pointer;
+  color: var(--admin-accent);
+  font-weight: 700;
+}
+.admin-recordings-new-class summary::-webkit-details-marker { display: none; }
+.admin-recordings-chevron { margin-inline-start: auto; }
+.admin-recordings-new-class[open] .admin-recordings-chevron { transform: rotate(180deg); }
+.admin-recordings-new-class form { padding: 0 .75rem .75rem; }
+.admin-recordings-workspace { scroll-margin-block-start: 1rem; }
+.admin-recordings-class-heading { display: flex; gap: .75rem; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--admin-border); }
+.admin-recordings-class-heading .admin-icon { flex-shrink: 0; }
+.admin-recordings-class-heading h2 { margin: .25rem 0 0; font-size: clamp(1.3rem, 2.6vw, 1.75rem); }
+.admin-recordings-workspace > .admin-muted { margin: 1rem 0 0; }
+.admin-recordings-form, .admin-recordings-library { margin-top: 1.15rem; }
+.admin-recordings-form h3, .admin-recordings-library h3 { margin: 0 0 .75rem; }
+.admin-recordings-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9.5rem, .45fr); gap: .75rem; }
+.admin-recordings-library { padding-top: 1rem; border-top: 1px solid var(--admin-border); }
+.admin-recordings-library .admin-muted { margin-bottom: 0; }
+.admin-recordings-library li { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .65rem 0; }
+.admin-recordings-library li + li { border-top: 1px solid var(--admin-border); }
+.admin-recordings-library li > div { min-width: 0; }
+.admin-recordings-library a { flex-shrink: 0; min-height: 2.35rem; padding: .3rem .6rem; }
+@media (max-width: 1000px) {
+  .admin-recordings-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .admin-recordings-class-nav { max-height: 15rem; }
+}
+@media (max-width: 520px) {
+  .admin-recordings-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
 .admin label { display: grid; gap: .28rem; align-content: start; font-size: .9rem; font-weight: 700; }
 .admin label small { color: var(--admin-muted); font-weight: 400; }
 .admin input:not([type="checkbox"]), .admin select, .admin textarea { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid #bdcec2; border-radius: .5rem; background: #fff; color: var(--admin-ink); font: 400 1rem/1.5 var(--font-sans); }

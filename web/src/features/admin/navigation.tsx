@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import {
   BarChart3, BellRing, CalendarDays, CheckCircle2, CheckSquare, ChevronDown,
   ClipboardList, Cpu, FileUp, FolderTree, LayoutDashboard, LibraryBig, Menu, Settings2, Sparkles,
-  Users, Wrench, X,
+  Users, Video, Wrench, X,
 } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,6 +31,7 @@ const categories: NavCategory[] = [
     label: "Workspace",
     items: [
       { href: "/admin/students", label: "Students", Icon: Users },
+      { href: "/admin/class-recordings", label: "Class recordings", Icon: Video },
       { href: "/admin/quizzes", label: "Scholarship quizzes", Icon: ClipboardList },
     ],
   },

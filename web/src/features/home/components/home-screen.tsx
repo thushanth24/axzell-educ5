@@ -1,4 +1,4 @@
-﻿import { ArrowRight, ArrowUpRight, BookOpenCheck, ChartNoAxesColumnIncreasing, MessageCircle, UserRound } from "lucide-react";
+﻿import { ArrowRight, ArrowUpRight, BookOpenCheck, ChartNoAxesColumnIncreasing, MessageCircle, UserRound, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
@@ -7,6 +7,7 @@ import { gradePath } from "@/constants/grades";
 import type { GradeLevel } from "@/types/education";
 
 const dashboardLinks = [
+  { href: "/dashboard/recordings", title: "Class recordings", icon: Video },
   { href: "/dashboard/results", title: "Past results", icon: ChartNoAxesColumnIncreasing },
   { href: "#whatsapp-groups-title", title: "WhatsApp groups", icon: MessageCircle },
   { href: "/dashboard/account", title: "Your account", icon: UserRound },

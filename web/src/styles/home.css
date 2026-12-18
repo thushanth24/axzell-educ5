@@ -289,7 +289,14 @@
 .member-grade-text strong { font-size: 1.7rem; }
 .member-grade-text span { color: #54715c; }
 .member-home .how-section, .member-home .whatsapp-groups { margin-block: 0; }
-.member-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.member-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.class-recordings .panel { padding: clamp(1rem, 3vw, 1.5rem); }
+.class-recordings .panel > :last-child { margin-bottom: 0; }
+.class-recording-list { list-style: none; margin: 0; padding: 0; }
+.class-recording-list > li { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.class-recording-list time { display: block; color: var(--muted); text-align: center; }
+.class-recording-list .video-explanation { margin-top: .25rem; justify-items: center; text-align: center; }
+.class-recording-list .video-frame { width: 100%; min-height: 200px; }
 .member-shortcut {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

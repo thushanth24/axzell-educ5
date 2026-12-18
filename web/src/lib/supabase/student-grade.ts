@@ -10,7 +10,7 @@ export async function selectedStudentGrade() {
   return parseGrade((await headers()).get(studentGradeHeader));
 }
 
-export async function studentServerClient() {
+export async function studentServerClient(writable = true) {
   const config = adminSupabaseConfig();
   if (!config) return null;
   const jar = await cookies();
@@ -19,7 +19,7 @@ export async function studentServerClient() {
     cookies: {
       getAll: () => jar.getAll(),
       setAll(entries) {
-        for (const { name, value, options } of entries) jar.set(name, value, options);
+        if (writable) for (const { name, value, options } of entries) jar.set(name, value, options);
       },
     },
   });

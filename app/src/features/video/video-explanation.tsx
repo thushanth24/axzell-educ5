@@ -15,7 +15,7 @@ export function VideoExplanation({ id, watch }: { id: string | null; watch: (key
   </View>;
 }
 
-export function VideoModal({ id, close }: { id: string; close: () => void }) {
+export function VideoModal({ id, close, title = ta.video }: { id: string; close: () => void; title?: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function VideoModal({ id, close }: { id: string; close: () => void }) {
     return () => clearTimeout(timer);
   }, [state]);
 
-  return <Overlay title={ta.video} close={close} wide>
+  return <Overlay title={title} close={close} wide>
     {state === 'loading' && <View style={ui.row}>
       <ActivityIndicator color={colors.primary} /><AppText variant="small" color={colors.muted}>{ta.loading}</AppText>
     </View>}

@@ -53,6 +53,7 @@ function AppNavigator() {
             <Stack.Protected guard={session.profile !== null}>
               <Stack.Screen name="(tabs)" options={{ title: ta.home }} />
               <Stack.Screen name="grade/[grade]" options={{ title: ta.practiceTab }} />
+              <Stack.Screen name="recordings" options={{ title: ta.classRecordings }} />
               <Stack.Screen name="quiz/[grade]" options={{ title: ta.gradeFour }} />
               <Stack.Screen name="results/[grade]" options={{ title: ta.results }} />
               <Stack.Screen name="review/[grade]" options={{ title: ta.review }} />
