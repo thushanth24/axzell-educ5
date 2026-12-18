@@ -7,22 +7,27 @@ import { AppText, IconButton, ui } from './primitives';
 
 export function Overlay({
   title,
+  subtitle,
   children,
   close,
   wide,
   sheet,
+  media,
   dismissible = true,
 }: {
   title: string;
+  subtitle?: string;
   children: ReactNode;
   close: () => void;
   wide?: boolean;
   sheet?: boolean;
+  media?: boolean;
   dismissible?: boolean;
 }) {
   const [reveal] = useState(() => new Animated.Value(0));
   const { width } = useWindowDimensions();
   const anchored = sheet && width < 640;
+  const fullMedia = media && (Platform.OS !== 'web' || width < 640);
 
   useEffect(() => {
     let active = true;
@@ -49,18 +54,26 @@ export function Overlay({
       supportedOrientations={['portrait', 'landscape']}
       onRequestClose={dismissible ? close : () => {}}
     >
-      <SafeAreaView style={[styles.backdrop, anchored && styles.sheetBackdrop]}>
+      <SafeAreaView style={[styles.backdrop, anchored && styles.sheetBackdrop, fullMedia && styles.mediaBackdrop]}>
         <Animated.View
           accessibilityViewIsModal
-          style={[styles.dialog, wide && styles.wide, anchored && styles.sheet, { opacity: reveal, transform: [{ translateY }] }]}
+          style={[
+            styles.dialog, wide && styles.wide, anchored && styles.sheet,
+            media && styles.media, fullMedia && styles.fullMedia,
+            { opacity: reveal, transform: [{ translateY }] },
+          ]}
         >
-          <View style={[ui.row, styles.header]}>
-            <AppText accessibilityRole="header" variant="heading" style={ui.grow}>
-              {title}
-            </AppText>
+          <View style={[ui.row, styles.header, media && styles.mediaHeader]}>
+            <View style={ui.grow}>
+              <AppText accessibilityRole="header" variant="heading" color={media ? colors.white : colors.text}>
+                {title}
+              </AppText>
+              {subtitle && <AppText variant="small" color={media ? colors.onForest : colors.muted}>{subtitle}</AppText>}
+            </View>
             {dismissible ? <IconButton label={ta.close} icon="close" onPress={close} /> : null}
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} bounces={false}>
+          <ScrollView keyboardShouldPersistTaps="handled" bounces={false}
+            contentContainerStyle={[styles.content, media && styles.mediaContent, fullMedia && styles.fullMediaContent]}>
             {children}
           </ScrollView>
         </Animated.View>
@@ -89,6 +102,12 @@ const styles = StyleSheet.create({
     boxShadow: elevation.dialog,
   },
   wide: { maxWidth: 720 },
+  mediaBackdrop: { backgroundColor: colors.forest, padding: 0 },
+  media: { maxWidth: 864, backgroundColor: colors.forest, borderColor: colors.forestLine },
+  fullMedia: { flex: 1, maxWidth: '100%', borderRadius: 0, borderWidth: 0, boxShadow: 'none' },
+  mediaHeader: { borderColor: colors.forestLine, paddingHorizontal: space.xl },
+  mediaContent: { padding: space.sm, alignItems: 'center' },
+  fullMediaContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 0, paddingVertical: space.sm },
   sheetBackdrop: { justifyContent: 'flex-end', paddingHorizontal: space.sm, paddingBottom: space.sm },
   sheet: { maxWidth: 560, borderRadius: radius.hero },
   header: {

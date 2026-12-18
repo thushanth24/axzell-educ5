@@ -18,11 +18,17 @@ export function errorMessage(error: unknown) {
 }
 
 export function GradeScreen({ grade }: { grade: GradeLevel }) {
-  const router = useRouter();
   const back = useBack();
+  return <ScreenContainer title={ta.grade(grade)} back={back}>
+    <GradePractice grade={grade} />
+  </ScreenContainer>;
+}
+
+export function GradePractice({ grade }: { grade: GradeLevel }) {
+  const router = useRouter();
   const { state, retry } = useDailyAttempt(grade);
 
-  return <ScreenContainer title={ta.grade(grade)} back={back}>
+  return <>
     {state.state === 'loading' ? <LoadingState /> : state.state === 'error'
       ? <ErrorState message={errorMessage(state.error)} retry={retry}
         offline={state.error instanceof QuizError && state.error.code === 'network'} />
@@ -31,5 +37,5 @@ export function GradeScreen({ grade }: { grade: GradeLevel }) {
           open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />
         <MotivationalMessage date={state.date} />
       </>}
-  </ScreenContainer>;
+  </>;
 }

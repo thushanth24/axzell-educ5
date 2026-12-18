@@ -184,4 +184,12 @@ test('the video adapter only generates a privacy-enabled, non-autoplay player fo
   assert.equal(canNavigate('https://example.com', origin, example), false);
   assert.equal(embedUrl('https://example.com'), null);
   assert.match(playerPage(example, origin), /onError.*send\('error'\)/);
+
+  const watchUrl = embedUrl(example, origin, true);
+  assert.equal(new URL(watchUrl).searchParams.get('autoplay'), '1');
+  assert.equal(canNavigate(watchUrl, origin, example), false);
+  assert.equal(canNavigate(url + '&autoplay=1', origin, example), false);
+  assert.equal(canNavigate(watchUrl, origin, example, true), true);
+  assert.equal(canNavigate(watchUrl.replace(example, 'AbC_12-xYz0'), origin, example, true), false);
+  assert.match(playerPage(example, origin, true), /autoplay=1.*allow="autoplay;/);
 });
