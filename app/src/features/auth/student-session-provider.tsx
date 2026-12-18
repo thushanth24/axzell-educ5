@@ -4,16 +4,18 @@ import { clearMathProfileData } from '@/features/daily-math/math-client';
 import { hasSupabaseSetting } from '@/lib/supabase/client';
 import { clearProfileAttempts } from '@/storage/local-attempts';
 import {
-  clearStudentSession, createStudentProfile, enterExistingProfile, markProfileDeleted, normalizePhone,
+  clearStudentSession, createStudentProfile, enterExistingProfile, markProfileDeleted, markStudentGradeShared, normalizePhone,
   readDeletedProfile, removeStudentProfile, setStudentGrade, type StudentProfile,
 } from '@/storage/student-session';
 import type { GradeLevel } from '@/types/education';
+import { ensureSharedStudentGrade, readSharedStudentGrade, savedStudentName } from './shared-student-profile';
 import { studentAuth, studentClient } from './student-auth-client';
 
 type SessionState = {
   status: 'loading' | 'error' | 'ready';
   profile: StudentProfile | null;
   verifiedPhone: string | null;
+  profileDefaults?: { name: string; grade: GradeLevel | null };
 };
 type StudentSession = SessionState & {
   restore: () => void;
@@ -60,8 +62,22 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
       }
       const verifiedPhone = user?.phone_confirmed_at && user.phone ? normalizePhone(user.phone) : null;
       if (!user || !verifiedPhone) return signedOut;
-      const profile = await enterExistingProfile(user.id, verifiedPhone);
-      return { ...signedOut, verifiedPhone, profile };
+      const cachedProfile = await enterExistingProfile(user.id, verifiedPhone);
+      if (revision.current !== currentRevision) return signedOut;
+      if (cachedProfile) {
+        if (!cachedProfile.sharedGradeSaved) {
+          // Backfill older app profiles without delaying offline practice or changing the web grade.
+          void ensureSharedStudentGrade(studentClient(), user.id, cachedProfile.grade)
+            .then(() => markStudentGradeShared(user.id)).catch(() => {});
+        }
+        return { ...signedOut, verifiedPhone, profile: cachedProfile };
+      }
+
+      const grade = await readSharedStudentGrade(studentClient(), user.id);
+      const name = savedStudentName(user);
+      if (revision.current !== currentRevision) return signedOut;
+      const profile = grade && name ? await createStudentProfile(user.id, verifiedPhone, name, grade) : null;
+      return { ...signedOut, verifiedPhone, profile, profileDefaults: profile ? undefined : { name, grade } };
     }
     return load().then((session) => {
       if (revision.current === currentRevision) setState(session);
@@ -113,6 +129,7 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
   }
 
   async function register(name: string, grade: GradeLevel) {
+    const currentRevision = revision.current;
     const verifiedPhone = state.verifiedPhone;
     if (!verifiedPhone) throw new Error('Phone verification required');
     const { data, error } = await studentAuth().getSession();
@@ -121,10 +138,20 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
     if (!user?.phone_confirmed_at || normalizePhone(user.phone ?? '') !== verifiedPhone) {
       throw new Error('The verified phone changed');
     }
-    const { error: nameError } = await studentAuth().updateUser({ data: { student_name: name } });
+    const existingGrade = await readSharedStudentGrade(studentClient(), user.id);
+    if (revision.current !== currentRevision) throw new Error('The active student changed');
+    const existingName = savedStudentName(user);
+    const profileName = existingGrade && existingName ? existingName : name;
+    const { error: nameError } = profileName !== existingName
+      ? await studentAuth().updateUser({ data: { student_name: profileName } })
+      : { error: null };
     if (nameError) throw nameError;
-    const profile = await createStudentProfile(user.id, verifiedPhone, name, grade);
-    setState((current) => current.verifiedPhone === verifiedPhone ? { ...current, profile } : current);
+    const savedGrade = existingGrade ?? await ensureSharedStudentGrade(studentClient(), user.id, grade);
+    if (revision.current !== currentRevision) throw new Error('The active student changed');
+    const profile = await createStudentProfile(user.id, verifiedPhone, profileName, savedGrade);
+    if (revision.current === currentRevision) {
+      setState((current) => ({ ...current, profile, profileDefaults: undefined }));
+    }
   }
 
   async function changeGrade(grade: GradeLevel) {

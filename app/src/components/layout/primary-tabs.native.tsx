@@ -33,6 +33,13 @@ export default function PrimaryTabs() {
           src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="clipboard-outline" />}
         />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="recordings" disableAutomaticContentInsets={disableAutomaticContentInsets}>
+        <NativeTabs.Trigger.Label>{ta.videosTab}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'video', selected: 'video.fill' }}
+          src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="videocam-outline" />}
+        />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="about" disableAutomaticContentInsets={disableAutomaticContentInsets}>
         <NativeTabs.Trigger.Label>{ta.aboutTab}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

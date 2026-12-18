@@ -9,7 +9,6 @@ import { colors } from '@/constants/theme';
 import { studentClient } from '@/features/auth/student-auth-client';
 import { VideoModal } from '@/features/video/video-explanation';
 import type { GradeLevel } from '@/types/education';
-import { useBack } from '@/utils/routes';
 import {
   classRecordingsSelect, formatRecordingDate, type ClassRecording, type RecordingClass,
 } from '../../../../shared/class-recordings';
@@ -17,7 +16,6 @@ import {
 type RecordingState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; classes: RecordingClass[] };
 
 export function ClassRecordingsScreen({ grade }: { grade: GradeLevel }) {
-  const back = useBack('/');
   const [state, setState] = useState<RecordingState>({ status: 'loading' });
   const [selected, setSelected] = useState<ClassRecording | null>(null);
   const reload = useRef<(() => Promise<void>) | null>(null);
@@ -44,6 +42,7 @@ export function ClassRecordingsScreen({ grade }: { grade: GradeLevel }) {
     return () => {
       active = false;
       reload.current = null;
+      setSelected(null);
     };
   }, [grade]));
 
@@ -53,7 +52,7 @@ export function ClassRecordingsScreen({ grade }: { grade: GradeLevel }) {
   }
 
   return (
-    <ScreenContainer title={ta.classRecordings} subtitle={ta.grade(grade)} back={back}>
+    <ScreenContainer tab title={ta.classRecordings} subtitle={ta.grade(grade)}>
       {state.status === 'loading' ? <LoadingState />
         : state.status === 'error' ? <ErrorState message={ta.classRecordingsError} retry={retry} />
         : !state.classes.length ? <EmptyState message={ta.noRecordingClasses} />

@@ -40,13 +40,13 @@ function isRateLimited(error: unknown) {
 }
 
 export function LoginScreen() {
-  const { requestCode, confirmPhone, register, signOut, verifiedPhone } = useStudentSession();
+  const { requestCode, confirmPhone, register, signOut, verifiedPhone, profileDefaults } = useStudentSession();
   const router = useRouter();
   const [phoneStep, setPhoneStep] = useState<'phone' | 'code'>('phone');
   const step = verifiedPhone ? 'profile' : phoneStep;
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [name, setName] = useState('');
+  const [name, setName] = useState<string>();
   const [grade, setGrade] = useState<GradeLevel>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -60,7 +60,9 @@ export function LoginScreen() {
   const [slide] = useState(() => new Animated.Value(0));
 
   const phoneNumber = normalizePhone(phone);
-  const fullName = name.trim().replace(/\s+/g, ' ');
+  const enteredName = name ?? profileDefaults?.name ?? '';
+  const fullName = enteredName.trim().replace(/\s+/g, ' ');
+  const selectedGrade = profileDefaults?.grade ?? grade;
   const stepIndex = STEPS.indexOf(step);
 
   useEffect(() => {
@@ -154,13 +156,13 @@ export function LoginScreen() {
     if (step === 'phone' && phoneNumber) {
       Keyboard.dismiss();
       setFocusedField(null);
-      setName('');
+      setName(undefined);
       setGrade(undefined);
       await sendCode(phoneNumber);
       return;
     }
     if (step === 'code' && code.length !== OTP_LENGTH) return;
-    if (step === 'profile' && (!fullName || !grade)) return;
+    if (step === 'profile' && (!fullName || !selectedGrade)) return;
 
     Keyboard.dismiss();
     setFocusedField(null);
@@ -170,8 +172,8 @@ export function LoginScreen() {
       if (step === 'code' && phoneNumber) {
         await confirmPhone(phoneNumber, code);
         setPhoneStep('phone');
-      } else if (step === 'profile' && grade) {
-        await register(fullName, grade);
+      } else if (step === 'profile' && selectedGrade) {
+        await register(fullName, selectedGrade);
       }
     } catch (cause) {
       if (step === 'profile') setError(ta.profileStorageError);
@@ -184,7 +186,7 @@ export function LoginScreen() {
     }
   }
 
-  const disabled = step === 'phone' ? !phone.trim() : step === 'code' ? code.length !== OTP_LENGTH : !fullName || !grade;
+  const disabled = step === 'phone' ? !phone.trim() : step === 'code' ? code.length !== OTP_LENGTH : !fullName || !selectedGrade;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -342,12 +344,13 @@ export function LoginScreen() {
                       selectionColor={colors.primary}
                       onFocus={() => setFocusedField('name')}
                       onBlur={() => setFocusedField(null)}
-                      value={name}
+                      value={enteredName}
                       onChangeText={setName}
                     />
                   </View>
                 </View>
-                <GradeSelection selectGrade={setGrade} selectedGrade={grade} disabled={busy} />
+                <GradeSelection selectGrade={setGrade} selectedGrade={selectedGrade}
+                  disabled={busy || !!profileDefaults?.grade} showHeading={!profileDefaults?.grade} />
               </View>
             )}
 

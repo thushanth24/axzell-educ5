@@ -62,6 +62,7 @@ export default function PrimaryTabs() {
     >
       <Tabs.Screen name="index" options={tab(ta.home, 'home', 'home-outline')} />
       <Tabs.Screen name="practice" options={tab(ta.practiceTab, 'clipboard', 'clipboard-outline')} />
+      <Tabs.Screen name="recordings" options={tab(ta.videosTab, 'videocam', 'videocam-outline')} />
       <Tabs.Screen name="about" options={tab(ta.aboutTab, 'information-circle', 'information-circle-outline')} />
     </Tabs>
   );

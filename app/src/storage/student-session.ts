@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GradeLevel } from '@/types/education';
 
-export type StudentProfile = { id: number; userId?: string; phone: string; name: string; grade: GradeLevel };
+export type StudentProfile = {
+  id: number; userId?: string; phone: string; name: string; grade: GradeLevel; sharedGradeSaved?: boolean;
+};
 type DeletedProfile = { id: number; userId: string };
 type StoredSession = {
   profiles: StudentProfile[]; activeId: number | null; nextId?: number; deletedProfile?: DeletedProfile;
@@ -47,15 +49,25 @@ export function enterExistingProfile(userId: string, phone: string) {
 
 export function createStudentProfile(userId: string, phone: string, name: string, grade: GradeLevel) {
   return update((state) => {
-    const existing = state.profiles.find((student) => student.userId === userId);
-    const id = state.nextId ?? Math.max(0, ...state.profiles.map((student) => student.id)) + 1;
-    const profile = existing ?? { id, userId, phone, name, grade };
-    if (!existing) {
+    const index = state.profiles.findIndex((student) => student.userId === userId);
+    const existing = state.profiles[index];
+    const id = existing?.id ?? state.nextId ?? Math.max(0, ...state.profiles.map((student) => student.id)) + 1;
+    const profile = { id, userId, phone, name, grade: existing?.grade ?? grade, sharedGradeSaved: true };
+    if (existing) {
+      state.profiles[index] = profile;
+    } else {
       state.profiles.push(profile);
       state.nextId = id + 1;
     }
     state.activeId = profile.id;
     return profile;
+  });
+}
+
+export function markStudentGradeShared(userId: string) {
+  return update((state) => {
+    const profile = state.profiles.find((student) => student.userId === userId);
+    if (profile) profile.sharedGradeSaved = true;
   });
 }
 

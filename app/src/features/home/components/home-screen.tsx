@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, RefreshControl, StyleSheet } from 'react-native';
 import { ScreenContainer } from '@/components/layout/screen-container';
 import { Overlay } from '@/components/ui/overlay';
-import { AppText, Button, Icon, Notice } from '@/components/ui/primitives';
+import { AppText, Icon, Notice } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { colors, radius } from '@/constants/theme';
@@ -121,7 +121,6 @@ function TodayPractice({ grade, gradeButton, error }: { grade: GradeLevel; grade
           open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))}
         />
       )}
-      <Button label={ta.classRecordings} icon="videocam-outline" variant="secondary" onPress={() => router.push('/recordings')} />
     </ScreenContainer>
   );
 }

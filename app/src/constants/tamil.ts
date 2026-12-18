@@ -83,6 +83,7 @@ export const ta = {
   selectedIncorrect: "உங்கள் விடை தவறு",
   selectedNone: "இந்த வினாவுக்கு விடையளிக்கவில்லை",
   videoError: "காணொளியைத் திறக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
+  videosTab: "Videos",
   classRecordings: "வகுப்புப் பதிவுகள்",
   noRecordingClasses: "இந்தத் தரத்திற்கான வகுப்புகள் இன்னும் சேர்க்கப்படவில்லை.",
   noClassRecordings: "இந்த வகுப்புக்கான பதிவுகள் இன்னும் சேர்க்கப்படவில்லை.",
