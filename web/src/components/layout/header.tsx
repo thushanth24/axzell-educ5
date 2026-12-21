@@ -19,8 +19,8 @@ const navigationIcons = {
 
 const studentLinks = [
   ["/dashboard", "Dashboard"],
-  ["/dashboard/results", "Results"],
-  ["/dashboard/account", "Account"],
+  ["/dashboard/results", ta.results],
+  ["/dashboard/account", ta.account],
 ] as const;
 
 export function Header({ name, logo }: BrandProps) {
@@ -62,7 +62,7 @@ export function Header({ name, logo }: BrandProps) {
           <Brand name={name} logo={logo} onClick={close} />
           {!inStudentArea && (
             <Link className="mobile-login-link" href="/login" onClick={close} aria-current={path === "/login" ? "page" : undefined}>
-              Login
+              {ta.signIn}
             </Link>
           )}
           <button

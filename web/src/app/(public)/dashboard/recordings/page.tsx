@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageContainer } from "@/components/layout/page-container";
+import { ta } from "@/constants/tamil";
 import { loadClassRecordings } from "@/features/class-recordings/data";
 import { VideoExplanation } from "@/features/quiz/video-explanation";
 import { selectedStudentGrade, studentServerClient } from "@/lib/supabase/student-grade";
 import { formatRecordingDate } from "../../../../../../shared/class-recordings";
 
-export const metadata: Metadata = { title: "Class recordings" };
+export const metadata: Metadata = { title: ta.classRecordings };
 
 export default async function ClassRecordingsPage() {
   const grade = await selectedStudentGrade();
@@ -20,8 +21,8 @@ export default async function ClassRecordingsPage() {
     <PageContainer className="member-home class-recordings">
       <header>
         <Link className="text-link" href="/dashboard">Student dashboard</Link>
-        <h1>Class recordings</h1>
-        <p>Grade {grade}</p>
+        <h1>{ta.classRecordings}</h1>
+        <p>{ta.grade(grade)}</p>
       </header>
       {!result || result.error ? <p role="alert">We couldn’t load the class recordings. Refresh to try again.</p>
         : !result.data.length ? <p>No classes are available for Grade {grade} yet.</p>

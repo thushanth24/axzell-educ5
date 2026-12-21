@@ -5,7 +5,7 @@ import { hasSupabaseSetting } from '@/lib/supabase/client';
 import { clearProfileAttempts } from '@/storage/local-attempts';
 import {
   clearStudentSession, createStudentProfile, enterExistingProfile, markProfileDeleted, markStudentGradeShared, normalizePhone,
-  readDeletedProfile, removeStudentProfile, setStudentGrade, type StudentProfile,
+  readDeletedProfile, removeStudentProfile, type StudentProfile,
 } from '@/storage/student-session';
 import type { GradeLevel } from '@/types/education';
 import { ensureSharedStudentGrade, readSharedStudentGrade, savedStudentName } from './shared-student-profile';
@@ -17,14 +17,17 @@ type SessionState = {
   verifiedPhone: string | null;
   profileDefaults?: { name: string; grade: GradeLevel | null };
 };
+export type DeletionChallenge = { id: string; userId: string; phone: string };
+
 type StudentSession = SessionState & {
   restore: () => void;
   requestCode: (phone: string) => Promise<void>;
   confirmPhone: (phone: string, code: string) => Promise<void>;
   register: (name: string, grade: GradeLevel) => Promise<void>;
-  changeGrade: (grade: GradeLevel) => Promise<void>;
   signOut: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
+  requestDeletionCode: () => Promise<DeletionChallenge>;
+  verifyDeletionCode: (challenge: DeletionChallenge, code: string) => Promise<void>;
+  deleteAccount: (challenge: DeletionChallenge) => Promise<void>;
 };
 
 const Context = createContext<StudentSession | null>(null);
@@ -65,11 +68,18 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
       const cachedProfile = await enterExistingProfile(user.id, verifiedPhone);
       if (revision.current !== currentRevision) return signedOut;
       if (cachedProfile) {
-        if (!cachedProfile.sharedGradeSaved) {
-          // Backfill older app profiles without delaying offline practice or changing the web grade.
-          void ensureSharedStudentGrade(studentClient(), user.id, cachedProfile.grade)
-            .then(() => markStudentGradeShared(user.id)).catch(() => {});
-        }
+        // Reconcile legacy cached profiles with the registered grade without delaying offline practice.
+        const sharedGrade = cachedProfile.sharedGradeSaved
+          ? readSharedStudentGrade(studentClient(), user.id)
+          : ensureSharedStudentGrade(studentClient(), user.id, cachedProfile.grade);
+        void sharedGrade.then(async (grade) => {
+          if (!grade || (cachedProfile.sharedGradeSaved && grade === cachedProfile.grade)) return;
+          if (revision.current !== currentRevision) return;
+          const updated = await markStudentGradeShared(user.id, grade);
+          if (updated && revision.current === currentRevision) {
+            setState(current => current.profile?.id === updated.id ? { ...current, profile: updated } : current);
+          }
+        }).catch(() => {});
         return { ...signedOut, verifiedPhone, profile: cachedProfile };
       }
 
@@ -154,31 +164,49 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
     }
   }
 
-  async function changeGrade(grade: GradeLevel) {
-    const id = state.profile?.id;
-    if (!id) return;
-    const profile = await setStudentGrade(id, grade);
-    setState((current) => current.profile?.id === id ? { ...current, profile } : current);
-  }
-
   async function signOut() {
     const { error } = await studentAuth().signOut({ scope: 'local' });
     if (error) throw error;
     await clearStudentSession();
   }
 
-  async function deleteAccount() {
+  async function verifiedDeletionStudent(challenge?: DeletionChallenge) {
     const { profile, verifiedPhone } = state;
     if (!verifiedPhone) throw new Error('Student sign-in required');
     const { data, error: sessionError } = await studentAuth().getSession();
     if (sessionError) throw sessionError;
     const user = data.session?.user;
     if (!user?.phone_confirmed_at || normalizePhone(user.phone ?? '') !== verifiedPhone ||
-      (profile && profile.userId !== user.id)) {
+      (profile && profile.userId !== user.id) ||
+      (challenge && (challenge.userId !== user.id || challenge.phone !== verifiedPhone))) {
       throw new Error('The active student changed');
     }
+    return { user, phone: verifiedPhone };
+  }
 
-    const { error } = await studentClient().rpc('delete_my_student_account', { expected_user_id: user.id });
+  async function requestDeletionCode(): Promise<DeletionChallenge> {
+    const { user, phone } = await verifiedDeletionStudent();
+    const { data: id, error } = await studentClient().rpc('begin_student_account_deletion', { expected_user_id: user.id });
+    if (error) throw error;
+    if (typeof id !== 'string' || !id) throw new Error('Deletion challenge unavailable');
+    const { error: otpError } = await studentAuth().signInWithOtp({ phone, options: { channel: 'sms', shouldCreateUser: false } });
+    if (otpError) throw otpError;
+    return { id, userId: user.id, phone };
+  }
+
+  async function verifyDeletionCode(challenge: DeletionChallenge, code: string) {
+    await verifiedDeletionStudent(challenge);
+    const { data, error } = await studentAuth().verifyOtp({ phone: challenge.phone, token: code, type: 'sms' });
+    if (error) throw error;
+    if (!data.session || data.session.user.id !== challenge.userId) throw new Error('Student identity changed');
+  }
+
+  async function deleteAccount(challenge: DeletionChallenge) {
+    const { profile } = state;
+    const { user } = await verifiedDeletionStudent(challenge);
+    const { error } = await studentClient().rpc('delete_my_student_account_with_otp', {
+      expected_user_id: user.id, deletion_challenge_id: challenge.id,
+    });
     if (error) throw error;
 
     if (!profile) return signOut();
@@ -189,7 +217,7 @@ export function StudentSessionProvider({ children }: PropsWithChildren) {
     await removeStudentProfile(deletedProfile.id);
   }
 
-  return <Context.Provider value={{ ...state, restore, requestCode, confirmPhone, register, changeGrade, signOut, deleteAccount }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, restore, requestCode, confirmPhone, register, signOut, requestDeletionCode, verifyDeletionCode, deleteAccount }}>{children}</Context.Provider>;
 }
 
 export function useStudentSession() {

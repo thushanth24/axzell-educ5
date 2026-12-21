@@ -1,20 +1,23 @@
-import { AdaptiveColumns } from '@/components/layout/adaptive-columns';
 import { ScreenContainer } from '@/components/layout/screen-container';
+import { AppText, ui } from '@/components/ui/primitives';
+import { View } from 'react-native';
 import { LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { useStudentSession } from '@/features/auth/student-session-provider';
-import { GradeSelection } from '@/features/grades/grade-selection';
 import { GradePractice } from '@/features/grades/grade-screen';
-import { PracticeGuide } from '@/features/grades/practice-guide';
+import { PastQuizList } from '@/features/grades/past-quiz-list';
 
 export default function PracticeScreen() {
   const { profile } = useStudentSession();
   if (!profile) return <ScreenContainer tab title={ta.practiceTab}><LoadingState /></ScreenContainer>;
 
   return (
-    <ScreenContainer tab layout="workspace" title={ta.practiceTab} subtitle={ta.grade(profile.grade)}>
-      <AdaptiveColumns primary={<GradePractice key={`${profile.id}:${profile.grade}`} grade={profile.grade} />}
-        secondary={<><GradeSelection /><PracticeGuide /></>} />
+    <ScreenContainer tab title={ta.practiceTab} subtitle={ta.grade(profile.grade)}>
+      <View style={ui.stackSmall}>
+        <AppText variant="heading" accessibilityRole="header">{ta.today}</AppText>
+        <GradePractice key={`${profile.id}:${profile.grade}`} grade={profile.grade} featured />
+      </View>
+      <PastQuizList key={`${profile.id}:${profile.grade}`} grade={profile.grade} />
     </ScreenContainer>
   );
 }

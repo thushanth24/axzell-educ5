@@ -52,7 +52,7 @@ export function createStudentProfile(userId: string, phone: string, name: string
     const index = state.profiles.findIndex((student) => student.userId === userId);
     const existing = state.profiles[index];
     const id = existing?.id ?? state.nextId ?? Math.max(0, ...state.profiles.map((student) => student.id)) + 1;
-    const profile = { id, userId, phone, name, grade: existing?.grade ?? grade, sharedGradeSaved: true };
+    const profile = { id, userId, phone, name, grade, sharedGradeSaved: true };
     if (existing) {
       state.profiles[index] = profile;
     } else {
@@ -64,19 +64,12 @@ export function createStudentProfile(userId: string, phone: string, name: string
   });
 }
 
-export function markStudentGradeShared(userId: string) {
+export function markStudentGradeShared(userId: string, grade: GradeLevel) {
   return update((state) => {
     const profile = state.profiles.find((student) => student.userId === userId);
-    if (profile) profile.sharedGradeSaved = true;
-  });
-}
-
-export function setStudentGrade(id: number, grade: GradeLevel) {
-  return update((state) => {
-    const index = state.profiles.findIndex((profile) => profile.id === id);
-    if (state.activeId !== id || index < 0) throw new Error('The active profile changed');
-    const profile = { ...state.profiles[index], grade };
-    state.profiles[index] = profile;
+    if (!profile) return null;
+    profile.grade = grade;
+    profile.sharedGradeSaved = true;
     return profile;
   });
 }

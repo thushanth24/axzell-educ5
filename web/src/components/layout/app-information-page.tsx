@@ -20,7 +20,7 @@ export function AppInformationPage({ privacy = false }: { privacy?: boolean }) {
       <PageContainer className="portal-content">
         <div className="app-information">
           {sections.map(({ title, body }) => (
-            <section key={title}>
+            <section key={title} lang="ta">
               <h2>{title}</h2>
               <p>{body}</p>
             </section>

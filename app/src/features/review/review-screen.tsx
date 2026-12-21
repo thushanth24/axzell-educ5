@@ -69,7 +69,7 @@ export function ReviewScreen({ grade, id, date, initialFilter = 'all' }: SavedSc
         ) : state.state === 'error' ? (
           <ErrorState message={ta.localStorageError} />
         ) : (
-          <EmptyState message={ta.noLocalResult} label={ta.today} action={() => router.replace(quizRoute(grade))} />
+          <EmptyState message={ta.noLocalResult} label={ta.practiceTab} action={() => router.replace(quizRoute(grade, date))} />
         )}
       </ScreenContainer>
     );

@@ -1,5 +1,6 @@
 import type { Attempt, AttemptRepository, GradeLevel, Quiz } from '../types/education';
 import { isQuiz, isQuizAnswers, isQuizResult, QuizError } from '../utils/validation';
+import { isQuizDate } from '../utils/date';
 
 export interface PersistentStorage {
   getItem(key: string): Promise<string | null>;
@@ -80,6 +81,19 @@ export function createAttemptRepository(storage: PersistentStorage): AttemptRepo
 
   return {
     read,
+    async listBefore(grade, date, demo) {
+      const prefix = `${attemptKeyPrefix}${grade}:`;
+      const keys = (await io(storage.getAllKeys())).filter(key => key.startsWith(prefix));
+      const candidates = await Promise.all(keys.map(async key => {
+        const address = key.slice(prefix.length).split(':');
+        const [quizDate, id] = address;
+        if (address.length !== 2 || !isQuizDate(quizDate) || quizDate >= date || !id) return null;
+        const attempt = await read(grade, quizDate, id);
+        return attempt?.quiz.demo === demo ? attempt : null;
+      }));
+      return candidates.filter((attempt): attempt is Attempt => attempt !== null)
+        .sort((a, b) => b.quiz.quizDate.localeCompare(a.quiz.quizDate));
+    },
     async findDay(grade, date, demo) {
       const hint = lastDay;
       if (hint?.grade === grade && hint.quizDate === date && hint.demo === demo) {

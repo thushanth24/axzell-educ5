@@ -1,9 +1,9 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { AppText, Button, Icon, ui } from '@/components/ui/primitives';
+import { AppText, Button, Icon, IconTile, ui } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { colors, radius, space } from '@/constants/theme';
@@ -46,7 +46,7 @@ function useRecordings(grade: GradeLevel, preview = false) {
           .order('name')
           .order('recorded_on', { referencedTable: 'class_recordings', ascending: false })
           .order('created_at', { referencedTable: 'class_recordings', ascending: false });
-        const { data, error } = await (preview ? query.limit(3, { referencedTable: 'class_recordings' }) : query);
+        const { data, error } = await (preview ? query.limit(1, { referencedTable: 'class_recordings' }) : query);
         if (error) throw error;
         if (active) setState({ status: 'ready', classes: data });
       } catch {
@@ -76,71 +76,115 @@ function useRecordings(grade: GradeLevel, preview = false) {
 }
 
 // Use the supplied title only to choose a local motif. Never infer a catalog field.
-function Cover({ item, featured, tile }: { item: RecordingSelection; featured: boolean; tile: boolean }) {
+function Cover({ item, featured = false, tile = false, style }: {
+  item: RecordingSelection; featured?: boolean; tile?: boolean; style?: StyleProp<ViewStyle>;
+}) {
   const title = item.className + ' ' + item.recording.title;
   const math = /கணித|math/i.test(title);
   const nature = /சுற்றாட|environment/i.test(title);
   const language = /தமிழ்|tamil/i.test(title);
   const color = nature ? colors.mint : language ? colors.cream : colors.sky;
-  return <View accessible={false} style={[styles.cover, tile && styles.tile, featured && styles.hero, { backgroundColor: color }]}>
+  return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    style={[styles.cover, tile && styles.tile, { backgroundColor: color }, style]}>
     <View style={styles.orbit} />
     {math ? <Image source={require('../../../assets/images/mathematics-art.webp')} accessible={false}
       resizeMode="contain" style={[styles.math, featured && styles.featureMath]} />
       : language ? <AppText variant={featured || tile ? 'hero' : 'label'} color={colors.yellowText}>{ta.tamilCover}</AppText>
       : <Icon name={nature ? 'leaf-outline' : 'paper-plane-outline'}
-      color={nature ? colors.green : colors.blue} size={featured ? 88 : tile ? 52 : 30} />}
-    <View style={[styles.play, featured && styles.bigPlay]}>
-      <Icon name="play" size={featured ? 24 : 13} color={colors.white} />
-    </View>
+      color={nature ? colors.green : colors.blue} size={featured ? 52 : tile ? 52 : 30} />}
+    {!featured && <View style={styles.play}>
+      <Icon name="play" size={13} color={colors.white} />
+    </View>}
   </View>;
 }
 
-function RecordingLink({ item, featured = false, tile = false, select }: {
-  item: RecordingSelection; featured?: boolean; tile?: boolean; select: (value: RecordingSelection) => void;
+function FeaturedRecording({ item, select }: { item: RecordingSelection; select: (value: RecordingSelection) => void }) {
+  const [width, setWidth] = useState(0);
+  const [focused, setFocused] = useState(false);
+  const { fontScale, short } = useResponsiveLayout();
+  const wide = width >= 560 * Math.max(1, fontScale);
+  const showArtwork = wide || (!short && width >= 320 * Math.max(1, fontScale));
+  const { recording, className } = item;
+  const action = (
+    <View style={[styles.featureAction, wide && styles.wideFeatureAction]}>
+      <Icon name="play-circle" size={22} color={colors.primaryDark} />
+      <AppText variant="label" color={colors.primaryDark} style={styles.actionLabel}>{ta.watch}</AppText>
+    </View>
+  );
+
+  return <Pressable accessibilityRole="button"
+    accessibilityLabel={`${ta.latestRecording} · ${ta.watch} · ${recording.title} · ${className} · ${recordingDate(recording)}`}
+    onLayout={event => setWidth(event.nativeEvent.layout.width)}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+    onPress={() => select(item)} style={({ pressed }) => [
+      styles.featured, short && styles.shortFeatured, focused && styles.focused, pressed && styles.pressed,
+    ]}>
+    <View style={styles.featureBody}>
+      <View style={styles.featureCopy}>
+        <View style={styles.featureEyebrow}>
+          <Icon name="videocam-outline" size={18} color={colors.gold} />
+          <AppText variant="label" color={colors.gold} style={ui.grow}>{ta.latestRecording}</AppText>
+        </View>
+        <AppText variant={wide ? 'title' : 'heading'} color={colors.white}>{recording.title}</AppText>
+        <AppText variant="small" color={colors.onForest}>{className} · {recordingDate(recording)}</AppText>
+        {wide && action}
+      </View>
+      {showArtwork && <Cover item={item} featured style={wide ? styles.wideFeatureArt : styles.featureArt} />}
+    </View>
+    {!wide && action}
+  </Pressable>;
+}
+
+function RecordingLink({ item, tile = false, library = false, select }: {
+  item: RecordingSelection; tile?: boolean; library?: boolean; select: (value: RecordingSelection) => void;
 }) {
   const { recording, className } = item;
+  const [focused, setFocused] = useState(false);
   return <Pressable accessibilityRole="button"
     accessibilityLabel={`${ta.watch} · ${recording.title} · ${className} · ${recordingDate(recording)}`}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
     onPress={() => select(item)} style={({ pressed }) => [
-      styles.link, !featured && !tile && styles.row, featured && styles.featured, pressed && styles.pressed,
+      styles.link, !tile && styles.row, library && styles.libraryLink, library && focused && styles.focused, pressed && styles.pressed,
     ]}>
-    <Cover item={item} featured={featured} tile={tile} />
-    <View style={[ui.row, !tile && !featured && ui.grow, featured && styles.caption]}>
-      <View style={ui.grow}>
-        <AppText variant={featured ? 'heading' : 'label'} color={featured ? colors.white : colors.textStrong}>{recording.title}</AppText>
-        <AppText variant="small" color={featured ? colors.onForest : colors.muted}>
-          {featured ? className + ' · ' : ''}{recordingDate(recording)}
-        </AppText>
+    <Cover item={item} tile={tile} />
+    <View style={[ui.row, !tile && ui.grow]}>
+      <View style={[ui.grow, library && styles.recordingCopy]}>
+        <AppText variant="label" color={colors.textStrong}>{recording.title}</AppText>
+        {library ? <View style={styles.recordingDate}>
+          <Icon name="calendar-outline" size={14} color={colors.muted} />
+          <AppText variant="small" color={colors.muted} style={ui.grow}>{recordingDate(recording)}</AppText>
+        </View> : <AppText variant="small" color={colors.muted}>{recordingDate(recording)}</AppText>}
       </View>
-      <Icon name={featured ? 'play-circle-outline' : 'chevron-forward'} size={featured ? 32 : 17}
-        color={featured ? colors.gold : colors.muted} />
+      <Icon name="chevron-forward" size={17} color={colors.muted} />
     </View>
   </Pressable>;
 }
 
-function Collection({ items, select }: { items: RecordingSelection[]; select: (value: RecordingSelection) => void }) {
+function Collection({ items, select, library = false }: {
+  items: RecordingSelection[]; select: (value: RecordingSelection) => void; library?: boolean;
+}) {
   const [width, setWidth] = useState(0);
   const { fontScale } = useResponsiveLayout();
-  const columns = Math.min(3, Math.max(1, Math.floor(width / (268 * Math.max(1, fontScale)))));
+  const maxColumns = library ? Math.min(3, items.length) : 3;
+  const columns = Math.max(1, Math.min(maxColumns, Math.floor(width / (268 * Math.max(1, fontScale)))));
   return <View style={styles.collection} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
     {items.map(item => <View key={item.recording.id} style={{ width: columns === 1 ? '100%' : (width - space.lg * (columns - 1)) / columns }}>
-      <RecordingLink item={item} select={select} tile={columns > 1} />
+      <RecordingLink item={item} select={select} tile={columns > 1} library={library} />
     </View>)}
   </View>;
 }
 
 export function RecordingShelf({ grade, browse }: { grade: GradeLevel; browse: () => void }) {
-  const { state, classes, setSelected, player } = useRecordings(grade, true);
-  const { compact } = useResponsiveLayout();
-  const latest = classes.flatMap(group => group.class_recordings.map(recording => ({ recording, className: group.name })))
-    .sort((a, b) => b.recording.recorded_on.localeCompare(a.recording.recorded_on)).slice(0, compact ? 2 : 3);
+  const { classes, setSelected, player } = useRecordings(grade, true);
+  const latest = newestRecording(classes);
+  if (!latest) return null;
+
   return <View style={ui.stackSmall}>
     <View style={ui.wrap}>
-      <AppText accessibilityRole="header" variant="label" style={{ flexGrow: 1, flexShrink: 1 }}>{ta.classRecordings}</AppText>
+      <AppText accessibilityRole="header" variant="heading" style={{ flexGrow: 1, flexShrink: 1 }}>{ta.latestRecording}</AppText>
       <Button label={ta.browse} accessibilityLabel={ta.allRecordings} style={{ paddingHorizontal: space.xs, maxWidth: '100%' }} variant="plain" onPress={browse} />
     </View>
-    {state.status === 'loading' ? <LoadingState /> : latest.length ? <Collection items={latest} select={setSelected} />
-      : <AppText color={colors.muted}>{state.status === 'error' ? ta.classRecordingsError : ta.noClassRecordings}</AppText>}
+    <RecordingLink item={latest} select={setSelected} library />
     {player}
   </View>;
 }
@@ -153,17 +197,17 @@ export function ClassRecordingsScreen({ grade }: { grade: GradeLevel }) {
       : state.status === 'error' ? <ErrorState message={ta.classRecordingsError} retry={retry} />
       : !classes.length ? <EmptyState message={ta.noRecordingClasses} icon="videocam-outline" />
       : <>
-        {newest && <View style={ui.stackSmall}>
-          <AppText variant="label" accessibilityRole="header" color={colors.primary}>{ta.latestRecording}</AppText>
-          <RecordingLink item={newest} featured select={setSelected} />
-        </View>}
+        {newest && <FeaturedRecording item={newest} select={setSelected} />}
         {classes.map(({ id, name, class_recordings: recordings }) => {
           const remaining = recordings.filter(({ id }) => id !== newest?.recording.id);
           if (recordings.length && !remaining.length) return null;
-          return <View key={id} style={ui.stack}>
-            <AppText variant="heading" accessibilityRole="header">{name}</AppText>
-            {remaining.length ? <Collection items={remaining.map(recording => ({ recording, className: name }))} select={setSelected} />
-              : <AppText color={colors.muted}>{ta.noClassRecordings}</AppText>}
+          return <View key={id} style={styles.classSection}>
+            <AppText variant="heading" accessibilityRole="header" color={colors.textStrong}>{name}</AppText>
+            {remaining.length ? <Collection items={remaining.map(recording => ({ recording, className: name }))} select={setSelected} library />
+              : <View style={styles.emptyClass}>
+                <IconTile name="videocam-outline" tone="neutral" />
+                <AppText variant="small" color={colors.muted} style={ui.grow}>{ta.noClassRecordings}</AppText>
+              </View>}
           </View>;
         })}
       </>}
@@ -173,17 +217,42 @@ export function ClassRecordingsScreen({ grade }: { grade: GradeLevel }) {
 
 const styles = StyleSheet.create({
   collection: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
+  classSection: { gap: space.sm },
   link: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  featured: { backgroundColor: colors.forest, overflow: 'hidden', borderRadius: radius.card, gap: 0 },
-  caption: { padding: space.lg },
+  featured: {
+    backgroundColor: colors.forest, borderRadius: radius.hero, overflow: 'hidden',
+    padding: space.lg, gap: space.lg, borderWidth: 2, borderColor: 'transparent',
+  },
+  shortFeatured: { padding: space.md, gap: space.md },
+  featureBody: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  featureCopy: { flex: 1, minWidth: 0, gap: space.sm },
+  featureEyebrow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  featureArt: { width: 104, height: 112, borderRadius: radius.card },
+  wideFeatureArt: { width: '35%', height: 156, borderRadius: radius.card },
+  featureAction: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+    minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm,
+    borderRadius: radius.control, backgroundColor: colors.gold,
+  },
+  wideFeatureAction: { alignSelf: 'flex-start', marginTop: space.xs },
+  actionLabel: { flexShrink: 1, textAlign: 'center' },
+  libraryLink: {
+    flex: 1, backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1,
+    borderRadius: radius.card, padding: space.md, gap: space.md,
+  },
+  recordingCopy: { gap: space.xs },
+  recordingDate: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  emptyClass: {
+    flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.paper,
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, padding: space.md,
+  },
+  focused: { borderColor: colors.focus },
   cover: { width: 88, height: 60, alignItems: 'center', justifyContent: 'center', borderRadius: radius.icon, overflow: 'hidden' },
   math: { width: '84%', height: '88%' },
-  featureMath: { marginLeft: '18%', width: '60%' },
+  featureMath: { width: '92%', height: '90%' },
   tile: { width: '100%', height: 128 },
-  hero: { width: '100%', height: 184, borderRadius: 0 },
   orbit: { position: 'absolute', top: '-30%', left: '-8%', height: '100%', aspectRatio: 1, borderRadius: radius.pill, backgroundColor: colors.white, opacity: 0.42 },
   play: { position: 'absolute', bottom: 4, left: 4, borderRadius: radius.pill, padding: 5, backgroundColor: colors.forest },
-  bigPlay: { bottom: '35%', left: '12%', padding: space.lg },
   pressed: { opacity: 0.75 },
 });

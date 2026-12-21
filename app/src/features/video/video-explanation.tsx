@@ -22,6 +22,8 @@ export function VideoModal({ id, close, title = ta.video, subtitle }: {
   id: string; close: () => void; title?: string; subtitle?: string;
 }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [presented, setPresented] = useState(false);
+  const [closing, setClosing] = useState(false);
   const { compact, short, availableHeight } = useResponsiveLayout();
   const position = useRef(0);
   const [start, setStart] = useState(0);
@@ -32,19 +34,30 @@ export function VideoModal({ id, close, title = ta.video, subtitle }: {
   const onBuffer = useCallback(() => setState(current => current === 'failed' ? current : 'loading'), []);
   const onFailed = useCallback(() => setState('failed'), []);
   const valid = isVideoId(id);
-  const orientationReady = useLandscapePlayback(valid);
+  const { ready: orientationReady, restore } = useLandscapePlayback(valid, presented);
   const fullScreen = Platform.OS !== 'web' || compact || short;
   const stageLayout = fullScreen ? styles.fullScreenStage : { maxWidth: Math.max(356, (availableHeight - 120) * 16 / 9) };
 
   useEffect(() => {
-    if (state !== 'loading' || !valid || !orientationReady) return;
+    if (closing || state !== 'loading' || !valid || !orientationReady) return;
     const timer = setTimeout(() => setState('failed'), 20000);
     return () => clearTimeout(timer);
-  }, [state, valid, orientationReady]);
+  }, [closing, state, valid, orientationReady]);
 
-  return <Overlay title={title} subtitle={subtitle} close={close} media={fullScreen ? 'fullscreen' : 'dialog'}>
+  useEffect(() => {
+    if (!closing) return;
+    let active = true;
+    // Keep the overlay mounted until the app's previous orientation is restored.
+    void restore().then(() => {
+      if (active) close();
+    });
+    return () => { active = false; };
+  }, [closing, restore, close]);
+
+  return <Overlay title={title} subtitle={subtitle} close={() => setClosing(true)}
+    onShow={() => setPresented(true)} dismissible={!closing} media={fullScreen ? 'fullscreen' : 'dialog'}>
     {fullScreen && <StatusBar style="light" hidden />}
-    {state === 'failed' || !valid ? (
+    {closing ? <View style={[styles.stage, stageLayout]} /> : state === 'failed' || !valid ? (
       <View style={[styles.stage, stageLayout, styles.feedback]}>
         <Icon name="alert-circle-outline" color={colors.goldLight} size={24} />
         <AppText accessibilityRole="alert" color={colors.onForest} style={ui.centerText}>{ta.videoError}</AppText>

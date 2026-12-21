@@ -1,4 +1,4 @@
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space } from '@/constants/theme';
 
@@ -21,7 +21,9 @@ export function useResponsiveLayout() {
   const widthClass = classifyWindowWidth(width);
   const short = availableHeight < 480;
   const readingWidth = availableWidth / Math.max(1, fontScale);
-  const navigation = width >= windowBreakpoints.medium && availableHeight >= Math.max(360, 240 * fontScale) && readingWidth >= 480
+  // Keep the phone tab bar mounted in the same position during iOS video rotation.
+  const iPhone = Platform.OS === 'ios' && !Platform.isPad;
+  const navigation = !iPhone && width >= windowBreakpoints.medium && availableHeight >= Math.max(360, 240 * fontScale) && readingWidth >= 480
     ? width >= windowBreakpoints.large && readingWidth >= 900 ? 'sidebar' : 'rail'
     : 'bottom';
   const gutter = availableWidth < 360 ? space.md : widthClass === 'compact' ? space.xl : space.xxl;

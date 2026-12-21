@@ -12,7 +12,7 @@ type State =
   | { state: 'ready'; date: string; attempt: Attempt | null }
   | { state: 'error'; date: string; error: unknown };
 
-export function useDailyAttempt(grade: GradeLevel) {
+export function useDailyAttempt(grade: GradeLevel, requestedDate?: string) {
   const attempts = useProfileAttempts();
   const [state, setState] = useState<State>({ state: 'loading' });
   const reload = useRef<(() => Promise<void>) | null>(null);
@@ -25,7 +25,7 @@ export function useDailyAttempt(grade: GradeLevel) {
     function run() {
       clearTimeout(rollover);
       rollover = setTimeout(run, Math.max(nextColomboMidnight() - Date.now() + 300, 500));
-      const date = colomboDate();
+      const date = requestedDate ?? colomboDate();
       if (pending?.date === date) return pending.request;
       const request = load(date);
       pending = { date, request };
@@ -43,10 +43,11 @@ export function useDailyAttempt(grade: GradeLevel) {
           show({ state: 'ready', date, attempt: cached });
           return;
         }
-        const quiz = await quizProvider().getDailyQuiz(grade);
+        const provider = quizProvider();
+        const quiz = date < colomboDate() ? await provider.getPastQuiz(grade, date) : await provider.getDailyQuiz(grade);
         if (quiz && (quiz.quizDate !== date || quiz.demo !== demoMode)) {
           // The RPC is authoritative. Guard against midnight crossing during a request.
-          if (quiz.quizDate === colomboDate() && quiz.demo === demoMode) {
+          if (!requestedDate && quiz.quizDate === colomboDate() && quiz.demo === demoMode) {
             show({ state: 'ready', date: quiz.quizDate, attempt: await attempts.cache(quiz) });
             return;
           }
@@ -62,7 +63,7 @@ export function useDailyAttempt(grade: GradeLevel) {
     void run();
     const subscription = AppState.addEventListener('change', (value) => { if (value === 'active') void run(); });
     return () => { active = false; reload.current = null; clearTimeout(rollover); subscription.remove(); };
-  }, [attempts, grade]));
+  }, [attempts, grade, requestedDate]));
 
   return {
     state,

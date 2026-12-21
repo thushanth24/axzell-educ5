@@ -308,3 +308,44 @@ test('authentication denial and server conflict never rotate the pending key', a
   assert.equal(keys.size, 1);
   assert(!keys.has(undefined));
 });
+
+test('past quizzes can be opened, resumed and completed for the registered grade', async () => {
+  const provider = demo();
+  const quizzes = await provider.listPastQuizzes(4);
+  assert.equal(quizzes.length, 6);
+  assert(quizzes.every(quiz => quiz.grade === 4 && quiz.quizDate < date));
+  assert.equal(await provider.getPastQuiz(4, date), null);
+  const quiz = await provider.getPastQuiz(4, quizzes[0].quizDate);
+  const storage = new Storage();
+  const repository = createAttemptRepository(storage);
+  await repository.cache(await provider.getDailyQuiz(4));
+  await repository.cache(await provider.getPastQuiz(5, quiz.quizDate));
+  await repository.update(quiz, { questionId: quiz.questions[0].id, optionId: quiz.questions[0].options[0].id });
+  const reopened = createAttemptRepository(storage);
+  const saved = await reopened.listBefore(4, date, true);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].status, 'in-progress');
+  const completed = await reopened.complete(quiz, provider.submitPast);
+  assert.equal(completed.status, 'completed');
+  assert.deepEqual(await reopened.listBefore(4, date, true), [completed]);
+});
+
+test('archive queries and past submissions use the signed-in client', async () => {
+  const { quiz } = buildMockQuiz(4, '2026-11-26');
+  const published = { ...quiz, id: '11111111-2222-3333-4444-555555555555', demo: false };
+  const summary = { id: published.id, grade: 4, quizDate: published.quizDate, questionCount: 20 };
+  const calls = [];
+  const provider = createSupabaseProvider(async () => {
+    throw new Error('Archive must not use the anonymous client');
+  }, async (...call) => {
+    calls.push(call);
+    if (call[0] === 'list_past_quizzes') return { data: [summary], error: null, status: 200 };
+    if (call[0] === 'get_past_quiz') return { data: published, error: null, status: 200 };
+    return { data: { quizId: published.id }, error: null, status: 200 };
+  });
+  assert.deepEqual(await provider.listPastQuizzes(4, date), [summary]);
+  assert.deepEqual(await provider.getPastQuiz(4, published.quizDate), published);
+  await provider.submitPast({ grade: 4, quizId: published.id, answers: {} });
+  assert.deepEqual(calls.map(call => call[0]), ['list_past_quizzes', 'get_past_quiz', 'submit_daily_quiz']);
+  await assert.rejects(provider.listPastQuizzes(5, date), { code: 'invalid' });
+});

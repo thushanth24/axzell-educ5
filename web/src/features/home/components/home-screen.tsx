@@ -4,13 +4,14 @@ import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
 import { WhatsAppGroups } from "@/components/ui/whatsapp-groups";
 import { gradePath } from "@/constants/grades";
+import { ta } from "@/constants/tamil";
 import type { GradeLevel } from "@/types/education";
 
 const dashboardLinks = [
-  { href: "/dashboard/recordings", title: "Class recordings", icon: Video },
-  { href: "/dashboard/results", title: "Past results", icon: ChartNoAxesColumnIncreasing },
+  { href: "/dashboard/recordings", title: ta.classRecordings, icon: Video },
+  { href: "/dashboard/results", title: ta.pastResults, icon: ChartNoAxesColumnIncreasing },
   { href: "#whatsapp-groups-title", title: "WhatsApp groups", icon: MessageCircle },
-  { href: "/dashboard/account", title: "Your account", icon: UserRound },
+  { href: "/dashboard/account", title: ta.account, icon: UserRound },
 ];
 
 export function HomeScreen({ grade }: { grade: GradeLevel }) {

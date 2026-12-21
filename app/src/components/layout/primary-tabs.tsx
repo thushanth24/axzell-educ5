@@ -45,7 +45,6 @@ export default function PrimaryTabs() {
   return (
     <Tabs backBehavior="history" screenOptions={{
       headerShown: false,
-      tabBarHideOnKeyboard: true,
       tabBarPosition: side ? 'left' : 'bottom',
       tabBarVariant: side ? 'material' : 'uikit',
       tabBarActiveTintColor: colors.primaryDark,

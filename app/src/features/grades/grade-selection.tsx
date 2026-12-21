@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GradeCard } from '@/components/ui/grade-card';
@@ -9,12 +8,11 @@ import { colors, radius, space } from '@/constants/theme';
 import type { GradeLevel } from '@/types/education';
 
 export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeading = true }: {
-  selectGrade?: (grade: GradeLevel) => void;
+  selectGrade: (grade: GradeLevel) => void;
   selectedGrade?: GradeLevel;
   disabled?: boolean;
   showHeading?: boolean;
 }) {
-  const router = useRouter();
   return (
     <View style={styles.section}>
       {showHeading && <AppText accessibilityRole="header" variant="heading" color={colors.textStrong}>{ta.pickGrade}</AppText>}
@@ -24,10 +22,10 @@ export function GradeSelection({ selectGrade, selectedGrade, disabled, showHeadi
             {index > 0 ? <View style={styles.divider} /> : null}
             <GradeCard
               grade={grade}
-              label={selectGrade ? ta.grade(grade) : `${ta.grade(grade)} · ${ta.start}`}
-              selected={selectGrade ? selectedGrade === grade : undefined}
+              label={ta.grade(grade)}
+              selected={selectedGrade === grade}
               disabled={disabled}
-              start={() => selectGrade ? selectGrade(grade) : router.push({ pathname: '/grade/[grade]', params: { grade: String(grade) } })}
+              start={() => selectGrade(grade)}
             />
           </Fragment>
         ))}

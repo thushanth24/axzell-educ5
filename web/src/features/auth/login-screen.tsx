@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useState, type FormEvent } from "react";
+import { ta } from "@/constants/tamil";
 import { studentClient } from "@/lib/supabase/student-client";
 
 function normalizePhone(input: string) {
@@ -48,19 +49,19 @@ function LoginForm() {
   return (
     <div className="student-login-spread">
       <section className="student-login-page" aria-labelledby="login-title">
-        <Link className="student-login-back" href="/"><ArrowLeft size={16} aria-hidden="true" /> Back to home</Link>
+        <Link className="student-login-back" href="/"><ArrowLeft size={16} aria-hidden="true" /> {ta.backHome}</Link>
 
         <form className="student-login-form" onSubmit={submit}>
-          <ol className="student-login-steps" aria-label="Login steps">
+          <ol className="student-login-steps" aria-label="Sign-in steps">
             <li aria-current={!sentPhone ? "step" : undefined}>
-              <span aria-hidden="true">{sentPhone ? <Check size={13} /> : "1"}</span> Phone number
+              <span aria-hidden="true">{sentPhone ? <Check size={13} /> : "1"}</span> {ta.phoneNumber}
             </li>
             <li aria-current={sentPhone ? "step" : undefined}>
               <span aria-hidden="true">2</span> Verification
             </li>
           </ol>
           <div>
-            <h1 id="login-title">{sentPhone ? "Check your messages" : "Log in to Axzell"}</h1>
+            <h1 id="login-title">{sentPhone ? "Check your messages" : "Sign In to Axzell"}</h1>
             <p className="student-login-description" id="login-description">
               {sentPhone ? <>Enter the 6-digit code we sent to <strong>{sentPhone}</strong>.</>
                 : "Use a parent or guardian’s mobile number to get a code by SMS."}
@@ -69,7 +70,7 @@ function LoginForm() {
 
           {sentPhone ? (
             <label htmlFor="login-code">
-              Verification code
+              {ta.otpCode}
               <input
                 key="code" id="login-code" className="student-login-code" type="text" inputMode="numeric"
                 autoComplete="one-time-code" aria-describedby="login-description"
@@ -79,7 +80,7 @@ function LoginForm() {
             </label>
           ) : (
             <label htmlFor="login-phone">
-              Phone number
+              {ta.phoneNumber}
               <span className="student-login-phone">
                 <Smartphone size={19} aria-hidden="true" />
                 <input
@@ -92,7 +93,7 @@ function LoginForm() {
           )}
           {error && <p className="student-login-error" role="alert">{error}</p>}
           <button className="button primary" disabled={busy} type="submit">
-            {busy ? "Please wait…" : sentPhone ? "Verify and continue" : "Send verification code"}
+            {busy ? "Please wait…" : sentPhone ? ta.confirmCode : ta.sendCode}
             <ArrowRight size={18} aria-hidden="true" />
           </button>
           {sentPhone && (

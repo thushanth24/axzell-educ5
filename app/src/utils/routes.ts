@@ -9,9 +9,9 @@ export function useBack(fallback: '/practice' | '/' = '/practice') {
   };
 }
 
-export const quizRoute = (grade: GradeLevel) => ({
+export const quizRoute = (grade: GradeLevel, date?: string) => ({
   pathname: '/quiz/[grade]' as const,
-  params: { grade: String(grade) },
+  params: { grade: String(grade), ...(date ? { date } : {}) },
 });
 
 export function resultRoute(

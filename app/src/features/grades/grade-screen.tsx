@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { AdaptiveColumns } from '@/components/layout/adaptive-columns';
 import { AppText, IconTile, Panel } from '@/components/ui/primitives';
 import { ScreenContainer } from '@/components/layout/screen-container';
-import { MotivationalMessage } from '@/components/ui/motivational-message';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { ta } from '@/constants/tamil';
 import { useDailyAttempt } from '@/hooks/use-daily-attempt';
@@ -31,18 +30,16 @@ export function GradeScreen({ grade }: { grade: GradeLevel }) {
   </ScreenContainer>;
 }
 
-export function GradePractice({ grade }: { grade: GradeLevel }) {
+export function GradePractice({ grade, featured = false }: { grade: GradeLevel; featured?: boolean }) {
   const router = useRouter();
   const { state, retry } = useDailyAttempt(grade);
 
-  return <>
-    {state.state === 'loading' ? <LoadingState /> : state.state === 'error'
-      ? <ErrorState message={errorMessage(state.error)} retry={retry}
-        offline={state.error instanceof QuizError && state.error.code === 'network'} />
-      : <>
-        <DailyQuizCard date={state.date} attempt={state.attempt} retry={retry}
-          open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />
-        <MotivationalMessage date={state.date} />
-      </>}
-  </>;
+  if (state.state === 'loading') return <LoadingState />;
+  if (state.state === 'error') {
+    return <ErrorState message={errorMessage(state.error)} retry={retry}
+      offline={state.error instanceof QuizError && state.error.code === 'network'} />;
+  }
+
+  return <DailyQuizCard date={state.date} attempt={state.attempt} retry={retry} featured={featured}
+    open={() => router.push(state.attempt?.result ? resultRoute(state.attempt) : quizRoute(grade))} />;
 }

@@ -17,20 +17,21 @@ import { quizProvider } from '@/services/quiz-provider';
 import { useProfileAttempts } from '@/hooks/use-profile-attempts';
 import type { Attempt, AttemptChange, GradeLevel } from '@/types/education';
 import { resultRoute, useBack } from '@/utils/routes';
+import { colomboDate, formatQuizDate } from '@/utils/date';
 import { QuizError } from '@/utils/validation';
 import { QuestionCard } from './question-card';
 import { QuestionNavigator, QuestionNavigatorContent, QuizNavigation, SubmitConfirmationModal } from './quiz-controls';
 
-export function QuizScreen({ grade }: { grade: GradeLevel }) {
+export function QuizScreen({ grade, date }: { grade: GradeLevel; date?: string }) {
   const router = useRouter();
   const back = useBack();
-  const { state, retry } = useDailyAttempt(grade);
+  const { state, retry } = useDailyAttempt(grade, date);
   if (state.state === 'ready' && state.attempt && !state.attempt.result) {
     return <QuizRun key={state.attempt.quiz.id} initial={state.attempt} />;
   }
 
   return (
-    <ScreenContainer title={ta.today} subtitle={ta.grade(grade)} back={back}>
+    <ScreenContainer title={date ? ta.practiceTab : ta.today} subtitle={date ? `${ta.grade(grade)} · ${formatQuizDate(date)}` : ta.grade(grade)} back={back}>
       {state.state === 'loading' ? (
         <LoadingState />
       ) : state.state === 'error' ? (
@@ -45,7 +46,7 @@ export function QuizScreen({ grade }: { grade: GradeLevel }) {
           }}
         />
       ) : (
-        <EmptyState message={ta.unavailable} label={ta.retry} action={retry} />
+        <EmptyState message={date && date < colomboDate() ? ta.pastQuizUnavailable : ta.unavailable} label={ta.retry} action={retry} />
       )}
     </ScreenContainer>
   );
@@ -147,7 +148,10 @@ function QuizRun({ initial }: { initial: Attempt }) {
     setSubmitting(true);
     setError(undefined);
     try {
-      showResult(await attempts.complete(quiz, (payload) => quizProvider().submit(payload)));
+      showResult(await attempts.complete(quiz, (payload) => {
+        const provider = quizProvider();
+        return quiz.quizDate < colomboDate() ? provider.submitPast(payload) : provider.submit(payload);
+      }));
     } catch (err) {
       const persisted = await attempts.read(quiz.grade, quiz.quizDate, quiz.id).catch(() => null);
       if (persisted?.result) {
@@ -178,7 +182,7 @@ function QuizRun({ initial }: { initial: Attempt }) {
       <ScreenContainer
         layout={splitQuiz ? 'workspace' : 'reading'}
         title={ta.question(index + 1, total)}
-        subtitle={short ? undefined : ta.grade(quiz.grade)}
+        subtitle={short ? undefined : quiz.quizDate < colomboDate() ? `${ta.grade(quiz.grade)} · ${formatQuizDate(quiz.quizDate)}` : ta.grade(quiz.grade)}
         back={requestBack}
         scrollRef={scroll}
         headerRight={

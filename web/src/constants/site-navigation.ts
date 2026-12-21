@@ -2,7 +2,8 @@ import { ta } from "./tamil";
 
 export const siteLinks = [
   ["/", ta.home],
-  ["/about", ta.about], ["/login", "Login"],
+  ["/about", ta.about],
+  ["/login", ta.signIn],
 ] as const;
 
 export function isSiteSectionActive(path: string, href: string) {

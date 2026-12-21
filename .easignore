@@ -1,5 +1,8 @@
 /.git/
 /.next/
+/.vscode/
+/design-review/
+/quiz-packs/
 /web/
 /app/.*/
 /app/.env*

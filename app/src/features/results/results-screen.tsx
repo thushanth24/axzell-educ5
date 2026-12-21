@@ -32,7 +32,7 @@ export function ResultsScreen({ grade, id, date }: SavedScreenProps) {
       ) : state.state === 'error' ? (
         <ErrorState message={ta.localStorageError} />
       ) : state.state === 'empty' ? (
-        <EmptyState message={ta.noLocalResult} label={ta.today} action={() => router.replace(quizRoute(grade))} />
+        <EmptyState message={ta.noLocalResult} label={ta.practiceTab} action={() => router.replace(quizRoute(grade, date))} />
       ) : (
         <AdaptiveColumns primary={<ResultSummary attempt={state.attempt} />} secondary={<Panel>
           <View style={ui.row}>

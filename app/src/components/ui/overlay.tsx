@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { ta } from '@/constants/tamil';
@@ -15,6 +15,8 @@ export function Overlay({
   sheet,
   media,
   dismissible = true,
+  keyboardAvoiding = false,
+  onShow,
 }: {
   title: string;
   subtitle?: string;
@@ -24,11 +26,15 @@ export function Overlay({
   sheet?: boolean;
   media?: 'dialog' | 'fullscreen';
   dismissible?: boolean;
+  keyboardAvoiding?: boolean;
+  onShow?: () => void;
 }) {
   const [reveal] = useState(() => new Animated.Value(0));
   const { compact, short } = useResponsiveLayout();
   const anchored = sheet && compact && !short;
   const fullMedia = media === 'fullscreen';
+  // Keep the presenting iOS navigator attached while the fullscreen video rotates.
+  const overFullScreen = !fullMedia || Platform.OS === 'ios';
 
   useEffect(() => {
     if (fullMedia) return;
@@ -51,13 +57,14 @@ export function Overlay({
   return (
     <Modal
       visible
-      transparent={!fullMedia}
+      transparent={overFullScreen}
       backdropColor={fullMedia ? colors.videoBackground : undefined}
-      presentationStyle={fullMedia ? 'fullScreen' : 'overFullScreen'}
+      presentationStyle={overFullScreen ? 'overFullScreen' : 'fullScreen'}
       statusBarTranslucent={fullMedia}
       navigationBarTranslucent={fullMedia}
       animationType="none"
       supportedOrientations={['portrait', 'landscape']}
+      onShow={onShow}
       onRequestClose={dismissible ? close : () => {}}
     >
       {fullMedia ? (
@@ -73,7 +80,8 @@ export function Overlay({
             )}
           </View>
         </SafeAreaProvider>
-      ) : <SafeAreaView style={[styles.backdrop, anchored && styles.sheetBackdrop]}>
+      ) : <KeyboardAvoidingView style={styles.keyboardContainer} enabled={keyboardAvoiding && Platform.OS === 'ios'} behavior="padding">
+      <SafeAreaView style={[styles.backdrop, anchored && styles.sheetBackdrop]}>
         <Animated.View
           accessibilityViewIsModal
           style={[
@@ -96,12 +104,13 @@ export function Overlay({
             {children}
           </ScrollView>
         </Animated.View>
-      </SafeAreaView>}
+      </SafeAreaView></KeyboardAvoidingView>}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardContainer: { flex: 1 },
   backdrop: {
     flex: 1,
     alignItems: 'center',

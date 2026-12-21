@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { GRADE_OPTIONS } from "@/constants/grades";
+import { ta } from "@/constants/tamil";
 import { saveStudentGrade } from "./student-grade-action";
 
 export function StudentGradeForm() {
@@ -13,7 +14,7 @@ export function StudentGradeForm() {
     <form className="panel student-panel student-grade-form" action={action}>
       <fieldset disabled={pending}>
         <label className="student-name-field">
-          Student name
+          {ta.studentName}
           <input name="name" autoComplete="name" maxLength={80} required value={name} onChange={event => setName(event.target.value)} />
         </label>
       </fieldset>
@@ -22,7 +23,7 @@ export function StudentGradeForm() {
         {GRADE_OPTIONS.map(grade => (
           <label key={grade}>
             <input type="radio" name="grade" value={grade} checked={gradeChoice === String(grade)} onChange={event => setGradeChoice(event.target.value)} required />
-            Grade {grade}
+            {ta.grade(grade)}
           </label>
         ))}
       </fieldset>

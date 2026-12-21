@@ -16,6 +16,7 @@ export interface Quiz {
   demo: boolean;
   questions: Question[];
 }
+export type QuizSummary = Pick<Quiz, 'id' | 'grade' | 'quizDate'> & { questionCount: number };
 export interface Solution { correctOptionId: string; explanation: string; youtubeId: string | null }
 export type Answers = Record<string, string>;
 export interface ReviewedQuestion extends Solution {
@@ -35,7 +36,10 @@ export interface QuizResult {
 export interface Submission { grade: GradeLevel; quizId: string; answers: Answers; attemptKey?: string }
 export interface QuizProvider {
   getDailyQuiz(grade: GradeLevel): Promise<Quiz | null>;
+  listPastQuizzes(grade: GradeLevel, before?: string): Promise<QuizSummary[]>;
+  getPastQuiz(grade: GradeLevel, date: string): Promise<Quiz | null>;
   submit(submission: Submission): Promise<QuizResult>;
+  submitPast(submission: Submission): Promise<QuizResult>;
 }
 export type AttemptStatus = 'ready' | 'in-progress' | 'completed';
 export interface Attempt {
@@ -50,6 +54,7 @@ export interface Attempt {
 export type AttemptChange = { index: number } | { questionId: string; optionId: string };
 export interface AttemptRepository {
   findDay(grade: GradeLevel, date: string, demo: boolean): Promise<Attempt | null>;
+  listBefore(grade: GradeLevel, date: string, demo: boolean): Promise<Attempt[]>;
   read(grade: GradeLevel, date: string, id: string): Promise<Attempt | null>;
   cache(quiz: Quiz): Promise<Attempt>;
   update(quiz: Quiz, change: AttemptChange): Promise<Attempt>;

@@ -1,5 +1,5 @@
 import type { AnswerStatus, GradeLevel, Quiz, QuizProvider, Solution, Submission, QuizResult } from '../types/education';
-import { colomboDate } from '../utils/date';
+import { colomboDate, isQuizDate } from '../utils/date';
 import { isQuiz, isQuizAnswers, QUESTION_COUNT, QuizError } from '../utils/validation';
 import { mockContent } from './mock-content';
 
@@ -35,8 +35,26 @@ export function createMockProvider(now = () => new Date()): QuizProvider {
     async getDailyQuiz(grade) {
       return buildMockQuiz(grade, colomboDate(now())).quiz;
     },
+    async listPastQuizzes(grade, before) {
+      const today = colomboDate(now());
+      return Array.from({ length: 6 }, (_, index) => {
+        const quizDate = new Date(Date.parse(today) - (index + 1) * 86_400_000).toISOString().slice(0, 10);
+        const { quiz } = buildMockQuiz(grade, quizDate);
+        return { id: quiz.id, grade, quizDate, questionCount: quiz.questions.length };
+      }).filter(quiz => !before || quiz.quizDate < before);
+    },
+    async getPastQuiz(grade, quizDate) {
+      return isQuizDate(quizDate) && quizDate < colomboDate(now()) ? buildMockQuiz(grade, quizDate).quiz : null;
+    },
     async submit(submission) {
       const { quiz, solutions } = buildMockQuiz(submission.grade, colomboDate(now()));
+      if (quiz.id !== submission.quizId) throw new QuizError('unavailable');
+      return score(submission, quiz, solutions);
+    },
+    async submitPast(submission) {
+      const quizDate = submission.quizId.slice(-10);
+      if (!isQuizDate(quizDate) || quizDate >= colomboDate(now())) throw new QuizError('unavailable');
+      const { quiz, solutions } = buildMockQuiz(submission.grade, quizDate);
       if (quiz.id !== submission.quizId) throw new QuizError('unavailable');
       return score(submission, quiz, solutions);
     },
